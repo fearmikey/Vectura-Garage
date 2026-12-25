@@ -78,6 +78,8 @@ own privacy policy (https://www.nhtsa.gov/about-nhtsa/privacy-policy).
   the "Start trip?" question for automatic trips, and "report saved" after a PDF export.
 * **Internet and network state**: the features in the network table above, and keeping a Wi-Fi
   OBD2 connection on the adapter's own Wi-Fi network.
+* **Run at startup and keep the device awake** (added by Android's WorkManager library): lets
+  reminders, sync and backup jobs run on schedule and come back after the phone restarts.
 * **Quick Settings tiles and home-screen widgets**: shortcuts for logging fuel, updating the
   odometer and starting trips. They need no data access of their own.
 

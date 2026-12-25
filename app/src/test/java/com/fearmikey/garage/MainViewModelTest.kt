@@ -1,5 +1,6 @@
 package com.fearmikey.garage
 
+import com.fearmikey.garage.config.FlavorConfig
 import com.fearmikey.garage.data.local.dao.MaintenanceDao
 import com.fearmikey.garage.data.local.dao.VehicleDao
 import com.fearmikey.garage.data.local.dao.VehiclePartsDao
@@ -37,6 +38,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.concurrent.TimeUnit
@@ -167,6 +170,7 @@ class MainViewModelTest {
 
     @Test
     fun `second open after a week of real use shows the prompt on the dashboard`() = runTest {
+        assumeTrue("the support prompt is compiled out of the Play build", FlavorConfig.donationsEnabled)
         val prefsRepo = FakePreferencesRepository().apply {
             appOpenCountFlow.value = 1 // next increment will make it 2
         }
@@ -181,6 +185,21 @@ class MainViewModelTest {
 
         assertEquals(2, prefsRepo.appOpenCountFlow.value)
         assertTrue(viewModel.showBuyMeACoffeePrompt.value)
+    }
+
+    @Test
+    fun `play build never shows the prompt, even after a week of real use`() = runTest {
+        assumeFalse("only the Play build (-Pdistribution=play) drops the prompt", FlavorConfig.donationsEnabled)
+        val prefsRepo = FakePreferencesRepository().apply { appOpenCountFlow.value = 1 }
+        val viewModel = promptViewModel(prefsRepo)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.showBuyMeACoffeePrompt.collect()
+        }
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.onSupportPromptCheckpoint(onDashboard = true)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(false, viewModel.supportPromptEligible.value)
+        assertFalse(viewModel.showBuyMeACoffeePrompt.value)
     }
 
     @Test
@@ -232,6 +251,7 @@ class MainViewModelTest {
 
     @Test
     fun `dont ask again hides prompt permanently`() = runTest {
+        assumeTrue("the support prompt is compiled out of the Play build", FlavorConfig.donationsEnabled)
         val prefsRepo = FakePreferencesRepository().apply {
             appOpenCountFlow.value = 1
         }
@@ -254,6 +274,7 @@ class MainViewModelTest {
 
     @Test
     fun `maybe later defers prompt until 4 opens later`() = runTest {
+        assumeTrue("the support prompt is compiled out of the Play build", FlavorConfig.donationsEnabled)
         val prefsRepo = FakePreferencesRepository().apply {
             appOpenCountFlow.value = 1 // becomes 2 on init
         }
