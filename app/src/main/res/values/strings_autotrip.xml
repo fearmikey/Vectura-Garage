@@ -22,8 +22,8 @@
     <string name="autotrip_picker_open_settings">Bluetooth settings</string>
     <string name="autotrip_picker_used_by">Used by %1$s (moves to this vehicle)</string>
     <string name="autotrip_picker_car_audio">Car audio</string>
-    <string name="autotrip_bg_title">Start trips without a tap?</string>
-    <string name="autotrip_bg_body">To start recording by itself when your phone connects to %1$s, Vectura Garage needs location access set to “%2$s”. Android only lets an app that isn\'t on screen use GPS that way.\n\nLocation is used only while a trip is recording, the trip notification is always shown then, and nothing leaves your phone. Without it, a notification asks you to tap Start trip when the car connects.</string>
+    <string name="autotrip_bg_title">Use location while the app is closed?</string>
+    <string name="autotrip_bg_body">Vectura Garage uses your location to record trips that start by themselves when your phone connects to %1$s, even when the app is closed or not in use. For that, Android needs location access set to “%2$s”.\n\nLocation is used only while a trip is recording, the trip notification is always shown then, and GPS positions never leave your phone: only the trip\'s distance and times are saved. Without this permission, a notification asks you to tap Start trip when the car connects.</string>
     <string name="autotrip_bg_ask_each_time">Ask me each time</string>
     <string name="autotrip_channel_name">Automatic trips</string>
     <string name="autotrip_channel_description">Asks to start a trip when your car connects</string>

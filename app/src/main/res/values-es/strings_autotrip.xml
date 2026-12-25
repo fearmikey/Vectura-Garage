@@ -23,8 +23,8 @@
     <string name="autotrip_picker_open_settings">Ajustes de Bluetooth</string>
     <string name="autotrip_picker_used_by">Usado por %1$s (pasa a este vehículo)</string>
     <string name="autotrip_picker_car_audio">Audio del coche</string>
-    <string name="autotrip_bg_title">¿Iniciar viajes sin tocar nada?</string>
-    <string name="autotrip_bg_body">Para empezar a registrar solo cuando tu teléfono se conecte a %1$s, Vectura Garage necesita el acceso a la ubicación en «%2$s». Android solo deja usar el GPS así a una app que no está en pantalla.\n\nLa ubicación solo se usa mientras se registra un viaje, la notificación del viaje siempre se muestra entonces y nada sale de tu teléfono. Sin este permiso, una notificación te pide que toques Iniciar cuando el coche se conecte.</string>
+    <string name="autotrip_bg_title">¿Usar la ubicación con la app cerrada?</string>
+    <string name="autotrip_bg_body">Vectura Garage usa tu ubicación para registrar viajes que empiezan solos cuando tu teléfono se conecta a %1$s, incluso cuando la app está cerrada o no se está usando. Para eso, Android necesita el acceso a la ubicación en «%2$s».\n\nLa ubicación solo se usa mientras se registra un viaje, la notificación del viaje siempre se muestra entonces y las posiciones GPS nunca salen de tu teléfono: solo se guardan la distancia y las horas del viaje. Sin este permiso, una notificación te pide que toques Iniciar cuando el coche se conecte.</string>
     <string name="autotrip_bg_ask_each_time">Preguntarme cada vez</string>
     <string name="autotrip_channel_name">Viajes automáticos</string>
     <string name="autotrip_channel_description">Pregunta si iniciar un viaje cuando tu coche se conecta</string>

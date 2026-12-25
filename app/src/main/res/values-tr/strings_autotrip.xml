@@ -22,8 +22,8 @@
     <string name="autotrip_picker_open_settings">Bluetooth ayarları</string>
     <string name="autotrip_picker_used_by">%1$s tarafından kullanılıyor (bu araca taşınır)</string>
     <string name="autotrip_picker_car_audio">Araç ses sistemi</string>
-    <string name="autotrip_bg_title">Yolculuklar dokunmadan başlasın mı?</string>
-    <string name="autotrip_bg_body">Telefonunuz %1$s cihazına bağlandığında kaydın kendiliğinden başlaması için Vectura Garage\'ın konum erişiminin “%2$s” olarak ayarlanması gerekir. Android, ekranda olmayan bir uygulamanın GPS\'i yalnızca bu şekilde kullanmasına izin verir.\n\nKonum yalnızca bir yolculuk kaydedilirken kullanılır, o sırada yolculuk bildirimi her zaman görünür ve hiçbir şey telefonunuzdan çıkmaz. Bu izin olmadan, araç bağlandığında bir bildirim Başlat\'a dokunmanızı ister.</string>
+    <string name="autotrip_bg_title">Uygulama kapalıyken konum kullanılsın mı?</string>
+    <string name="autotrip_bg_body">Vectura Garage, telefonunuz %1$s cihazına bağlandığında kendiliğinden başlayan yolculukları kaydetmek için, uygulama kapalıyken veya kullanılmıyorken bile konumunuzu kullanır. Bunun için Android, konum erişiminin “%2$s” olarak ayarlanmasını gerektirir.\n\nKonum yalnızca bir yolculuk kaydedilirken kullanılır, o sırada yolculuk bildirimi her zaman görünür ve GPS konumları asla telefonunuzdan çıkmaz: yalnızca yolculuğun mesafesi ve saatleri kaydedilir. Bu izin olmadan, araç bağlandığında bir bildirim Başlat\'a dokunmanızı ister.</string>
     <string name="autotrip_bg_ask_each_time">Her seferinde sor</string>
     <string name="autotrip_channel_name">Otomatik yolculuklar</string>
     <string name="autotrip_channel_description">Aracınız bağlandığında yolculuk başlatmayı sorar</string>

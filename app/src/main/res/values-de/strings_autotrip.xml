@@ -22,8 +22,8 @@
     <string name="autotrip_picker_open_settings">Bluetooth-Einstellungen</string>
     <string name="autotrip_picker_used_by">Verwendet von %1$s (wird zu diesem Fahrzeug verschoben)</string>
     <string name="autotrip_picker_car_audio">Autoradio</string>
-    <string name="autotrip_bg_title">Fahrten ohne Tippen starten?</string>
-    <string name="autotrip_bg_body">Damit die Aufzeichnung von selbst startet, wenn sich Ihr Telefon mit %1$s verbindet, braucht Vectura Garage den Standortzugriff „%2$s“. Android erlaubt einer App, die nicht auf dem Bildschirm ist, GPS nur so zu nutzen.\n\nDer Standort wird nur verwendet, während eine Fahrt aufgezeichnet wird, die Fahrt-Benachrichtigung ist dann immer sichtbar, und nichts verlässt Ihr Telefon. Ohne diese Berechtigung fragt eine Benachrichtigung, ob Sie auf Start tippen möchten, wenn sich das Auto verbindet.</string>
+    <string name="autotrip_bg_title">Standort auch bei geschlossener App verwenden?</string>
+    <string name="autotrip_bg_body">Vectura Garage verwendet Ihren Standort, um Fahrten aufzuzeichnen, die von selbst starten, wenn sich Ihr Telefon mit %1$s verbindet, auch wenn die App geschlossen ist oder nicht verwendet wird. Dafür braucht Android den Standortzugriff „%2$s“.\n\nDer Standort wird nur verwendet, während eine Fahrt aufgezeichnet wird, die Fahrt-Benachrichtigung ist dann immer sichtbar, und GPS-Positionen verlassen Ihr Telefon nie: Gespeichert werden nur Strecke und Zeiten der Fahrt. Ohne diese Berechtigung fragt eine Benachrichtigung, ob Sie auf Start tippen möchten, wenn sich das Auto verbindet.</string>
     <string name="autotrip_bg_ask_each_time">Jedes Mal fragen</string>
     <string name="autotrip_channel_name">Automatische Fahrten</string>
     <string name="autotrip_channel_description">Fragt, ob eine Fahrt starten soll, wenn sich Ihr Auto verbindet</string>

@@ -23,8 +23,8 @@
     <string name="autotrip_picker_open_settings">Paramètres Bluetooth</string>
     <string name="autotrip_picker_used_by">Utilisé par %1$s (passe sur ce véhicule)</string>
     <string name="autotrip_picker_car_audio">Audio de voiture</string>
-    <string name="autotrip_bg_title">Démarrer les trajets sans toucher ?</string>
-    <string name="autotrip_bg_body">Pour démarrer l\'enregistrement tout seul quand votre téléphone se connecte à %1$s, Vectura Garage a besoin de l\'accès à la position réglé sur « %2$s ». Android ne permet d\'utiliser le GPS ainsi qu\'à une application qui n\'est pas à l\'écran.\n\nLa position n\'est utilisée que pendant l\'enregistrement d\'un trajet, la notification du trajet est alors toujours affichée et rien ne quitte votre téléphone. Sans cette autorisation, une notification vous demande de toucher Démarrer quand la voiture se connecte.</string>
+    <string name="autotrip_bg_title">Utiliser la position quand l\'application est fermée ?</string>
+    <string name="autotrip_bg_body">Vectura Garage utilise votre position pour enregistrer les trajets qui démarrent tout seuls quand votre téléphone se connecte à %1$s, même quand l\'application est fermée ou inutilisée. Pour cela, Android a besoin de l\'accès à la position réglé sur « %2$s ».\n\nLa position n\'est utilisée que pendant l\'enregistrement d\'un trajet, la notification du trajet est alors toujours affichée et les positions GPS ne quittent jamais votre téléphone : seules la distance et les heures du trajet sont enregistrées. Sans cette autorisation, une notification vous demande de toucher Démarrer quand la voiture se connecte.</string>
     <string name="autotrip_bg_ask_each_time">Me demander à chaque fois</string>
     <string name="autotrip_channel_name">Trajets automatiques</string>
     <string name="autotrip_channel_description">Propose de démarrer un trajet quand votre voiture se connecte</string>
