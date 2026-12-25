@@ -104,6 +104,10 @@ android {
             enableSplit = false
         }
     }
+    // Lets FlavorConfigTest check the flag against the property it was built with.
+    testOptions {
+        unitTests.all { it.systemProperty("garage.distribution", distribution) }
+    }
 }
 
 ksp {

@@ -1,5 +1,6 @@
 package com.fearmikey.garage.data.repository
 
+import com.fearmikey.garage.config.FlavorConfig
 import com.fearmikey.garage.data.local.PreferencesManager
 import com.fearmikey.garage.obd.ObdAdapterConfig
 import com.fearmikey.garage.ui.util.AppCurrency
@@ -163,7 +164,9 @@ class PreferencesRepositoryImpl(private val preferencesManager: PreferencesManag
     override val isModsGridView: Flow<Boolean> = preferencesManager.isModsGridView
     override val includeModsInCost: Flow<Boolean> = preferencesManager.includeModsInCost
     override val includePurchaseInCost: Flow<Boolean> = preferencesManager.includePurchaseInCost
-    override val affiliateLinksEnabled: Flow<Boolean> = preferencesManager.affiliateLinksEnabled
+    // Always off in the Google Play build, even when a synced or restored setting says otherwise.
+    override val affiliateLinksEnabled: Flow<Boolean> =
+        if (FlavorConfig.donationsEnabled) preferencesManager.affiliateLinksEnabled else flowOf(false)
     override val showFuelTrendGraph: Flow<Boolean> = preferencesManager.showFuelTrendGraph
     override val showFleetOverview: Flow<Boolean> = preferencesManager.showFleetOverview
     override val fuelTripDistanceMode: Flow<Boolean> = preferencesManager.fuelTripDistanceMode

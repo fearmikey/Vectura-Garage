@@ -1065,12 +1065,15 @@ private fun FinishStep(
         }
     }
 
-    HorizontalDivider()
+    // Buy Me a Coffee and the affiliate opt-in: not in the Google Play build.
+    if (FlavorConfig.donationsEnabled) {
+        HorizontalDivider()
 
-    SupportSection(
-        affiliateLinksEnabled = uiState.affiliateLinksEnabled,
-        onToggleAffiliateLinks = actions.onToggleAffiliateLinks,
-    )
+        SupportSection(
+            affiliateLinksEnabled = uiState.affiliateLinksEnabled,
+            onToggleAffiliateLinks = actions.onToggleAffiliateLinks,
+        )
+    }
 }
 
 // endregion

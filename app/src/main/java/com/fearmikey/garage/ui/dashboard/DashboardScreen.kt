@@ -104,6 +104,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.fearmikey.garage.ui.components.EmptyState
 import com.fearmikey.garage.ui.components.VehicleCard
+import com.fearmikey.garage.config.FlavorConfig
 import com.fearmikey.garage.ui.settings.DeveloperFavoritesContent
 import com.fearmikey.garage.ui.theme.GarageTheme
 import com.fearmikey.garage.ui.theme.StatusOk
@@ -230,7 +231,8 @@ private fun DashboardContent(
                     onClick = { selectedTab = 1 },
                     text = { Text(stringResource(com.fearmikey.garage.R.string.tab_drivers_license)) },
                 )
-                if (affiliateLinksEnabled) {
+                // The affiliate store never shows in the Google Play build (FlavorConfig.donationsEnabled).
+                if (FlavorConfig.donationsEnabled && affiliateLinksEnabled) {
                     Tab(
                         selected = selectedTab == 2,
                         onClick = { selectedTab = 2 },
@@ -313,7 +315,7 @@ private fun DashboardContent(
                         )
                     }
                     2 -> {
-                        if (affiliateLinksEnabled) {
+                        if (FlavorConfig.donationsEnabled && affiliateLinksEnabled) {
                             DeveloperFavoritesContent()
                         }
                     }
