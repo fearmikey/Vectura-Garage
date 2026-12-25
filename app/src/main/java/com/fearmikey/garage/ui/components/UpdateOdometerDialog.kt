@@ -34,6 +34,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.entity.Vehicle
+import com.fearmikey.garage.obd.ObdAdapterType
 import com.fearmikey.garage.obd.ObdOdometer
 import com.fearmikey.garage.obd.OdometerReadResult
 import com.fearmikey.garage.ui.obd.ObdOdometerReadRow
@@ -217,6 +218,7 @@ fun UpdateOdometerDialog(
                         vehicleVin = selectedVehicle.vin,
                         onRead = obdViewModel::read,
                         onPermissionDenied = obdViewModel::onPermissionDenied,
+                        wifiAddress = obdAdapter?.takeIf { it.type == ObdAdapterType.WIFI }?.address,
                     )
                 }
 

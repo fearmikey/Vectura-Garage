@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Yerel ağ izni kapalı olduğu için Vectura Garage %1$s adresine ulaşamıyor (Android bunu Yakındaki cihazlar olarak gösterir). Bağlanmak için izin verin.</string>
+    <string name="local_network_maybe_blocked_hint">Bu sunucu ev ağınızdaysa Vectura Garage\'a Yakındaki cihazlar (yerel ağ) izni verin.</string>
+    <string name="local_network_dialog_title">Yerel ağ erişimine izin ver</string>
+    <string name="local_network_dialog_text">%1$s yerel ağınızda. Android, Vectura Garage\'ın ona yalnızca Yakındaki cihazlar izniyle bağlanmasına izin verir. Ayarları açın, İzinler › Yakındaki cihazlar\'a dokunun ve İzin ver\'i seçin.</string>
+    <string name="local_network_open_settings">Ayarları aç</string>
+    <string name="startup_local_network_title">Yerel ağ</string>
+    <string name="startup_local_network_subtitle">Evdeki kendi sunucularınıza ve Wi-Fi OBD2 adaptörlerinize bağlanın: Vectura Garage Server, WebDAV yedekleme ve LubeLogger. Android bunu Yakındaki cihazlar olarak gösterir.</string>
+    <string name="local_network_channel_name">Senkronizasyon ve yedekleme sorunları</string>
+    <string name="local_network_channel_description">Arka planda bir senkronizasyon veya yedekleme sunucunuza ulaşamadığında sizi bilgilendirir.</string>
+    <string name="local_network_notification_title">Yerel ağ erişimi kapalı</string>
+    <string name="local_network_notification_text">%1$s, %2$s adresine ulaşamıyor. Android ayarlarında Yakındaki cihazlar iznini vermek için dokunun.</string>
+    <string name="local_network_feature_sync">Vectura Garage Server senkronizasyonu</string>
+    <string name="local_network_feature_webdav">WebDAV yedekleme</string>
+    <string name="local_network_feature_lubelogger">LubeLogger senkronizasyonu</string>
+</resources>

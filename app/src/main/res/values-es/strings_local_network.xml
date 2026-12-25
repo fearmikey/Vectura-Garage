@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage no puede conectar con %1$s porque el permiso de red local está desactivado (Android lo llama Dispositivos cercanos). Permítelo para conectarte.</string>
+    <string name="local_network_maybe_blocked_hint">Si este servidor está en tu red doméstica, concede a Vectura Garage el permiso Dispositivos cercanos (red local).</string>
+    <string name="local_network_dialog_title">Permitir acceso a la red local</string>
+    <string name="local_network_dialog_text">%1$s está en tu red local. Android solo deja que Vectura Garage se conecte con el permiso Dispositivos cercanos. Abre los ajustes, toca Permisos › Dispositivos cercanos y elige Permitir.</string>
+    <string name="local_network_open_settings">Abrir ajustes</string>
+    <string name="startup_local_network_title">Red local</string>
+    <string name="startup_local_network_subtitle">Conéctate a tus propios servidores y adaptadores OBD2 Wi-Fi en casa: Vectura Garage Server, copia de seguridad WebDAV y LubeLogger. Android lo llama Dispositivos cercanos.</string>
+    <string name="local_network_channel_name">Problemas de sincronización y copia de seguridad</string>
+    <string name="local_network_channel_description">Te avisa cuando una sincronización o copia de seguridad en segundo plano no puede llegar a tu servidor.</string>
+    <string name="local_network_notification_title">Acceso a la red local desactivado</string>
+    <string name="local_network_notification_text">%1$s no puede conectar con %2$s. Toca para permitir Dispositivos cercanos en los ajustes de Android.</string>
+    <string name="local_network_feature_sync">Sincronización con Vectura Garage Server</string>
+    <string name="local_network_feature_webdav">Copia de seguridad WebDAV</string>
+    <string name="local_network_feature_lubelogger">Sincronización con LubeLogger</string>
+</resources>

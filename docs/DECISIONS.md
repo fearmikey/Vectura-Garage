@@ -458,3 +458,42 @@ an expense edited there keeps any shop it already has.
 
 Rejected: true multi-category records (option B: every rule, stat and both sync partners would need a primary plus
 extra categories), and a free-text field without suggestions (the same shop typed three ways).
+## D18. Android 17 local network permission (Vectura-Garage-Server#69)
+
+Approved by the owner in chat (Dec 25, 2026), option A. (Renumber at merge if D18 is taken.)
+
+**Problem.** The app targets API 37. On Android 17 that turns on local network protection: without
+`ACCESS_LOCAL_NETWORK`, every TCP connection to a server on the user's own network is dropped and shows up as a timeout
+("The server took too long to respond."). That broke Garage Server sync (QR and manual setup), WebDAV backup, LubeLogger
+sync and Wi-Fi OBD2 adapters at local addresses. Android 16 and lower are unaffected and see no change.
+
+**When the app asks.** The manifest declares the permission. Android 17+ users see a "Local network" card on the setup
+guide's permissions page (the card isn't shown on older versions, where the permission doesn't exist). Everyone else,
+including people who finished setup before this release, is asked at the point of use: Test connection, Save, Sync now
+and turning sync on for Garage Server (scan-to-connect included), Test/Save/Back up now for WebDAV, Save/Sync now for
+LubeLogger, connecting a Wi-Fi OBD2 adapter and "Read from OBD". The action runs again by itself once the permission is
+granted. If it is refused, a dialog names the host and the "Nearby devices" permission with an "Open settings" button
+(coming back with the permission on carries on). Android groups it with the Bluetooth permissions, so someone who
+already allowed Bluetooth for OBD2 gets it without a prompt.
+
+**What counts as local** (`data/localnet/LocalNetworkAddress`, pure, `LocalNetworkAddressTest`): 10/8, 172.16/12,
+192.168/16, 100.64/10 (CGNAT, Tailscale), 169.254/16, IPv4 multicast and broadcast, IPv6 fc00::/7, fe80::/10 and
+multicast, any address inside a prefix of a network the phone is on (a LAN's public IPv6 /64), and the names `.local`,
+`.lan`, `.home.arpa`, `.internal`, `.localdomain`, `.home` and single labels (`nas`). Any other name is looked up (DNS on
+port 53 is allowed without the permission) and counts when an answer is local, which covers a public FQDN pointing at a
+LAN IP like the reporter's. Loopback is never local (Android doesn't block it). Erring towards "local" costs one prompt;
+erring the other way costs the old timeout.
+
+**Checked before connecting.** `LocalNetworkAccess.blockedHost` runs before each request, so the failure is immediate and
+names the permission instead of waiting 30 s. As a fallback, a timeout or EPERM while the permission is missing is
+mapped to the same message for a local host, or gets a "if this server is on your home network" hint otherwise
+(`LocalNetworkErrors`, `LocalNetworkErrorsTest`); refused connections, DNS, TLS and HTTP errors keep their message.
+
+**Background runs can't prompt.** Garage Server sync, WebDAV backup and LubeLogger workers fail the run without retrying
+(the status line in settings shows the message) and post one notification per feature ("Local network access is off",
+channel "Sync and backup problems", tap opens the app's Android settings). It isn't repeated every 15 minutes: it is posted
+again only after a successful run of that feature, and granting the permission in the app clears the notices.
+
+Rejected: going back to targetSdk 36 (option C, temporary per Google), asking only at the point of use (option B, no
+setup guide card), and the NsdManager system picker (it only covers mDNS discovery; users type addresses or scan QR codes).
+

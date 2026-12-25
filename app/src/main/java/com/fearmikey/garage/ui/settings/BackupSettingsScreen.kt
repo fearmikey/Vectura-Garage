@@ -49,6 +49,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.remote.lubelogger.LubeLoggerSyncStatus
+import com.fearmikey.garage.ui.components.LocalNetworkPermissionHandler
 import com.fearmikey.garage.ui.components.verticalScrollbar
 import com.fearmikey.garage.ui.util.AppRestarter
 
@@ -64,6 +65,7 @@ fun BackupSettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    LocalNetworkPermissionHandler(viewModel.localNetwork)
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showCloudBackupDialog by remember { mutableStateOf(false) }

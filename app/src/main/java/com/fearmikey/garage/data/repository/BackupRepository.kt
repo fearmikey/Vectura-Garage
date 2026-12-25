@@ -32,11 +32,14 @@ sealed interface BackupResult {
      *   midway and was rolled back), so the app must restart before it can touch the database.
      * @param retryable false when retrying can't help until the user changes something (sync not
      *   configured, credentials rejected), so background workers shouldn't keep retrying.
+     * @param localNetworkHost set when Android 17 blocked the connection to this local WebDAV
+     *   server because the local network permission is missing.
      */
     data class Failure(
         val message: String,
         val restartRequired: Boolean = false,
         val retryable: Boolean = true,
+        val localNetworkHost: String? = null,
     ) : BackupResult
 }
 

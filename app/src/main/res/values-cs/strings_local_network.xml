@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage se nemůže připojit k %1$s, protože oprávnění k místní síti je vypnuté (Android ho uvádí jako Zařízení v okolí). Povolte ho, abyste se mohli připojit.</string>
+    <string name="local_network_maybe_blocked_hint">Pokud je tento server ve vaší domácí síti, udělte aplikaci Vectura Garage oprávnění Zařízení v okolí (místní síť).</string>
+    <string name="local_network_dialog_title">Povolit přístup k místní síti</string>
+    <string name="local_network_dialog_text">%1$s je ve vaší místní síti. Android aplikaci Vectura Garage dovolí se k němu připojit jen s oprávněním Zařízení v okolí. Otevřete nastavení, klepněte na Oprávnění › Zařízení v okolí a zvolte Povolit.</string>
+    <string name="local_network_open_settings">Otevřít nastavení</string>
+    <string name="startup_local_network_title">Místní síť</string>
+    <string name="startup_local_network_subtitle">Připojení k vlastním serverům a Wi-Fi adaptérům OBD2 doma: Vectura Garage Server, záloha WebDAV a LubeLogger. Android to uvádí jako Zařízení v okolí.</string>
+    <string name="local_network_channel_name">Problémy se synchronizací a zálohou</string>
+    <string name="local_network_channel_description">Upozorní vás, když se synchronizace nebo záloha na pozadí nemůže spojit s vaším serverem.</string>
+    <string name="local_network_notification_title">Přístup k místní síti je vypnutý</string>
+    <string name="local_network_notification_text">%1$s se nemůže připojit k %2$s. Klepnutím povolíte Zařízení v okolí v nastavení Androidu.</string>
+    <string name="local_network_feature_sync">Synchronizace s Vectura Garage Server</string>
+    <string name="local_network_feature_webdav">Záloha WebDAV</string>
+    <string name="local_network_feature_lubelogger">Synchronizace s LubeLogger</string>
+</resources>

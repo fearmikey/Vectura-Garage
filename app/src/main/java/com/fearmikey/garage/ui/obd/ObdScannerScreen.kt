@@ -100,6 +100,7 @@ import com.fearmikey.garage.obd.ObdScanResult
 import com.fearmikey.garage.obd.ObdUnit
 import com.fearmikey.garage.obd.OdometerSupport
 import com.fearmikey.garage.obd.ReadinessMonitor
+import com.fearmikey.garage.ui.components.LocalNetworkPermissionHandler
 import com.fearmikey.garage.ui.theme.GarageTheme
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.asString
@@ -117,6 +118,7 @@ fun ObdScannerScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    LocalNetworkPermissionHandler(viewModel.localNetwork)
     val currentOnTimelineUpdated by rememberUpdatedState(onTimelineUpdated)
 
     var hasPermissions by remember { mutableStateOf(hasObdBluetoothPermissions(context)) }

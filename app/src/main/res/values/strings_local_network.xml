@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 17 local network permission (Vectura-Garage-Server#69): setup guide card, point-of-use dialog, background notice -->
+    <string name="local_network_blocked">Vectura Garage can\'t reach %1$s because the local network permission is off (Android lists it as Nearby devices). Allow it to connect.</string>
+    <string name="local_network_maybe_blocked_hint">If this server is on your home network, allow the Nearby devices (local network) permission for Vectura Garage.</string>
+    <string name="local_network_dialog_title">Allow local network access</string>
+    <string name="local_network_dialog_text">%1$s is on your local network. Android only lets Vectura Garage connect to it with the Nearby devices permission. Open settings, tap Permissions › Nearby devices and choose Allow.</string>
+    <string name="local_network_open_settings">Open settings</string>
+    <string name="startup_local_network_title">Local network</string>
+    <string name="startup_local_network_subtitle">Connect to your own servers and Wi-Fi OBD2 adapters at home: Vectura Garage Server, WebDAV backup and LubeLogger. Android lists this as Nearby devices.</string>
+    <string name="local_network_channel_name">Sync and backup problems</string>
+    <string name="local_network_channel_description">Tells you when a background sync or backup can\'t reach your server.</string>
+    <string name="local_network_notification_title">Local network access is off</string>
+    <string name="local_network_notification_text">%1$s can\'t reach %2$s. Tap to allow the Nearby devices permission in Android settings.</string>
+    <string name="local_network_feature_sync">Vectura Garage Server sync</string>
+    <string name="local_network_feature_webdav">WebDAV backup</string>
+    <string name="local_network_feature_lubelogger">LubeLogger sync</string>
+</resources>

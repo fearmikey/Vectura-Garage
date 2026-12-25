@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.repository.PreferencesRepository
 import com.fearmikey.garage.notification.POST_NOTIFICATIONS_PERMISSION
 import com.fearmikey.garage.ui.obd.hasObdBluetoothPermissions
@@ -55,6 +56,9 @@ data class StartupUiState(
     val cameraPermissionGranted: Boolean = false,
     val locationPermissionGranted: Boolean = false,
     val bluetoothPermissionGranted: Boolean = false,
+    /** Android 17+ only: the local network permission card is shown (the permission doesn't exist before). */
+    val localNetworkPermissionShown: Boolean = false,
+    val localNetworkPermissionGranted: Boolean = false,
     val affiliateLinksEnabled: Boolean = false,
     val showFuelTrendGraph: Boolean = true,
     val showFleetOverview: Boolean = false,
@@ -138,12 +142,21 @@ class StartupViewModel @Inject constructor(
             false
         }
 
+        val localNetworkShown = LocalNetworkAccess.isEnforced
+        val hasLocalNetworkPermission = try {
+            localNetworkShown && !LocalNetworkAccess.permissionMissing(context)
+        } catch (_: Throwable) {
+            false
+        }
+
         _uiState.update {
             it.copy(
                 notificationPermissionGranted = hasNotificationPermission,
                 cameraPermissionGranted = hasCameraPermission,
                 locationPermissionGranted = hasLocationPermission,
                 bluetoothPermissionGranted = hasBluetoothPermission,
+                localNetworkPermissionShown = localNetworkShown,
+                localNetworkPermissionGranted = hasLocalNetworkPermission,
             )
         }
     }

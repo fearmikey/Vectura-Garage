@@ -3,6 +3,7 @@ package com.fearmikey.garage.data.repository
 import android.content.Context
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.CloudBackupPreferencesManager
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.sync.GarageSyncPreferences
 import com.fearmikey.garage.data.sync.WebDavSyncOverlap
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -62,6 +63,12 @@ open class WebDavBackupRepository @Inject constructor(
         if (!enabled || url.isBlank() || username.isBlank()) {
             return@withContext BackupResult.Failure(context.getString(R.string.webdav_error_not_configured), retryable = false)
         }
+        // Android 17: a local server is unreachable without the local network permission. Say so
+        // before exporting a whole backup that would only time out.
+        localNetworkBlocked(url)?.let { blocked ->
+            cloudBackupPreferencesManager.setLastSyncError(blocked.message)
+            return@withContext blocked
+        }
 
         val tempFile = File(context.cacheDir, "cloud_backup_upload.zip")
         try {
@@ -97,9 +104,15 @@ open class WebDavBackupRepository @Inject constructor(
                 }
             }
         } catch (e: Exception) {
-            val message = e.message ?: context.getString(R.string.webdav_error_sync_unknown)
+            val base = e.message ?: context.getString(R.string.webdav_error_sync_unknown)
+            val local = LocalNetworkAccess.describeFailure(context, url, e, base)
+            val message = local?.message ?: base
             cloudBackupPreferencesManager.setLastSyncError(message)
-            BackupResult.Failure(message)
+            if (local?.blocked == true) {
+                BackupResult.Failure(message, retryable = false, localNetworkHost = local.host)
+            } else {
+                BackupResult.Failure(message)
+            }
         } finally {
             tempFile.delete()
         }
@@ -115,6 +128,7 @@ open class WebDavBackupRepository @Inject constructor(
             if (url.isBlank() || username.isBlank()) {
                 return@withContext BackupResult.Failure(context.getString(R.string.webdav_error_url_username_required))
             }
+            localNetworkBlocked(url)?.let { return@withContext it }
             try {
                 val request = Request.Builder()
                     .url(normalizeBaseUrl(url))
@@ -137,9 +151,17 @@ open class WebDavBackupRepository @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                BackupResult.Failure(e.message ?: context.getString(R.string.webdav_error_test_unknown))
+                val base = e.message ?: context.getString(R.string.webdav_error_test_unknown)
+                val local = LocalNetworkAccess.describeFailure(context, url, e, base)
+                BackupResult.Failure(local?.message ?: base, localNetworkHost = if (local?.blocked == true) local.host else null)
             }
         }
+
+    /** Android 17 blocks local servers while the local network permission is missing. */
+    private suspend fun localNetworkBlocked(url: String): BackupResult.Failure? {
+        val host = LocalNetworkAccess.blockedHost(context, url) ?: return null
+        return BackupResult.Failure(LocalNetworkAccess.blockedMessage(context, host), retryable = false, localNetworkHost = host)
+    }
 
     private fun buildBackupUrl(url: String): String = normalizeBaseUrl(url) + BACKUP_FILE_NAME
 

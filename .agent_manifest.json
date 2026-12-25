@@ -587,11 +587,30 @@
         "app/src/test/java/com/fearmikey/garage/data/sync/ConnectLinkTest.kt",
         "app/src/test/java/com/fearmikey/garage/data/sync/GarageConnectionWriterTest.kt"
       ]
+    },
+    "local_network_permission": {
+      "description": "Android 17 local network permission (Vectura-Garage-Server#69, DECISIONS D18). The app targets API 37, so without ACCESS_LOCAL_NETWORK (declared in the manifest, 'Nearby devices' group) every TCP connection to a local server times out. data/localnet/LocalNetworkAddress (pure, LocalNetworkAddressTest): hostOf(url | host:port | host), isLocalAddress (RFC 1918, 100.64/10, 169.254/16, IPv4 multicast/broadcast, fc00::/7, fe80::/10, IPv6 multicast, on-link prefixes; loopback never), isLocalName (.local/.lan/.home.arpa/.internal/.localdomain/.home, single labels), isLocalHost (literals and names without DNS, other names resolved, local if any answer is). LocalNetworkErrors (pure, LocalNetworkErrorsTest): verdict(error, permissionMissing, hostIsLocal) -> BLOCKED / MAYBE_BLOCKED / NOT_BLOCKED (timeouts incl. OkHttp's InterruptedIOException, EPERM, no route; refused/DNS/TLS/HTTP keep their message). LocalNetworkAccess (Android): isEnforced (API 37+), permissionMissing, blockedHost(context, address) checked BEFORE connecting (GarageSyncRepository.testConnection/syncNow, WebDavBackupRepository.syncNow/testConnection, LubeLoggerSyncWorker, ObdViewModel.connectAndScan for Wi-Fi, ObdOdometerReadRow for Wi-Fi), describeFailure fallback after a failure, appSettingsIntent. Results carry the host: GarageSyncResult.Failure.localNetworkHost, BackupResult.Failure.localNetworkHost (retryable=false). Foreground: ui/components/LocalNetworkPermission.kt LocalNetworkPrompt (ViewModel side: ask(host, retry)) + LocalNetworkPermissionHandler (system prompt, retry on grant, denied dialog with Open settings, retry on resume once granted); used by GarageSyncViewModel/Screen (save, test, scan confirm, sync now/enable), SettingsViewModel/BackupSettingsScreen (WebDAV save/test/back up now, LubeLogger save/sync now: asked before enqueueing the manual worker), ObdViewModel/ObdScannerScreen. Setup guide: StartupViewModel.localNetworkPermissionShown/Granted, 'Local network' PermissionCard on API 37+ only. Background: notification/LocalNetworkNotifier posts one notification per feature (GARAGE_SYNC/WEBDAV/LUBELOGGER, channel 'sync_problems', tap = app settings), deduped in SharedPreferences local_network_alert_state until that feature's next successful run (clear) or a grant through LocalNetworkPermissionHandler (clearAll). Strings in strings_local_network.xml (all locales).",
+      "logic": [
+        "app/src/main/java/com/fearmikey/garage/data/localnet/LocalNetworkAddress.kt",
+        "app/src/main/java/com/fearmikey/garage/data/localnet/LocalNetworkErrors.kt",
+        "app/src/main/java/com/fearmikey/garage/data/localnet/LocalNetworkAccess.kt",
+        "app/src/main/java/com/fearmikey/garage/notification/LocalNetworkNotifier.kt"
+      ],
+      "ui": [
+        "app/src/main/java/com/fearmikey/garage/ui/components/LocalNetworkPermission.kt",
+        "app/src/main/java/com/fearmikey/garage/ui/startup/StartupScreen.kt",
+        "app/src/main/res/values/strings_local_network.xml"
+      ],
+      "tests": [
+        "app/src/test/java/com/fearmikey/garage/data/localnet/LocalNetworkAddressTest.kt",
+        "app/src/test/java/com/fearmikey/garage/data/localnet/LocalNetworkErrorsTest.kt"
+      ]
     }
   },
   "package_index": {
     "data/fuel": "Calculators and helper classes for gas economy and EV charging stats.",
     "data/local": "Room Database class, converters, and preference managers. SecurePreferences opens EncryptedSharedPreferences files (LubeLogger credentials, WebDAV password) and resets them if their Keystore key is gone.",
+    "data/localnet": "Android 17 local network permission (D18): LocalNetworkAddress (what counts as local), LocalNetworkErrors (failure -> blocked verdict), LocalNetworkAccess (permission check, pre-connect gate, settings intent).",
     "data/local/dao": "Room Data Access Objects (16 DAOs).",
     "data/local/entity": "Room Database Entities (19 Entities).",
     "data/remote": "Retrofit API interfaces (NHTSA VIN Decoder, NHTSA Recalls).",

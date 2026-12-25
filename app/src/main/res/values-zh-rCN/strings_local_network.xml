@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage 无法连接到 %1$s，因为本地网络权限已关闭（Android 中称为“附近的设备”）。请允许该权限以进行连接。</string>
+    <string name="local_network_maybe_blocked_hint">如果此服务器在您的家庭网络中，请为 Vectura Garage 授予“附近的设备”（本地网络）权限。</string>
+    <string name="local_network_dialog_title">允许访问本地网络</string>
+    <string name="local_network_dialog_text">%1$s 位于您的本地网络中。Android 只允许拥有“附近的设备”权限的 Vectura Garage 连接到它。请打开设置，点按“权限” › “附近的设备”，然后选择“允许”。</string>
+    <string name="local_network_open_settings">打开设置</string>
+    <string name="startup_local_network_title">本地网络</string>
+    <string name="startup_local_network_subtitle">连接到您家中的服务器和 Wi-Fi OBD2 适配器：Vectura Garage Server、WebDAV 备份和 LubeLogger。Android 中称为“附近的设备”。</string>
+    <string name="local_network_channel_name">同步和备份问题</string>
+    <string name="local_network_channel_description">当后台同步或备份无法连接到您的服务器时通知您。</string>
+    <string name="local_network_notification_title">本地网络访问已关闭</string>
+    <string name="local_network_notification_text">%1$s 无法连接到 %2$s。点按即可在 Android 设置中允许“附近的设备”。</string>
+    <string name="local_network_feature_sync">Vectura Garage Server 同步</string>
+    <string name="local_network_feature_webdav">WebDAV 备份</string>
+    <string name="local_network_feature_lubelogger">LubeLogger 同步</string>
+</resources>

@@ -1,14 +1,17 @@
 package com.fearmikey.garage.data.sync
 
+import android.content.Context
 import android.util.Log
 import com.fearmikey.garage.BuildConfig
 import com.fearmikey.garage.data.local.GARAGE_DATABASE_VERSION
 import com.fearmikey.garage.data.local.GarageDatabase
 import com.fearmikey.garage.data.local.SyncSchema
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.repository.AppearanceRepository
 import com.fearmikey.garage.data.repository.ImageStorageManager
 import com.fearmikey.garage.data.trip.TripUnitNormalizer
 import com.fearmikey.garage.ui.theme.AppearanceExport
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,8 +32,12 @@ import javax.net.ssl.SSLException
 sealed interface GarageSyncResult {
     data class Success(val pushed: Int, val pulled: Int) : GarageSyncResult
 
-    /** [retryable] false: retrying can't help until the user changes something. */
-    data class Failure(val message: String, val retryable: Boolean) : GarageSyncResult
+    /**
+     * [retryable] false: retrying can't help until the user changes something.
+     * [localNetworkHost] set: Android 17 blocked the connection to this local server because the
+     * local network permission is missing (the screen asks for it, background runs notify).
+     */
+    data class Failure(val message: String, val retryable: Boolean, val localNetworkHost: String? = null) : GarageSyncResult
 
     /** Many deletions are queued (e.g. a bad restore): waits for the user to confirm in settings. */
     data class DeletesNeedConfirmation(val deletes: Int) : GarageSyncResult
@@ -58,6 +65,7 @@ enum class FirstSyncChoice {
  */
 @Singleton
 class GarageSyncRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val database: GarageDatabase,
     private val preferences: GarageSyncPreferences,
     private val imageStorageManager: ImageStorageManager,
@@ -87,13 +95,23 @@ class GarageSyncRepository @Inject constructor(
 
     /** "Test connection": checks the URL, the app password and API compatibility without syncing. */
     suspend fun testConnection(url: String, username: String, password: String): GarageSyncResult = withContext(Dispatchers.IO) {
+        localNetworkBlocked(url)?.let { return@withContext it }
         try {
             val api = GarageSyncApi(baseClient, url, username, password, preferences.deviceId(), GARAGE_DATABASE_VERSION, BuildConfig.VERSION_NAME)
             compatibilityProblem(api.info())?.let { return@withContext GarageSyncResult.Failure(it, retryable = false) }
             GarageSyncResult.Success(0, 0)
         } catch (e: Exception) {
-            failure(e)
+            failure(e, url)
         }
+    }
+
+    /**
+     * Android 17 drops connections to local servers while the local network permission is missing
+     * (it looks like a timeout). Checked before connecting so the user sees why at once.
+     */
+    private suspend fun localNetworkBlocked(url: String): GarageSyncResult.Failure? {
+        val host = LocalNetworkAccess.blockedHost(context, url) ?: return null
+        return GarageSyncResult.Failure(LocalNetworkAccess.blockedMessage(context, host), retryable = false, localNetworkHost = host)
     }
 
     suspend fun conflicts(): List<ConflictEntry> = withContext(Dispatchers.IO) { api()?.conflicts().orEmpty() }
@@ -122,6 +140,10 @@ class GarageSyncRepository @Inject constructor(
                 preferences.recordFailure(msg)
                 return@withLock GarageSyncResult.Failure(msg, retryable = false)
             }
+            localNetworkBlocked(s.serverUrl)?.let { blocked ->
+                preferences.recordFailure(blocked.message)
+                return@withLock blocked
+            }
             _running.value = true
             preferences.recordAttempt(System.currentTimeMillis())
             val result = try {
@@ -132,7 +154,7 @@ class GarageSyncRepository @Inject constructor(
                 GarageSyncResult.DeletesNeedConfirmation(e.deletes)
             } catch (e: Exception) {
                 Log.w(TAG, "Sync failed", e)
-                failure(e)
+                failure(e, s.serverUrl)
             } finally {
                 _running.value = false
             }
@@ -304,7 +326,14 @@ class GarageSyncRepository @Inject constructor(
         else -> null
     }
 
-    private fun failure(e: Throwable): GarageSyncResult.Failure = when (e) {
+    /** [baseFailure], or the local network message when Android 17's block is the likely cause. */
+    private suspend fun failure(e: Throwable, url: String): GarageSyncResult.Failure {
+        val base = baseFailure(e)
+        val local = LocalNetworkAccess.describeFailure(context, url, e, base.message) ?: return base
+        return GarageSyncResult.Failure(local.message, retryable = base.retryable && !local.blocked, localNetworkHost = local.host.takeIf { local.blocked })
+    }
+
+    private fun baseFailure(e: Throwable): GarageSyncResult.Failure = when (e) {
         is SyncHttpException -> when (e.code) {
             401, 403 -> GarageSyncResult.Failure("Vectura Garage Server rejected the username or app password (HTTP ${e.code}).", retryable = false)
             404 -> GarageSyncResult.Failure("No Vectura Garage Server sync API at this address (HTTP 404). Check the URL and update the server.", retryable = false)

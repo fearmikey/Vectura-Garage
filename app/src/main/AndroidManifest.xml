@@ -29,6 +29,11 @@
         tools:targetApi="s" />
     <!-- Used to bind Wi-Fi OBD2 adapter sockets to the adapter's (internet-less) Wi-Fi network. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android 17+ (API 37): servers and adapters on the user's own network (Vectura Garage Server,
+         WebDAV, LubeLogger, Wi-Fi OBD2) are unreachable without it. Shown as "Nearby devices";
+         offered in the setup guide and asked when a local address is used.
+         See docs/DECISIONS.md ("Android 17 local network permission") and LocalNetworkAccess. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
