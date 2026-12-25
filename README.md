@@ -34,6 +34,8 @@ Vectura Garage is strictly **Free and Open Source Software (FOSS)** built for di
 * **Zero Google Play Services:** No `com.google.android.gms` dependencies.
 * **Zero Ads or Analytics:** No AdMob, tracking, or proprietary telemetry.
 * **100% Open Source:** Built exclusively with Android Jetpack, Kotlin, and permissively licensed open-source libraries.
+* **Google Play build:** The same app is also prepared for Google Play (`-Pdistribution=play`, without the donation and affiliate links Play doesn't allow). It adds no dependencies; see [docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md).
+* **Privacy:** No data collection. What the app sends, and when, is listed in the [privacy policy](docs/PRIVACY.md).
 
 ---
 
@@ -220,6 +222,12 @@ Garage/
 ```bash
 ./gradlew test
 ```
+
+### Google Play Bundle
+```bash
+./gradlew -Pdistribution=play bundleRelease   # app/build/outputs/bundle/release/app-release.aab
+```
+Without the property, every task builds the F-Droid/GitHub app as before. Signing and uploading: [docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md).
 
 ### Continuous Integration
 Every push and pull request runs the unit tests, a debug build, and lint on GitHub Actions (`.github/workflows/ci.yml`):

@@ -1,0 +1,48 @@
+Vectura Garage keeps the whole history of your cars, trucks and motorcycles on your phone: maintenance, fuel and EV charging, costs, documents, modifications and trips. It is free and open source, with no ads, no purchases, no account and no tracking, and it works fully offline.
+
+VEHICLES
+• Any number of vehicles: gas, diesel, EVs and plug-in hybrids
+• Scan the VIN barcode and fill in the specs from NHTSA's public database (US vehicles)
+• Your own spec fields, parts numbers and notes
+• Registration and insurance with expiration reminders, plus photos or PDFs of your documents
+
+MAINTENANCE
+• Full service history with categories, costs, shops, notes and attachments
+• Maintenance schedule from mileage and time intervals, with built-in templates and your own rules
+• Reminders when a service comes due
+• Service history report as a PDF, handy when you sell the vehicle
+
+FUEL AND CHARGING
+• Log fill-ups and calculate fuel economy (MPG, L/100 km, km/L)
+• Log EV charging sessions with energy, charger speed and efficiency
+• Charts for economy, prices and spending
+• Import fuel logs from Fuelly, Fuelio, Spritmonitor or any CSV file
+
+COSTS
+• Total cost of ownership: fuel, maintenance, modifications, insurance, tax and loan payments
+• Cost per mile or kilometer
+• Dashboard with upcoming service and recent activity
+
+TRIPS
+• Log business and personal trips by hand or with GPS
+• Mileage report with reimbursement rates, as CSV or a shareable summary
+• Optional: start and stop trips automatically when your phone connects to your car's Bluetooth
+
+MORE TOOLS
+• OBD-II diagnostics with Bluetooth, Bluetooth LE or Wi-Fi ELM327 adapters: live data, and reading and clearing trouble codes
+• Safety recall checks from NHTSA (US vehicles)
+• Modifications, supplies and a knowledge base for torque specs and fluid capacities
+• Home screen widgets, Quick Settings tiles and app shortcuts for logging fuel, updating the odometer and starting trips
+
+YOUR DATA STAYS YOURS
+• Everything is stored on your phone. I don't collect anything: no analytics, no crash reporting, no ads.
+• Backups to a file or folder you choose
+• Optional sync with servers you run yourself: Vectura Garage Server (self-hosted web dashboard and multi-phone sync), LubeLogger, or WebDAV backup (Nextcloud, ownCloud and others)
+• The app goes online only for VIN decoding, recall lookups and the servers you add
+
+PERSONALIZE
+• Material You colors or built-in palettes, light, dark and black themes
+• Imperial or metric units and many currencies
+• English, Czech, Dutch, French, German, Italian, Polish, Portuguese, Russian, Simplified Chinese, Spanish, Turkish and Urdu
+
+Vectura Garage is free and open-source software under the MIT license, made by one developer. The source code is on GitHub (fearmikey/Vectura-Garage), and the app is also available on F-Droid. Bug reports and ideas are welcome on GitHub.

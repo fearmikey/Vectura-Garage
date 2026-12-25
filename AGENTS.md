@@ -32,6 +32,7 @@ At the end of each session, if any files, features, data flows, or package struc
   * Kotlin standard/coroutines/serialization libraries
   * Open-source third-party dependencies with permissive/copyleft FOSS licenses (Apache 2.0, MIT, BSD, GPL, MPL)
 * **NO PRODUCT FLAVORS FOR PROPRIETARY PLUGINS:** Do not add product flavor dimensions or build variants that rely on non-free or Google Play-specific dependencies.
+* **Google Play build:** selected with `-Pdistribution=play` (not a flavor, so F-Droid's `assembleRelease` keeps its task and output names; docs/DECISIONS.md D18). It only compiles out donation and affiliate UI via `FlavorConfig.donationsEnabled`; any new donation, tip or affiliate link must be gated by it too. It adds no dependencies.
 
 ### 2. PRIVACY & OFFLINE FIRST
 * The application must remain fully functional offline.
@@ -80,6 +81,7 @@ The user saying "do a release" or "new release build" approves committing, taggi
 10. Check the printed `Certificate SHA-256`: it must equal `AllowedAPKSigningKeys`. The script deletes the APK and fails if it doesn't. Stop if anything differs.
 11. Create the GitHub release: write the version's CHANGELOG section to a temp file, then run `gh release create vX.Y.Z dist/vX.Y.Z/app-release.apk --title "Vectura Garage X.Y.Z" --notes-file <file>`. If `gh` is unavailable, ask the user to upload `app-release.apk` in the browser, keeping that exact file name.
 12. F-Droid follow-up: **none.** The checkupdates bot picks up the tag. Don't open version-bump MRs or edit fdroiddata.
+13. Google Play (once the Play listing exists; see docs/PLAY_RELEASE.md): run `scripts/build-play-bundle.sh vX.Y.Z` in the background. It builds `-Pdistribution=play bundleRelease` from its own clone of the tag, checks the bundle is the Play variant, signs it with the same key and `release.env`, and writes `dist/vX.Y.Z/vectura-garage-X.Y.Z-play.aab`. It never touches `app-release.apk`. Tell the user to upload the `.aab` in Play Console with the fastlane changelog as release notes; agents don't upload to Play.
 
 ### Signing secrets
 The script reads `KEYSTORE`, `KS_PASS`, and optionally `KEY_PASS` and `KEY_ALIAS` from `~/.config/garage-release/release.env` (mode 600), and prompts for anything that's missing. Passwords reach `keytool`/`apksigner` only through environment variables. Agents must **never** read, print, or grep that file, and never ask for passwords in chat. If the file doesn't exist, give the user these commands:

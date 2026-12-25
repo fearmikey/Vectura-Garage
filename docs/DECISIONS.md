@@ -405,6 +405,37 @@ share sheet keeps them.
 **Server follow-up (not in this PR).** A matching download on Vectura Garage Server's trip pages (same columns and
 rules) so the report can be pulled from a browser.
 
+## D18. Google Play build: a Gradle property, not a product flavor
+
+Approved by the owner in chat (Dec 25, 2026): Vectura Garage goes on Google Play as a free app, next to F-Droid and
+GitHub.
+
+**Switch.** `-Pdistribution=play` sets `BuildConfig.PLAY_BUILD = true`; `FlavorConfig.donationsEnabled` is
+`!PLAY_BUILD`, a compile-time constant, so the Play build compiles out the support prompt (`MainActivity`, and
+`MainViewModel` never marks a launch eligible), the Buy Me a Coffee rows (Settings, setup guide), and the affiliate
+store (Settings switch, setup checkbox, dashboard Store tab; `PreferencesRepository.affiliateLinksEnabled` is always
+false there, so a synced or restored setting can't bring it back). Any other `-Pdistribution` value fails the build.
+
+**Why not a flavor.** A flavor renames every task and output (`assembleRelease` -> `assembleFdroidRelease`,
+`apk/fdroid/release/...`), which breaks the merged fdroiddata recipe (`gradle: yes`) and `scripts/build-release.sh`,
+and needs an fdroiddata MR first. With the property absent the build is what it was: the release APK from the commit
+that only added the property and the `PLAY_BUILD` field was byte-identical to master's.
+
+**Why the affiliate store goes too.** Play's payments policy forbids steering users to outside payment for the app's
+features; the Buy Me a Coffee link is that. The Amazon affiliate store is not a payment for the app, but it is
+advertising, and the listing declares "no ads", so it goes as well. The F-Droid/GitHub builds keep both.
+
+**Same identity.** Same applicationId, versionCode/versionName and (with Play App Signing on the existing key, see
+docs/PLAY_RELEASE.md) the same signing certificate, so users can switch stores without reinstalling. No Play Billing,
+no Google libraries, no new dependencies.
+
+**Bundle.** `bundle.language.enableSplit = false` keeps every language in the base APK: the in-app language picker
+switches to languages the device isn't set to, which Play's language splits wouldn't have installed.
+
+**Background location disclosure.** The "Allow all the time" explanation dialog (AutoTripCard) is Play's prominent
+disclosure: it now names location use "even when the app is closed or not in use", the feature, and that GPS positions
+stay on the phone, and Android's prompt only opens from its button.
+
 ## D17. Currency symbol after the amount for PLN, CZK, HUF, SEK, NOK and DKK (#150)
 
 Approved by the owner in chat (Dec 25, 2026).
