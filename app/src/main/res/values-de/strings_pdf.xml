@@ -74,6 +74,7 @@
     <string name="pdf_recall_status_repaired">REPARIERT</string>
     <string name="pdf_recall_status_not_affected">TRIFFT NICHT ZU</string>
     <string name="pdf_registration_expires">Zulassung läuft ab: %1$s</string>
+    <string name="pdf_shop">Werkstatt: %1$s</string>
     <string name="pdf_insurance_expires">Versicherung läuft ab: %1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="one">RÜCKRUFAKTIONEN: %d FÜR DIESES MODELL/BAUJAHR</item>

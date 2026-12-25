@@ -135,6 +135,7 @@ class MaintenanceExportViewModelTest {
 
         override fun getRecordsForVehicleByDate(vehicleId: Long): Flow<List<MaintenanceRecord>> = records
         override fun getRecordsForVehicleByMileage(vehicleId: Long): Flow<List<MaintenanceRecord>> = records
+        override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
         override fun getLatestMileageForVehicle(vehicleId: Long): Flow<Double?> = MutableStateFlow(15000.0)
         override suspend fun upsert(record: MaintenanceRecord): Long = record.id
         override suspend fun update(record: MaintenanceRecord) {}

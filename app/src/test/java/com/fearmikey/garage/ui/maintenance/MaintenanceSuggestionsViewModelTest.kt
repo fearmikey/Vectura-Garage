@@ -88,6 +88,7 @@ class MaintenanceSuggestionsViewModelTest {
         val recordsFlow = MutableStateFlow<List<MaintenanceRecord>>(emptyList())
         override fun getRecordsForVehicleByDate(vehicleId: Long): Flow<List<MaintenanceRecord>> = recordsFlow
         override fun getRecordsForVehicleByMileage(vehicleId: Long): Flow<List<MaintenanceRecord>> = recordsFlow
+        override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
         override fun getLatestMileageForVehicle(vehicleId: Long): Flow<Double?> =
             recordsFlow.map { list -> list.maxOfOrNull { it.mileage } }
         override suspend fun upsert(record: MaintenanceRecord): Long {

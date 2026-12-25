@@ -284,6 +284,7 @@ class SettingsViewModelTest {
             override fun maintenanceDao(): MaintenanceDao = object : MaintenanceDao {
                 override fun getRecordsForVehicleByDate(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
                 override fun getRecordsForVehicleByMileage(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
+                override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
                 override fun getLatestMileageForVehicle(vehicleId: Long) = MutableStateFlow(null)
                 override suspend fun upsert(record: MaintenanceRecord) = 1L
                 override suspend fun update(record: MaintenanceRecord) {}
@@ -384,6 +385,7 @@ class SettingsViewModelTest {
             override fun maintenanceDao(): MaintenanceDao = object : MaintenanceDao {
                 override fun getRecordsForVehicleByDate(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
                 override fun getRecordsForVehicleByMileage(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
+                override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
                 override fun getLatestMileageForVehicle(vehicleId: Long) = MutableStateFlow(null)
                 override suspend fun upsert(record: MaintenanceRecord) = 1L
                 override suspend fun update(record: MaintenanceRecord) {}
@@ -517,6 +519,7 @@ class SettingsViewModelTest {
             override fun maintenanceDao(): MaintenanceDao = object : MaintenanceDao {
                 override fun getRecordsForVehicleByDate(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
                 override fun getRecordsForVehicleByMileage(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
+                override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
                 override fun getLatestMileageForVehicle(vehicleId: Long) = MutableStateFlow(null)
                 override suspend fun upsert(record: MaintenanceRecord) = 1L
                 override suspend fun update(record: MaintenanceRecord) {}
@@ -621,6 +624,7 @@ class SettingsViewModelTest {
             override fun maintenanceDao(): MaintenanceDao = object : MaintenanceDao {
                 override fun getRecordsForVehicleByDate(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
                 override fun getRecordsForVehicleByMileage(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
+                override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
                 override fun getLatestMileageForVehicle(vehicleId: Long) = MutableStateFlow(null)
                 override suspend fun upsert(record: MaintenanceRecord) = 1L
                 override suspend fun update(record: MaintenanceRecord) {}
@@ -740,6 +744,7 @@ class SettingsViewModelTest {
             override fun maintenanceDao(): MaintenanceDao = object : MaintenanceDao {
                 override fun getRecordsForVehicleByDate(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
                 override fun getRecordsForVehicleByMileage(vehicleId: Long) = MutableStateFlow(emptyList<MaintenanceRecord>())
+                override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
                 override fun getLatestMileageForVehicle(vehicleId: Long) = MutableStateFlow(null)
                 override suspend fun upsert(record: MaintenanceRecord) = 1L
                 override suspend fun update(record: MaintenanceRecord) {}

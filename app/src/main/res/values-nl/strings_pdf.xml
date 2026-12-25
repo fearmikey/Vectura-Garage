@@ -74,6 +74,7 @@
     <string name="pdf_recall_status_repaired">GEREPAREERD</string>
     <string name="pdf_recall_status_not_affected">NIET VAN TOEPASSING</string>
     <string name="pdf_registration_expires">Registratie verloopt op %1$s</string>
+    <string name="pdf_shop">Garage: %1$s</string>
     <string name="pdf_insurance_expires">Verzekering verloopt op %1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="one">TERUGROEPACTIES: %d VOOR DIT MODEL/BOUWJAAR</item>

@@ -54,6 +54,13 @@ data class MaintenanceRecord(
     @ColumnInfo(defaultValue = "")
     val notes: String = "",
     /**
+     * The shop or garage that did the work (discussion #131), plain text; blank for DIY work and
+     * records from before schema v50. Synced as a generic field to Garage Server and as the
+     * "Garage Shop" extra field to LubeLogger.
+     */
+    @ColumnInfo(defaultValue = "")
+    val shop: String = "",
+    /**
      * Attached receipts, invoices and other files (images, PDFs, or any file type synced from
      * LubeLogger). Replaced the single `receiptUri` column in schema v39; the migration turned an
      * existing receipt into the first attachment (see Migrations.kt).

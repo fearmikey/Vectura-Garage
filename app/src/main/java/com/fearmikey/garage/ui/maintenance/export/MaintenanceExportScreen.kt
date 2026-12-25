@@ -801,9 +801,11 @@ suspend fun generatePdf(
         // Receipts and other files stay in the app; the report notes how many back each entry.
         val attachmentCount = record.attachments.size
         val withAttachments = if (attachmentCount == 0) text else "$text · ${plural(R.plurals.pdf_attachments, attachmentCount, attachmentCount)}"
+        // Who did the work (discussion #131), after the attachment count.
+        val withShop = record.shop.trim().takeIf { it.isNotEmpty() }?.let { "$withAttachments · ${str(R.string.pdf_shop, it)}" } ?: withAttachments
         // Markdown notes as plain text on their own line, capped so one entry can't outgrow a page.
         val notes = markdownToPlainText(record.notes, maxLength = PDF_NOTES_MAX_LENGTH)
-        return if (notes.isEmpty()) withAttachments else "$withAttachments\n$notes"
+        return if (notes.isEmpty()) withShop else "$withShop\n$notes"
     }
     val noSummary = str(R.string.pdf_no_summary)
     fun odometerHeader(): String = if (unitSystem == UnitSystem.METRIC) {

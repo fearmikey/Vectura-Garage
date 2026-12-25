@@ -74,6 +74,7 @@
     <string name="pdf_recall_status_repaired">ONARILDI</string>
     <string name="pdf_recall_status_not_affected">GEÇERLİ DEĞİL</string>
     <string name="pdf_registration_expires">Ruhsat bitişi: %1$s</string>
+    <string name="pdf_shop">Servis: %1$s</string>
     <string name="pdf_insurance_expires">Sigorta bitişi: %1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="one">GERİ ÇAĞIRMA KAMPANYALARI: BU MODEL/YIL İÇİN %d</item>

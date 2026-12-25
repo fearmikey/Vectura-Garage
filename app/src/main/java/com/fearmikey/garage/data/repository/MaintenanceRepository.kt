@@ -39,6 +39,9 @@ class MaintenanceRepository @Inject constructor(
     fun getLatestMileageForVehicle(vehicleId: Long): Flow<Double?> =
         maintenanceDao.getLatestMileageForVehicle(vehicleId)
 
+    /** Shop names used before, most recent first (discussion #131). */
+    fun getShopNames(): Flow<List<String>> = maintenanceDao.getShopNames()
+
     fun getIgnoredRulesForVehicle(vehicleId: Long): Flow<List<IgnoredMaintenanceRule>> =
         ignoredMaintenanceRuleDao?.getIgnoredRulesForVehicle(vehicleId) ?: flowOf(emptyList())
 

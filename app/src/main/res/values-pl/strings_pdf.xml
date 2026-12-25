@@ -80,6 +80,7 @@
     <string name="pdf_recall_status_repaired">NAPRAWIONA</string>
     <string name="pdf_recall_status_not_affected">NIE DOTYCZY</string>
     <string name="pdf_registration_expires">Rejestracja wygasa %1$s</string>
+    <string name="pdf_shop">Warsztat: %1$s</string>
     <string name="pdf_insurance_expires">Ubezpieczenie wygasa %1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="one">AKCJE PRZYWOŁAWCZE: %d DLA TEGO MODELU/ROCZNIKA</item>

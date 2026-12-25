@@ -66,6 +66,7 @@ class LubeLoggerDuplicatesViewModelTest {
         val recordsFlow = MutableStateFlow<List<MaintenanceRecord>>(emptyList())
         override fun getRecordsForVehicleByDate(vehicleId: Long) = recordsFlow
         override fun getRecordsForVehicleByMileage(vehicleId: Long) = recordsFlow
+        override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
         override fun getLatestMileageForVehicle(vehicleId: Long) = MutableStateFlow(null)
         override suspend fun upsert(record: MaintenanceRecord) = 1L
         override suspend fun update(record: MaintenanceRecord) {}

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -53,6 +54,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -74,6 +76,8 @@ import com.fearmikey.garage.data.inspection.InspectionRecords
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,6 +94,8 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -143,6 +149,11 @@ fun MaintenanceTimelineScreen(
     var showAddSheet by remember { mutableStateOf(value = false) }
     var showOdometerDialog by remember { mutableStateOf(value = false) }
     var editingRecord by remember { mutableStateOf<MaintenanceRecord?>(null) }
+    // "Save and add another" (discussion #131): the next form's date, odometer and shop, and a key
+    // that gives each form of the visit fresh fields.
+    var visitPrefill by remember { mutableStateOf<VisitPrefill?>(null) }
+    var sheetGeneration by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     // Delete with Undo (A11): the record disappears at once and is deleted when the snackbar goes.
     val undoableDelete = rememberUndoableDelete<MaintenanceRecord>(snackbarHostState, viewModel::deleteRecord)
@@ -165,9 +176,9 @@ fun MaintenanceTimelineScreen(
         unitSystem = unitSystem,
         currencySymbol = currencySymbol,
         receiptFileProvider = viewModel::receiptFileFor,
-        onAddClicked = { editingRecord = null; showAddSheet = true },
+        onAddClicked = { editingRecord = null; visitPrefill = null; showAddSheet = true },
         onAddOdometerClicked = { showOdometerDialog = true },
-        onEditRecord = { record -> editingRecord = record; showAddSheet = true },
+        onEditRecord = { record -> editingRecord = record; visitPrefill = null; showAddSheet = true },
         onDeleteRecord = { record ->
             undoableDelete.request(record, deletedMessage.format(record.entryName(resources)), undoLabel)
         },
@@ -202,7 +213,7 @@ fun MaintenanceTimelineScreen(
         )
     }
 
-    if (showAddSheet) {
+    if (showAddSheet) key(sheetGeneration) {
         AddEditMaintenanceRecordSheet(
             unitSystem = unitSystem,
             vehicleType = vehicleType,
@@ -211,12 +222,22 @@ fun MaintenanceTimelineScreen(
             odometerReadings = odometerReadings,
             initialMileage = initialMileage,
             initial = editingRecord,
+            visitPrefill = visitPrefill,
             receiptFileProvider = viewModel::receiptFileFor,
-            onDismiss = { showAddSheet = false; editingRecord = null },
+            onDismiss = { showAddSheet = false; editingRecord = null; visitPrefill = null },
             onSave = { record, pickedFiles, removedAttachments ->
                 viewModel.saveRecord(record, pickedFiles, removedAttachments)
                 showAddSheet = false
                 editingRecord = null
+                visitPrefill = null
+            },
+            onSaveAndAddAnother = { record, pickedFiles, removedAttachments ->
+                viewModel.saveRecord(record, pickedFiles, removedAttachments)
+                editingRecord = null
+                visitPrefill = record.nextJobPrefill()
+                sheetGeneration++
+                // A toast: the screen's snackbar would be hidden behind the sheet.
+                Toast.makeText(context, resources.getString(R.string.maint_saved_add_next, record.entryName(resources)), Toast.LENGTH_SHORT).show()
             },
         )
     }
@@ -363,6 +384,9 @@ private fun MaintenanceRecordRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (record.shop.isNotBlank()) {
+                    MaintenanceShopLine(record.shop)
+                }
 
                 if (record.notes.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
@@ -401,10 +425,18 @@ internal fun AddEditMaintenanceRecordSheet(
     currencySymbol: String = "$",
     receiptFileProvider: (String) -> File? = { null },
     vehicleType: VehicleType = VehicleType.CAR,
+    /** Date, odometer and shop carried over by "Save and add another" (new records only). */
+    visitPrefill: VisitPrefill? = null,
+    /** Shows "Save and add another" on a new record; saves, then the caller opens the next form. */
+    onSaveAndAddAnother: ((record: MaintenanceRecord, pickedFiles: List<Uri>, removedAttachments: List<MaintenanceAttachment>) -> Unit)? = null,
     customTasksViewModel: CustomTasksViewModel = hiltViewModel(),
+    shopSuggestionsViewModel: ShopSuggestionsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val customTasks by customTasksViewModel.tasks.collectAsStateWithLifecycle()
+    val knownShops by shopSuggestionsViewModel.shops.collectAsStateWithLifecycle()
+    // Only a brand-new record takes the visit's values; an edit or a "Log now" prefill keeps its own.
+    val visit = visitPrefill?.takeIf { initial == null }
     var showAddTaskDialog by remember { mutableStateOf(value = false) }
     var showDiscardDialog by remember { mutableStateOf(value = false) }
     var isFormDirty: () -> Boolean = { false }
@@ -421,12 +453,17 @@ internal fun AddEditMaintenanceRecordSheet(
                 if (initial.mileage > 0) {
                     UnitConverter.displayDistanceValue(initial.mileage, unitSystem).toString()
                 } else ""
+            } else if (visit != null) {
+                // The next job of the same visit: same reading, or blank again if it was unknown.
+                visit.mileage.takeIf { it > 0 }?.let { UnitConverter.displayDistanceValue(it, unitSystem).toString() }.orEmpty()
             } else {
                 val defaultMileage = initial?.mileage?.takeIf { it > 0 } ?: latestMileage?.takeIf { it > 0 }
                 defaultMileage?.let { UnitConverter.displayDistanceValue(it, unitSystem).toString() }.orEmpty()
             }
         )
     }
+    var shop by remember { mutableStateOf(initial?.shop ?: visit?.shop.orEmpty()) }
+    var shopMenuExpanded by remember { mutableStateOf(value = false) }
     var cost by remember { mutableStateOf(initial?.cost.toMoneyInputText()) }
     var category by remember {
         // Records logged before a built-in task moved out of OTHER (e.g. air filters -> FILTERS)
@@ -440,7 +477,7 @@ internal fun AddEditMaintenanceRecordSheet(
     var taskMenuExpanded by remember { mutableStateOf(value = false) }
     // Inspection records keep their category and task, so they stay in the Documents inspection history (Garage Server #53).
     val inspectionLocked = initial?.let(InspectionRecords::isInspection) == true
-    var date by remember { mutableLongStateOf(initial?.date ?: System.currentTimeMillis()) }
+    var date by remember { mutableLongStateOf(initial?.date ?: visit?.date ?: System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(value = false) }
 
     // Out-of-order odometer check (issue #118): warn, but let the user save anyway.
@@ -468,7 +505,7 @@ internal fun AddEditMaintenanceRecordSheet(
     var removedAttachments by remember { mutableStateOf(emptyList<MaintenanceAttachment>()) }
     var pickedFiles by remember { mutableStateOf(emptyList<Uri>()) }
 
-    val formFields = listOf(description, notes, mileage, cost, category, taskName, date, isDeferred, deferredMiles, deferredMonths)
+    val formFields = listOf(description, notes, mileage, cost, category, taskName, date, isDeferred, deferredMiles, deferredMonths, shop)
     val openedWith = remember { formFields }
     isFormDirty = { (formFields != openedWith) || pickedFiles.isNotEmpty() || removedAttachments.isNotEmpty() }
     if (showDiscardDialog) {
@@ -760,6 +797,52 @@ internal fun AddEditMaintenanceRecordSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            // Who did the work (discussion #131), with shops used before as suggestions.
+            val shopSuggestions = remember(knownShops, shop) { ShopNames.suggestions(knownShops, shop) }
+            ExposedDropdownMenuBox(
+                expanded = shopMenuExpanded && shopSuggestions.isNotEmpty(),
+                onExpandedChange = { shopMenuExpanded = it },
+            ) {
+                OutlinedTextField(
+                    value = shop,
+                    onValueChange = {
+                        shop = it
+                        shopMenuExpanded = true
+                    },
+                    label = { Text(stringResource(R.string.maint_shop_label)) },
+                    leadingIcon = { Icon(Icons.Outlined.Storefront, contentDescription = null) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            shopMenuExpanded = false
+                            focusManager.clearFocus()
+                        },
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+                )
+                ExposedDropdownMenu(
+                    expanded = shopMenuExpanded && shopSuggestions.isNotEmpty(),
+                    onDismissRequest = { shopMenuExpanded = false },
+                ) {
+                    shopSuggestions.forEach { suggestion ->
+                        DropdownMenuItem(
+                            text = { Text(suggestion) },
+                            onClick = {
+                                shop = suggestion
+                                shopMenuExpanded = false
+                            },
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                        )
+                    }
+                }
+            }
+
             val isDeferrable = remember(category, taskName) {
                 MaintenanceScheduleRules.rules.any { it.category == category && it.taskName == taskName && it.isDeferrable }
             }
@@ -845,6 +928,7 @@ internal fun AddEditMaintenanceRecordSheet(
 
             val canSave = category != null && description.isNotBlank() && (!isDeferred || (deferredMiles.parseToIntOrNull() != null && deferredMonths.parseToIntOrNull() != null))
 
+            var addAnotherAfterSave by remember { mutableStateOf(value = false) }
             val saveRecord = {
                 val inputMileage = mileage.parseToIntOrNull() ?: 0
                 // Unchanged fields keep their stored values (no unit-rounding drift).
@@ -861,6 +945,8 @@ internal fun AddEditMaintenanceRecordSheet(
                         category = category!!,
                         taskName = taskName,
                         notes = notes.trimEnd(),
+                        // An unchanged shop keeps its stored text byte for byte (no re-spelling).
+                        shop = if (shop == initial?.shop) shop else ShopNames.canonical(shop, knownShops),
                         attachments = keptAttachments,
                         isDeferred = isDeferred,
                         deferredMiles = deferredMiles.parseToIntOrNull()?.let { UnitConverter.canonicalMilesFromInput(it, unitSystem, stored?.deferredMiles) },
@@ -872,7 +958,12 @@ internal fun AddEditMaintenanceRecordSheet(
                     )
                 val unchanged = pickedFiles.isEmpty() && removedAttachments.isEmpty() &&
                     isUnchangedEdit(stored, edited) { it.copy(uuid = "", updatedAt = 0L) }
-                if (unchanged) onDismiss() else onSave(edited, pickedFiles, removedAttachments)
+                val addAnother = onSaveAndAddAnother?.takeIf { addAnotherAfterSave }
+                when {
+                    addAnother != null -> addAnother(edited, pickedFiles, removedAttachments)
+                    unchanged -> onDismiss()
+                    else -> onSave(edited, pickedFiles, removedAttachments)
+                }
             }
 
             if (showConflictConfirm && odometerConflict != null && canonicalInput != null) {
@@ -889,13 +980,51 @@ internal fun AddEditMaintenanceRecordSheet(
             }
 
             Button(
-                onClick = { if (odometerConflict != null) showConflictConfirm = true else saveRecord() },
+                onClick = {
+                    addAnotherAfterSave = false
+                    if (odometerConflict != null) showConflictConfirm = true else saveRecord()
+                },
                 enabled = canSave,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.common_save))
             }
+            // One visit, several jobs (discussion #131): each job stays its own record, and the next
+            // form starts with this one's date, odometer and shop.
+            if (onSaveAndAddAnother != null && !isEditingRecord) {
+                OutlinedButton(
+                    onClick = {
+                        addAnotherAfterSave = true
+                        if (odometerConflict != null) showConflictConfirm = true else saveRecord()
+                    },
+                    enabled = canSave,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.maint_save_and_add_another))
+                }
+            }
         }
+    }
+}
+
+/** Who did the work (discussion #131), under the date line of a Timeline row. */
+@Composable
+private fun MaintenanceShopLine(shop: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+        Icon(
+            Icons.Outlined.Storefront,
+            contentDescription = stringResource(R.string.maint_shop_label),
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            shop,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

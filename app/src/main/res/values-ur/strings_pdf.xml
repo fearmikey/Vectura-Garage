@@ -78,6 +78,7 @@
     <string name="pdf_recall_status_repaired">مرمت شدہ</string>
     <string name="pdf_recall_status_not_affected">لاگو نہیں</string>
     <string name="pdf_registration_expires">رجسٹریشن کی میعاد %1$s</string>
+    <string name="pdf_shop">ورکشاپ: %1$s</string>
     <string name="pdf_insurance_expires">انشورنس کی میعاد %1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="one">ریکال مہمات: اس ماڈل/سال کے لیے %d</item>

@@ -98,7 +98,10 @@ private const val FIELD_PRODUCT_URL = "Garage Product URL"
 /** LubeLogger upgrades have no part number field (supplies do), so mods carry theirs in this one. */
 private const val FIELD_PART_NUMBER = "Garage Part Number"
 
-private val MAINTENANCE_FIELDS = listOf(FIELD_CATEGORY, FIELD_TASK, FIELD_DEFERRED, FIELD_DEFER_DISTANCE, FIELD_DEFER_MONTHS)
+/** LubeLogger service and repair records have no shop or vendor field (discussion #131). */
+private const val FIELD_SHOP = "Garage Shop"
+
+private val MAINTENANCE_FIELDS = listOf(FIELD_CATEGORY, FIELD_TASK, FIELD_DEFERRED, FIELD_DEFER_DISTANCE, FIELD_DEFER_MONTHS, FIELD_SHOP)
 /**
  * Issue #113 phase 2: set to [ODOMETER_SOURCE_GPS] on fill-ups whose odometer Garage estimated from
  * GPS trips (LubeLogger requires an odometer, so the estimate is sent as the reading). Absent = typed.
@@ -363,6 +366,8 @@ private fun MaintenanceRecord.garageExtraFields(isMetric: Boolean): List<LubeLog
         deferredMiles?.let { add(garageField(FIELD_DEFER_DISTANCE, toLubeLoggerOdometer(it, isMetric).toString())) }
         deferredMonths?.let { add(garageField(FIELD_DEFER_MONTHS, it.toString())) }
     }
+    // Sent only when set; a cleared shop drops the field (it is one of MAINTENANCE_FIELDS).
+    shop.trim().takeIf { it.isNotEmpty() }?.let { add(garageField(FIELD_SHOP, it)) }
 }
 
 fun MaintenanceRecord.toLubeLoggerDto(
@@ -502,6 +507,9 @@ private fun parseMaintenanceRecord(
         isDeferred = isDeferred,
         deferredMiles = deferDistance ?: existing?.deferredMiles,
         deferredMonths = deferMonths ?: existing?.deferredMonths,
+        // A record that was never synced keeps its own shop when the server has none (like notes).
+        shop = extraFields.fieldValue(FIELD_SHOP)
+            ?: existing?.shop?.takeIf { existing.lubeLoggerId == null }.orEmpty(),
         lubeLoggerId = id,
         lubeLoggerRecordType = recordType,
     )
@@ -518,6 +526,12 @@ internal fun normalizeNotes(notes: String?): String = notes.orEmpty().replace("\
 fun MaintenanceRecord.withServerNotesIfBlank(serverNotes: String?): MaintenanceRecord {
     val remote = normalizeNotes(serverNotes)
     return if (notes.isBlank() && remote.isNotBlank()) copy(notes = remote) else this
+}
+
+/** Like [withServerNotesIfBlank] for the shop: a record without one takes the server's "Garage Shop". */
+fun MaintenanceRecord.withServerShopIfBlank(serverExtraFields: List<LubeLoggerExtraFieldDto>?): MaintenanceRecord {
+    val remote = serverExtraFields.fieldValue(FIELD_SHOP)
+    return if (shop.isBlank() && remote != null) copy(shop = remote) else this
 }
 
 /**
@@ -875,7 +889,10 @@ fun MaintenanceRecord.syncFingerprint(lubeLoggerUnitSystem: String = "imperial")
     }
     // Notes synced later (issue #72): only appended when present, so older hashes stay valid.
     val note = normalizeNotes(notes).trim()
-    return if (note.isEmpty()) withDeferral else "$withDeferral|notes:$note"
+    val withNotes = if (note.isEmpty()) withDeferral else "$withDeferral|notes:$note"
+    // Shops synced later (discussion #131): only appended when set, so older hashes stay valid.
+    val shopName = shop.trim()
+    return if (shopName.isEmpty()) withNotes else "$withNotes|shop:$shopName"
 }
 
 fun ModificationRecord.syncFingerprint(): String {

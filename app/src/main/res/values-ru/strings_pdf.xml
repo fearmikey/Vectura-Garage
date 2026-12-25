@@ -80,6 +80,7 @@
     <string name="pdf_recall_status_repaired">УСТРАНЕНА</string>
     <string name="pdf_recall_status_not_affected">НЕ КАСАЕТСЯ</string>
     <string name="pdf_registration_expires">Регистрация истекает %1$s</string>
+    <string name="pdf_shop">Сервис: %1$s</string>
     <string name="pdf_insurance_expires">Страховка истекает %1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="one">ОТЗЫВНЫЕ КАМПАНИИ: %d ДЛЯ ЭТОЙ МОДЕЛИ/ГОДА</item>

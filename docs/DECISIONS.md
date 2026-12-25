@@ -424,3 +424,37 @@ side as in the formatted amount. CSV, sync and stored values are plain numbers a
 
 Rejected: a setting for the symbol position (one more option for something the currency already decides), and fixing
 only the service history card (an English app with PLN would still show "zł138.00" everywhere).
+
+## D18. Shop / garage on service records and "Save and add another" (discussion #131)
+
+Approved by the owner in chat (Dec 25, 2026), option A of discussion #131. Renumber at merge if D18 is taken.
+
+**One category per record stays.** A visit where the shop changed the oil and fixed the parking assist becomes two
+records with the same date, odometer and shop, not one record with two categories. The schedule engine, the
+classifier, the cost stats, LubeLogger (one service/repair record per job) and Vectura Garage Server all assume one
+category and task per record; splitting the visit keeps each job's reminder reset and each cost in its own category.
+"Save and add another" on the add sheet (Timeline, and Log now on the Schedule tab) makes that one tap: it saves, then
+opens a fresh form with the date, odometer and shop carried over (`VisitPrefill`) and category, task, description,
+cost, notes and files empty. An unknown odometer stays blank for the next job instead of jumping to the latest
+reading. Not offered when editing a record.
+
+**Shop is plain text** (`maintenance_records.shop`, `TEXT NOT NULL DEFAULT ''`, MIGRATION_49_50), not a table of
+shops: no new synced entity, nothing to merge or rename across phones, and old backups and payloads simply leave it
+blank. Suggestions come from the names already saved on any vehicle (`MaintenanceDao.getShopNames`, most recent
+first, one spelling per name); a typed name that matches an earlier one ignoring case and extra spaces is saved with
+the earlier spelling (`ShopNames.canonical`), so one shop doesn't split into several. An edit that leaves the field
+alone keeps the stored text byte for byte.
+
+**Sync.** Garage Server gets the column as an ordinary field (server feature `maintenanceShop`, its SYNC-DESIGN
+rules): an older app's push without `shop` never wipes it, and an older server stores it without showing it. Nothing
+is gated on the feature flag. LubeLogger has no vendor/shop field on service or repair records, so it rides in a
+"Garage Shop" extra field like the other Garage-only values: sent only when set, removed when cleared, a never-synced
+record keeps its own shop when the server has none, a conflict push keeps a shop typed in LubeLogger when Garage has
+none, and the sync fingerprint appends it only when set (stored hashes stay valid, no mass re-upload).
+
+**Where it shows.** A line with a store icon under the date on the Timeline row (searchable), and "Shop: <name>" after
+the attachment count in the Service history report. One-off expenses (D14) keep their own sheet without the field;
+an expense edited there keeps any shop it already has.
+
+Rejected: true multi-category records (option B: every rule, stat and both sync partners would need a primary plus
+extra categories), and a free-text field without suggestions (the same shop typed three ways).
