@@ -13,6 +13,7 @@ import com.fearmikey.garage.ui.util.rememberSafeUriHandler
 import com.fearmikey.garage.data.sync.ConnectLink
 import com.fearmikey.garage.data.sync.ConnectLinkInbox
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fearmikey.garage.config.FlavorConfig
 import com.fearmikey.garage.ui.components.BuyMeACoffeeDialog
 import com.fearmikey.garage.ui.navigation.Destinations
 import com.fearmikey.garage.ui.navigation.GarageNavHost
@@ -81,7 +82,8 @@ class MainActivity : ComponentActivity() {
                 )
 
                 // Never stack the support prompt on top of the "What's new" dialog or over another screen.
-                if (showBuyMeACoffeePrompt && whatsNew == null && currentRoute == Destinations.DASHBOARD) {
+                // Never at all in the Google Play build (FlavorConfig.donationsEnabled).
+                if (FlavorConfig.donationsEnabled && showBuyMeACoffeePrompt && whatsNew == null && currentRoute == Destinations.DASHBOARD) {
                     BuyMeACoffeeDialog(
                         onSupportClicked = {
                             mainViewModel.onBuyMeACoffeeClicked()

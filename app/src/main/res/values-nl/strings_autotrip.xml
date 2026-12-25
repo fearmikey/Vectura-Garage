@@ -22,8 +22,8 @@
     <string name="autotrip_picker_open_settings">Bluetooth-instellingen</string>
     <string name="autotrip_picker_used_by">Gebruikt door %1$s (gaat naar dit voertuig)</string>
     <string name="autotrip_picker_car_audio">Autoradio</string>
-    <string name="autotrip_bg_title">Ritten starten zonder te tikken?</string>
-    <string name="autotrip_bg_body">Om vanzelf te gaan vastleggen als je telefoon verbinding maakt met %1$s, heeft Vectura Garage locatietoegang “%2$s” nodig. Android laat een app die niet op het scherm staat alleen zo gps gebruiken.\n\nDe locatie wordt alleen gebruikt terwijl een rit wordt vastgelegd, de ritmelding is dan altijd zichtbaar en er verlaat niets je telefoon. Zonder deze toestemming vraagt een melding je op Starten te tikken als de auto verbinding maakt.</string>
+    <string name="autotrip_bg_title">Locatie gebruiken als de app gesloten is?</string>
+    <string name="autotrip_bg_body">Vectura Garage gebruikt je locatie om ritten vast te leggen die vanzelf starten als je telefoon verbinding maakt met %1$s, ook als de app gesloten is of niet wordt gebruikt. Daarvoor heeft Android locatietoegang “%2$s” nodig.\n\nDe locatie wordt alleen gebruikt terwijl een rit wordt vastgelegd, de ritmelding is dan altijd zichtbaar en gps-posities verlaten je telefoon nooit: alleen de afstand en tijden van de rit worden opgeslagen. Zonder deze toestemming vraagt een melding je op Starten te tikken als de auto verbinding maakt.</string>
     <string name="autotrip_bg_ask_each_time">Elke keer vragen</string>
     <string name="autotrip_channel_name">Automatische ritten</string>
     <string name="autotrip_channel_description">Vraagt of een rit moet starten als je auto verbinding maakt</string>

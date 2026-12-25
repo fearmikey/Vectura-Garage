@@ -260,31 +260,34 @@ fun SettingsScreen(
             item {
                 SettingsCategoryHeader(stringResource(R.string.settings_header_support))
             }
-            item {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_bmac)) },
-                    supportingContent = { Text(stringResource(R.string.settings_bmac_summary, "buymeacoffee.com/XimW7nXI1j")) },
-                    leadingContent = { Icon(Icons.Filled.LocalCafe, contentDescription = null) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { uriHandler.openUri("https://buymeacoffee.com/XimW7nXI1j") },
-                )
-            }
-            item {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_affiliate_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_affiliate_summary)) },
-                    leadingContent = { Icon(Icons.Filled.AttachMoney, contentDescription = null) },
-                    trailingContent = {
-                        Switch(
-                            checked = uiState.affiliateLinksEnabled,
-                            onCheckedChange = { viewModel.setAffiliateLinksEnabled(it) }
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.setAffiliateLinksEnabled(!uiState.affiliateLinksEnabled) },
-                )
+            // Buy Me a Coffee and affiliate links: not in the Google Play build (FlavorConfig.donationsEnabled).
+            if (FlavorConfig.donationsEnabled) {
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_bmac)) },
+                        supportingContent = { Text(stringResource(R.string.settings_bmac_summary, "buymeacoffee.com/XimW7nXI1j")) },
+                        leadingContent = { Icon(Icons.Filled.LocalCafe, contentDescription = null) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { uriHandler.openUri("https://buymeacoffee.com/XimW7nXI1j") },
+                    )
+                }
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_affiliate_title)) },
+                        supportingContent = { Text(stringResource(R.string.settings_affiliate_summary)) },
+                        leadingContent = { Icon(Icons.Filled.AttachMoney, contentDescription = null) },
+                        trailingContent = {
+                            Switch(
+                                checked = uiState.affiliateLinksEnabled,
+                                onCheckedChange = { viewModel.setAffiliateLinksEnabled(it) }
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.setAffiliateLinksEnabled(!uiState.affiliateLinksEnabled) },
+                    )
+                }
             }
             item {
                 ListItem(

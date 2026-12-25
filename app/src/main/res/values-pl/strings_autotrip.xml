@@ -24,8 +24,8 @@
     <string name="autotrip_picker_open_settings">Ustawienia Bluetooth</string>
     <string name="autotrip_picker_used_by">Używane przez %1$s (zostanie przeniesione do tego pojazdu)</string>
     <string name="autotrip_picker_car_audio">Audio samochodowe</string>
-    <string name="autotrip_bg_title">Uruchamiać przejazdy bez dotykania?</string>
-    <string name="autotrip_bg_body">Aby rejestracja startowała sama, gdy telefon połączy się z %1$s, Vectura Garage potrzebuje dostępu do lokalizacji ustawionego na „%2$s”. Android pozwala tak używać GPS tylko aplikacji, która nie jest na ekranie.\n\nLokalizacja jest używana tylko podczas rejestrowania przejazdu, powiadomienie o przejeździe jest wtedy zawsze widoczne, a nic nie opuszcza telefonu. Bez tego uprawnienia powiadomienie poprosi o dotknięcie Start, gdy samochód się połączy.</string>
+    <string name="autotrip_bg_title">Używać lokalizacji, gdy aplikacja jest zamknięta?</string>
+    <string name="autotrip_bg_body">Vectura Garage używa Twojej lokalizacji do rejestrowania przejazdów, które startują same, gdy telefon połączy się z %1$s, nawet gdy aplikacja jest zamknięta lub nieużywana. Android wymaga do tego dostępu do lokalizacji ustawionego na „%2$s”.\n\nLokalizacja jest używana tylko podczas rejestrowania przejazdu, powiadomienie o przejeździe jest wtedy zawsze widoczne, a pozycje GPS nigdy nie opuszczają telefonu: zapisywane są tylko dystans i czas przejazdu. Bez tego uprawnienia powiadomienie poprosi o dotknięcie Start, gdy samochód się połączy.</string>
     <string name="autotrip_bg_ask_each_time">Pytaj za każdym razem</string>
     <string name="autotrip_channel_name">Automatyczne przejazdy</string>
     <string name="autotrip_channel_description">Pyta o rozpoczęcie przejazdu, gdy samochód się połączy</string>

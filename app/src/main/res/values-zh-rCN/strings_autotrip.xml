@@ -21,8 +21,8 @@
     <string name="autotrip_picker_open_settings">蓝牙设置</string>
     <string name="autotrip_picker_used_by">%1$s 正在使用（将移到此车辆）</string>
     <string name="autotrip_picker_car_audio">车载音响</string>
-    <string name="autotrip_bg_title">无需点按即可开始行程？</string>
-    <string name="autotrip_bg_body">要在手机连接到 %1$s 时自动开始记录，Vectura Garage 需要将位置权限设为“%2$s”。Android 只允许不在屏幕上的应用以这种方式使用 GPS。\n\n位置信息仅在记录行程时使用，此时始终显示行程通知，且任何数据都不会离开您的手机。没有此权限时，汽车连接后会有通知请您点按“开始”。</string>
+    <string name="autotrip_bg_title">在应用关闭时使用位置信息？</string>
+    <string name="autotrip_bg_body">Vectura Garage 会使用您的位置信息来记录在手机连接到 %1$s 时自动开始的行程，即使应用已关闭或未在使用中也是如此。为此，Android 需要将位置权限设为“%2$s”。\n\n位置信息仅在记录行程时使用，此时始终显示行程通知，且 GPS 位置绝不会离开您的手机：只保存行程的距离和时间。没有此权限时，汽车连接后会有通知请您点按“开始”。</string>
     <string name="autotrip_bg_ask_each_time">每次询问</string>
     <string name="autotrip_channel_name">自动行程</string>
     <string name="autotrip_channel_description">汽车连接时询问是否开始行程</string>

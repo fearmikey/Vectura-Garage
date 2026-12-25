@@ -3,6 +3,7 @@ package com.fearmikey.garage
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fearmikey.garage.config.FlavorConfig
 import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.remote.lubelogger.odometerCheckInRecord
 import com.fearmikey.garage.data.repository.MaintenanceRepository
@@ -138,7 +139,8 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val openCount = preferencesRepository.incrementAppOpenCount()
             val facts = supportPromptFacts
-            _supportPromptEligible.value = (facts != null) && SupportPromptPolicy.isEligible(
+            // The Google Play build never shows the support prompt (FlavorConfig.donationsEnabled).
+            _supportPromptEligible.value = FlavorConfig.donationsEnabled && (facts != null) && SupportPromptPolicy.isEligible(
                 openCount = openCount,
                 nextPromptOpenCount = preferencesRepository.buyMeACoffeeNextPromptOpenCount.first(),
                 dontAskAgain = preferencesRepository.buyMeACoffeeDontAskAgain.first(),

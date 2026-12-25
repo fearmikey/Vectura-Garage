@@ -22,7 +22,8 @@
     "compliance_constraints": [
       "STRICT 100% FOSS Policy - Zero proprietary SDKs (No Google Play Services, Firebase, ML Kit, AdMob, Billing)",
       "Offline-first, local-first data storage",
-      "Reproducible build compatibility for F-Droid distribution"
+      "Reproducible build compatibility for F-Droid distribution",
+      "Google Play build via -Pdistribution=play (BuildConfig.PLAY_BUILD), never a product flavor: the default build keeps F-Droid's task and output names (docs/DECISIONS.md D18)"
     ]
   },
   "data_flow_pattern": {
@@ -586,6 +587,17 @@
         "app/src/test/java/com/fearmikey/garage/data/sync/ConnectLinkTest.kt",
         "app/src/test/java/com/fearmikey/garage/data/sync/GarageConnectionWriterTest.kt"
       ]
+    },
+    "distribution_play_build": {
+      "description": "Google Play edition. -Pdistribution=play sets BuildConfig.PLAY_BUILD; FlavorConfig.donationsEnabled (= !PLAY_BUILD, compile-time constant) compiles out the support prompt (MainActivity + MainViewModel eligibility), Buy Me a Coffee rows (SettingsScreen, StartupScreen SupportSection) and the affiliate store (Settings switch, setup checkbox, DashboardScreen Store tab; PreferencesRepositoryImpl.affiliateLinksEnabled is flowOf(false)). Same applicationId/version; bundle.language.enableSplit=false keeps the in-app language picker working. Any new donation/affiliate UI must check FlavorConfig.donationsEnabled. Docs: docs/PLAY_RELEASE.md, listing drafts in docs/play/, privacy policy docs/PRIVACY.md.",
+      "files": [
+        "app/build.gradle.kts",
+        "app/src/main/java/com/fearmikey/garage/config/FlavorConfig.kt",
+        "app/src/test/java/com/fearmikey/garage/config/FlavorConfigTest.kt",
+        "docs/PLAY_RELEASE.md",
+        "docs/PRIVACY.md",
+        "docs/play/README.md"
+      ]
     }
   },
   "package_index": {
@@ -628,6 +640,8 @@
     "description": "Release pipeline: GitHub Releases plus F-Droid reproducible builds (F-Droid state D: the merged fdroiddata recipe verifies its own build against our signed GitHub APK and ships it with our key). The full step-by-step workflow and rules are in AGENTS.md under 'RELEASE WORKFLOW'.",
     "files": {
       "scripts/build-release.sh": "build-release.sh <vX.Y.Z>: clones the pushed tag from GitHub into a temp dir, runs git clean -dffx, scripts/check-whatsnew.sh on the tag (dies without a complete What's new entry; SKIP_WHATSNEW_CHECK=1 only for older tags), ./gradlew --no-daemon assembleRelease (JBR at ~/android-studio/jbr), signs v2-only with apksigner --alignment-preserved true, writes dist/<tag>/app-release.apk, and fails if the cert SHA-256 isn't AllowedAPKSigningKeys. Secrets come from ~/.config/garage-release/release.env (never read it). Overrides: REPO_URL, DIST_DIR, RELEASE_ENV, EXPECTED_CERT, KEEP_WORK.",
+      "scripts/build-play-bundle.sh": "build-play-bundle.sh <vX.Y.Z>: Google Play bundle for a pushed tag, run after build-release.sh. Clones the tag, ./gradlew --no-daemon -Pdistribution=play bundleRelease, refuses a bundle whose dex still contains buymeacoffee.com or whose manifest lacks the versionName, signs with jarsigner using the same release.env (alias auto-detected when the keystore has one key, else KEY_ALIAS), checks the cert against EXPECTED_CERT, writes dist/<tag>/vectura-garage-<version>-play.aab. Never touches app-release.apk. Overrides: REPO_URL, DIST_DIR, RELEASE_ENV, EXPECTED_CERT, KEEP_WORK.",
+      "scripts/play_feature_graphic.py": "play_feature_graphic.py: draws docs/play/feature-graphic.png (1024x500) and .svg from the fastlane store icon with Pillow; no outside assets.",
       "scripts/whatsnew_from_changelog.py": "whatsnew_from_changelog.py X.Y.Z [--unreleased] [--dry-run] [--silent]: stdlib-only, deterministic. Reads the version's CHANGELOG section (or [Unreleased]), picks bold '* **Title:** text' bullets under Added then Changed (max 6; '<!-- whatsnew: skip -->' drops a bullet, '<!-- whatsnew: headline -->' forces it first), condenses each to a sentence-case title and one-line description, picks an Icons.Filled icon by keyword (default AutoAwesome) and rewrites the X.Y.Z block in WhatsNew.kt (newest first, icon imports recomputed) and every strings_whatsnew.xml: English in values/, 'TODO(translate) <English>' plus a TODO(whatsnew) comment in the 12 other locales (translations are kept on re-runs while their English is unchanged). --silent adds the version to WhatsNew.silent and drops its entry. Release step 4 in AGENTS.md. Tests: scripts/tests/test_whatsnew_from_changelog.py.",
       "scripts/check-whatsnew.sh": "check-whatsnew.sh X.Y.Z [repo-dir]: grep guard used by build-release.sh; exits 1 unless WhatsNew.kt has a '// whatsnew:begin X.Y.Z' block or a '\"X.Y.Z\",' silent line, and no strings_whatsnew.xml contains TODO.",
       "dist/": "Git-ignored build output of build-release.sh.",

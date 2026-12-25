@@ -24,6 +24,18 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Distribution channel, chosen with a Gradle property instead of a product flavor so the
+// F-Droid/GitHub build keeps its task and output names (`assembleRelease` ->
+// app-release-unsigned.apk) that the merged fdroiddata recipe and scripts/build-release.sh use.
+//   (no property)          F-Droid / GitHub build, unchanged
+//   -Pdistribution=play    Google Play build: same applicationId and version, but no donation
+//                          link or affiliate store (Play payments policy). See docs/PLAY_RELEASE.md.
+// Nothing else differs: no extra dependencies, no Google libraries, no Play Billing.
+val distribution: String = providers.gradleProperty("distribution").getOrElse("fdroid")
+require(distribution == "fdroid" || distribution == "play") {
+    "Unknown -Pdistribution=$distribution (use 'play', or leave it out for the F-Droid/GitHub build)"
+}
+
 android {
     namespace = "com.fearmikey.garage"
     compileSdk {
@@ -38,6 +50,10 @@ android {
         versionName = "1.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Read through FlavorConfig.donationsEnabled. A compile-time constant, so the Play build
+        // drops the donation/affiliate code paths entirely.
+        buildConfigField("boolean", "PLAY_BUILD", (distribution == "play").toString())
     }
 
     buildTypes {
@@ -79,6 +95,18 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    // App bundles (Google Play) only; APK builds ignore this block. Keep every language in the
+    // base module: the in-app language picker (Settings > User Preferences > Language) switches
+    // to languages the device itself isn't set to, and Play would otherwise not install them.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+    // Lets FlavorConfigTest check the flag against the property it was built with.
+    testOptions {
+        unitTests.all { it.systemProperty("garage.distribution", distribution) }
     }
 }
 

@@ -24,8 +24,8 @@
     <string name="autotrip_picker_open_settings">Nastavení Bluetooth</string>
     <string name="autotrip_picker_used_by">Používá %1$s (přesune se k tomuto vozidlu)</string>
     <string name="autotrip_picker_car_audio">Autorádio</string>
-    <string name="autotrip_bg_title">Spouštět jízdy bez klepnutí?</string>
-    <string name="autotrip_bg_body">Aby se záznam spustil sám, když se telefon připojí k %1$s, potřebuje Vectura Garage přístup k poloze nastavený na „%2$s“. Android takto dovolí používat GPS jen aplikaci, která není na obrazovce.\n\nPoloha se používá jen během záznamu jízdy, oznámení o jízdě je přitom vždy zobrazené a nic neopouští váš telefon. Bez tohoto oprávnění vás při připojení auta oznámení požádá o klepnutí na Spustit.</string>
+    <string name="autotrip_bg_title">Používat polohu, i když je aplikace zavřená?</string>
+    <string name="autotrip_bg_body">Vectura Garage používá vaši polohu k záznamu jízd, které se spustí samy, když se telefon připojí k %1$s, i když je aplikace zavřená nebo se nepoužívá. Android k tomu potřebuje přístup k poloze nastavený na „%2$s“.\n\nPoloha se používá jen během záznamu jízdy, oznámení o jízdě je přitom vždy zobrazené a polohy GPS nikdy neopustí váš telefon: uloží se jen vzdálenost a čas jízdy. Bez tohoto oprávnění vás při připojení auta oznámení požádá o klepnutí na Spustit.</string>
     <string name="autotrip_bg_ask_each_time">Pokaždé se zeptat</string>
     <string name="autotrip_channel_name">Automatické jízdy</string>
     <string name="autotrip_channel_description">Zeptá se na spuštění jízdy, když se auto připojí</string>

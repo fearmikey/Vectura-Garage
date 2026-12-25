@@ -22,8 +22,8 @@
     <string name="autotrip_picker_open_settings">بلوٹوتھ ترتیبات</string>
     <string name="autotrip_picker_used_by">%1$s استعمال کر رہی ہے (اس گاڑی پر منتقل ہو جائے گا)</string>
     <string name="autotrip_picker_car_audio">گاڑی کا آڈیو</string>
-    <string name="autotrip_bg_title">بغیر ٹیپ کیے سفر شروع کریں؟</string>
-    <string name="autotrip_bg_body">جب آپ کا فون %1$s سے جڑے تو خود ریکارڈنگ شروع کرنے کے لیے Vectura Garage کو مقام تک رسائی “%2$s” پر چاہیے۔ Android اسکرین پر نہ ہونے والی ایپ کو GPS صرف اسی طرح استعمال کرنے دیتا ہے۔\n\nمقام صرف سفر ریکارڈ ہوتے وقت استعمال ہوتا ہے، اس دوران سفر کی اطلاع ہمیشہ دکھائی دیتی ہے، اور کچھ بھی آپ کے فون سے باہر نہیں جاتا۔ اس اجازت کے بغیر، گاڑی جڑنے پر ایک اطلاع آپ سے شروع کریں پر ٹیپ کرنے کو کہتی ہے۔</string>
+    <string name="autotrip_bg_title">ایپ بند ہونے پر بھی مقام استعمال کریں؟</string>
+    <string name="autotrip_bg_body">Vectura Garage آپ کا مقام ان سفروں کو ریکارڈ کرنے کے لیے استعمال کرتا ہے جو آپ کا فون %1$s سے جڑنے پر خود شروع ہوتے ہیں، چاہے ایپ بند ہو یا استعمال میں نہ ہو۔ اس کے لیے Android کو مقام تک رسائی “%2$s” پر چاہیے۔\n\nمقام صرف سفر ریکارڈ ہوتے وقت استعمال ہوتا ہے، اس دوران سفر کی اطلاع ہمیشہ دکھائی دیتی ہے، اور GPS مقامات کبھی آپ کے فون سے باہر نہیں جاتے: صرف سفر کا فاصلہ اور اوقات محفوظ ہوتے ہیں۔ اس اجازت کے بغیر، گاڑی جڑنے پر ایک اطلاع آپ سے شروع کریں پر ٹیپ کرنے کو کہتی ہے۔</string>
     <string name="autotrip_bg_ask_each_time">ہر بار پوچھیں</string>
     <string name="autotrip_channel_name">خودکار سفر</string>
     <string name="autotrip_channel_description">گاڑی جڑنے پر سفر شروع کرنے کا پوچھتا ہے</string>
