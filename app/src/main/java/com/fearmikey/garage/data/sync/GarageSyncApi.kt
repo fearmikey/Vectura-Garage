@@ -2,6 +2,7 @@ package com.fearmikey.garage.data.sync
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
 import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
@@ -9,12 +10,27 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 
 /** An HTTP error from Garage Server; [code] 401/403 means the app password was rejected. */
 class SyncHttpException(val code: Int, message: String) : IOException(message)
+
+/**
+ * A successful (2xx) answer that isn't the sync API's JSON: the address leads to something else, such as
+ * a sign-in page ([webPage]). [redirectedTo] is where the request ended up when it was redirected
+ * (no credentials or query).
+ */
+class NotSyncApiException(val webPage: Boolean, val redirectedTo: String?) : IOException(
+    buildString {
+        append(if (webPage) "This address opened a web page" else "This address didn't answer like Vectura Garage Server")
+        if (redirectedTo != null) append(" (redirected to $redirectedTo)")
+        append(". Enter only the server's address, like http://192.168.1.10:8080.")
+        if (webPage) append(" If a reverse proxy asks for a sign-in first, let /api/sync/ through without it.")
+    },
+)
 
 /** The server's mass-delete guard refused a push (HTTP 409 `mass_delete`); nothing in that batch was applied. */
 class MassDeleteRefusedException(val deletes: Int) : IOException("Server refused $deletes deletions until they are confirmed")
@@ -75,14 +91,23 @@ class GarageSyncApi(
         .header("X-Garage-Schema", schemaVersion.toString())
         .header("X-Garage-App", appVersion)
 
-    private fun call(req: Request): String = client.newCall(req).execute().use { r ->
+    private fun call(req: Request): String = call(req) { _, body -> body }
+
+    private fun <T> call(req: Request, read: (Response, String) -> T): T = client.newCall(req).execute().use { r ->
         val body = r.body.string()
         if (r.code == 409) massDeleteRefusal(body)?.let { throw it }
         if (!r.isSuccessful) throw SyncHttpException(r.code, body.take(200).ifBlank { "HTTP ${r.code}" })
-        body
+        read(r, body)
     }
 
-    private fun json(req: Request): JsonObject = JsonParser.parseString(call(req)).asJsonObject
+    private fun json(req: Request): JsonObject = call(req) { r, body ->
+        val parsed = try { JsonParser.parseString(body) } catch (_: JsonParseException) { null }
+        parsed as? JsonObject ?: throw NotSyncApiException(
+            webPage = r.body.contentType()?.subtype == "html" || body.trimStart().startsWith("<"),
+            redirectedTo = r.request.url.takeIf { it != req.url }
+                ?.newBuilder()?.username("")?.password("")?.query(null)?.fragment(null)?.build()?.toString(),
+        )
+    }
 
     fun info(): ServerInfo {
         val o = json(request("/info").get().build())
