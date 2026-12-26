@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+* **Clear Message When the Sync Address Opens a Web Page:** If the Vectura Garage Server address leads to a web page (a page path after the address, or a reverse proxy's sign-in page), Test connection and sync now say so, show where the request was redirected and what to enter, instead of "Use JsonReader.setStrictness(...) to accept malformed JSON" (#164).
+
 ## [1.8.0] - 2026-12-25
 
 ### Added
