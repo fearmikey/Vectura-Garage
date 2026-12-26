@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage не может подключиться к %1$s, потому что разрешение на доступ к локальной сети отключено (в Android оно называется «Устройства поблизости»). Разрешите его, чтобы подключиться.</string>
+    <string name="local_network_maybe_blocked_hint">Если этот сервер находится в вашей домашней сети, дайте Vectura Garage разрешение «Устройства поблизости» (локальная сеть).</string>
+    <string name="local_network_dialog_title">Разрешить доступ к локальной сети</string>
+    <string name="local_network_dialog_text">%1$s находится в вашей локальной сети. Android позволяет Vectura Garage подключаться к нему только с разрешением «Устройства поблизости». Откройте настройки, нажмите «Разрешения» › «Устройства поблизости» и выберите «Разрешить».</string>
+    <string name="local_network_open_settings">Открыть настройки</string>
+    <string name="startup_local_network_title">Локальная сеть</string>
+    <string name="startup_local_network_subtitle">Подключение к вашим собственным серверам и Wi-Fi-адаптерам OBD2 дома: Vectura Garage Server, резервное копирование WebDAV и LubeLogger. В Android это называется «Устройства поблизости».</string>
+    <string name="local_network_channel_name">Проблемы синхронизации и резервного копирования</string>
+    <string name="local_network_channel_description">Сообщает, когда фоновая синхронизация или резервное копирование не может связаться с вашим сервером.</string>
+    <string name="local_network_notification_title">Нет доступа к локальной сети</string>
+    <string name="local_network_notification_text">%1$s не может подключиться к %2$s. Нажмите, чтобы разрешить «Устройства поблизости» в настройках Android.</string>
+    <string name="local_network_feature_sync">Синхронизация с Vectura Garage Server</string>
+    <string name="local_network_feature_webdav">Резервное копирование WebDAV</string>
+    <string name="local_network_feature_lubelogger">Синхронизация с LubeLogger</string>
+</resources>

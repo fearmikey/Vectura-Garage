@@ -7,6 +7,7 @@ import android.content.Context
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.entity.MaintenanceCategory
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.repository.MaintenanceRepository
 import com.fearmikey.garage.data.repository.PreferencesRepository
 import com.fearmikey.garage.data.repository.VehicleRepository
@@ -24,6 +25,7 @@ import com.fearmikey.garage.obd.ObdScanResult
 import com.fearmikey.garage.obd.ObdScanSummary
 import com.fearmikey.garage.obd.ObdTimeoutException
 import com.fearmikey.garage.obd.OdometerReading
+import com.fearmikey.garage.ui.components.LocalNetworkPrompt
 import com.fearmikey.garage.ui.util.UiText
 import com.fearmikey.garage.ui.util.UnitConverter
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -94,6 +96,9 @@ class ObdViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+
+    /** Android 17's local network permission, asked before connecting to a Wi-Fi adapter. */
+    val localNetwork = LocalNetworkPrompt()
 
     private val _timelineEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -235,6 +240,16 @@ class ObdViewModel @Inject constructor(
                     liveReadings = emptyList(),
                     progressMessage = UiText.res(R.string.obd_progress_connecting),
                 )
+            }
+            // Android 17 drops the TCP connection to a Wi-Fi adapter while the local network
+            // permission is missing (it would only time out): ask, and connect once granted.
+            if (config.type == ObdAdapterType.WIFI) {
+                val host = LocalNetworkAccess.blockedHost(context, config.address)
+                if (host != null) {
+                    failConnection(UiText.res(R.string.local_network_blocked, host))
+                    localNetwork.ask(host) { connectAndScan(config) }
+                    return@launch
+                }
             }
             val newSession = openSession(config) { _uiState.update { s -> s.copy(progressMessage = it) } }
             if (newSession == null) return@launch

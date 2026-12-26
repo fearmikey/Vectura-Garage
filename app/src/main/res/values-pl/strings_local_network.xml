@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage nie może połączyć się z %1$s, bo uprawnienie do sieci lokalnej jest wyłączone (Android nazywa je Urządzenia w pobliżu). Zezwól na nie, aby się połączyć.</string>
+    <string name="local_network_maybe_blocked_hint">Jeśli ten serwer jest w Twojej sieci domowej, przyznaj Vectura Garage uprawnienie Urządzenia w pobliżu (sieć lokalna).</string>
+    <string name="local_network_dialog_title">Zezwól na dostęp do sieci lokalnej</string>
+    <string name="local_network_dialog_text">%1$s jest w Twojej sieci lokalnej. Android pozwala Vectura Garage połączyć się z nim tylko z uprawnieniem Urządzenia w pobliżu. Otwórz ustawienia, kliknij Uprawnienia › Urządzenia w pobliżu i wybierz Zezwól.</string>
+    <string name="local_network_open_settings">Otwórz ustawienia</string>
+    <string name="startup_local_network_title">Sieć lokalna</string>
+    <string name="startup_local_network_subtitle">Połączenie z własnymi serwerami i adapterami OBD2 Wi-Fi w domu: Vectura Garage Server, kopia zapasowa WebDAV i LubeLogger. Android nazywa to Urządzenia w pobliżu.</string>
+    <string name="local_network_channel_name">Problemy z synchronizacją i kopią zapasową</string>
+    <string name="local_network_channel_description">Informuje, gdy synchronizacja lub kopia zapasowa w tle nie może połączyć się z Twoim serwerem.</string>
+    <string name="local_network_notification_title">Brak dostępu do sieci lokalnej</string>
+    <string name="local_network_notification_text">%1$s nie może połączyć się z %2$s. Kliknij, aby zezwolić na Urządzenia w pobliżu w ustawieniach Androida.</string>
+    <string name="local_network_feature_sync">Synchronizacja z Vectura Garage Server</string>
+    <string name="local_network_feature_webdav">Kopia zapasowa WebDAV</string>
+    <string name="local_network_feature_lubelogger">Synchronizacja z LubeLogger</string>
+</resources>

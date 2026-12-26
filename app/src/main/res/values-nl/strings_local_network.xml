@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage kan %1$s niet bereiken omdat de toestemming voor het lokale netwerk uit staat (Android noemt dit Apparaten in de buurt). Sta het toe om verbinding te maken.</string>
+    <string name="local_network_maybe_blocked_hint">Staat deze server in je thuisnetwerk? Geef Vectura Garage dan de toestemming Apparaten in de buurt (lokaal netwerk).</string>
+    <string name="local_network_dialog_title">Toegang tot lokaal netwerk toestaan</string>
+    <string name="local_network_dialog_text">%1$s staat in je lokale netwerk. Android laat Vectura Garage er alleen verbinding mee maken met de toestemming Apparaten in de buurt. Open de instellingen, tik op Rechten › Apparaten in de buurt en kies Toestaan.</string>
+    <string name="local_network_open_settings">Instellingen openen</string>
+    <string name="startup_local_network_title">Lokaal netwerk</string>
+    <string name="startup_local_network_subtitle">Verbinding met je eigen servers en wifi-OBD2-adapters thuis: Vectura Garage Server, WebDAV-back-up en LubeLogger. Android noemt dit Apparaten in de buurt.</string>
+    <string name="local_network_channel_name">Problemen met synchronisatie en back-up</string>
+    <string name="local_network_channel_description">Meldt wanneer een synchronisatie of back-up op de achtergrond je server niet kan bereiken.</string>
+    <string name="local_network_notification_title">Toegang tot lokaal netwerk staat uit</string>
+    <string name="local_network_notification_text">%1$s kan %2$s niet bereiken. Tik om Apparaten in de buurt toe te staan in de Android-instellingen.</string>
+    <string name="local_network_feature_sync">Vectura Garage Server-synchronisatie</string>
+    <string name="local_network_feature_webdav">WebDAV-back-up</string>
+    <string name="local_network_feature_lubelogger">LubeLogger-synchronisatie</string>
+</resources>

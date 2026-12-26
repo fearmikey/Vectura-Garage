@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage kann %1$s nicht erreichen, weil die Berechtigung für das lokale Netzwerk fehlt (Android nennt sie „Geräte in der Nähe“). Erlaube sie, um dich zu verbinden.</string>
+    <string name="local_network_maybe_blocked_hint">Wenn dieser Server in deinem Heimnetz steht, erlaube Vectura Garage die Berechtigung „Geräte in der Nähe“ (lokales Netzwerk).</string>
+    <string name="local_network_dialog_title">Zugriff auf das lokale Netzwerk erlauben</string>
+    <string name="local_network_dialog_text">%1$s ist in deinem lokalen Netzwerk. Android lässt Vectura Garage nur mit der Berechtigung „Geräte in der Nähe“ darauf zugreifen. Öffne die Einstellungen, tippe auf Berechtigungen › Geräte in der Nähe und wähle Zulassen.</string>
+    <string name="local_network_open_settings">Einstellungen öffnen</string>
+    <string name="startup_local_network_title">Lokales Netzwerk</string>
+    <string name="startup_local_network_subtitle">Verbindung zu deinen eigenen Servern und WLAN-OBD2-Adaptern zu Hause: Vectura Garage Server, WebDAV-Sicherung und LubeLogger. Android nennt das „Geräte in der Nähe“.</string>
+    <string name="local_network_channel_name">Probleme bei Synchronisierung und Sicherung</string>
+    <string name="local_network_channel_description">Meldet, wenn eine Synchronisierung oder Sicherung im Hintergrund deinen Server nicht erreicht.</string>
+    <string name="local_network_notification_title">Kein Zugriff auf das lokale Netzwerk</string>
+    <string name="local_network_notification_text">%1$s kann %2$s nicht erreichen. Tippe hier, um in den Android-Einstellungen „Geräte in der Nähe“ zu erlauben.</string>
+    <string name="local_network_feature_sync">Vectura Garage Server-Synchronisierung</string>
+    <string name="local_network_feature_webdav">WebDAV-Sicherung</string>
+    <string name="local_network_feature_lubelogger">LubeLogger-Synchronisierung</string>
+</resources>

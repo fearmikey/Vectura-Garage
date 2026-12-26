@@ -68,6 +68,7 @@ import com.fearmikey.garage.data.inspection.InspectionInterval
 import com.fearmikey.garage.data.inspection.InspectionRecords
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
+import com.fearmikey.garage.obd.ObdAdapterType
 import com.fearmikey.garage.obd.ObdOdometer
 import com.fearmikey.garage.obd.OdometerReadResult
 import com.fearmikey.garage.ui.components.DiscardChangesDialog
@@ -405,6 +406,7 @@ internal fun InspectionDoneSheet(
                     vehicleVin = odometer.vehicleVin,
                     onRead = obdViewModel::read,
                     onPermissionDenied = obdViewModel::onPermissionDenied,
+                    wifiAddress = obdAdapter?.takeIf { it.type == ObdAdapterType.WIFI }?.address,
                 )
             }
 

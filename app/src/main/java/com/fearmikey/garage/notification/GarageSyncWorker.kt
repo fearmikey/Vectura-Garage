@@ -21,21 +21,34 @@ import java.util.concurrent.TimeUnit
 /**
  * Runs Garage Server two-way sync in the background (see [GarageSyncScheduler]). Failures a retry
  * can't fix (not set up, password rejected, incompatible server, deletions awaiting confirmation,
- * the first-sync replace/merge question)
- * wait for the next period instead of retrying.
+ * the first-sync replace/merge question, a local server blocked by Android 17's local network
+ * permission) wait for the next period instead of retrying. A blocked local server also posts a
+ * [LocalNetworkNotifier] notification.
  */
 @HiltWorker
 class GarageSyncWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted workerParams: WorkerParameters,
     private val repository: GarageSyncRepository,
+    private val localNetworkNotifier: LocalNetworkNotifier,
 ) : CoroutineWorker(appContext, workerParams) {
 
-    override suspend fun doWork(): Result = when (val r = repository.syncNow(background = true)) {
-        is GarageSyncResult.Success -> Result.success()
-        is GarageSyncResult.Failure -> if (r.retryable && runAttemptCount < 3) Result.retry() else Result.failure()
-        is GarageSyncResult.DeletesNeedConfirmation -> Result.failure()
-        is GarageSyncResult.FirstSyncChoiceNeeded -> Result.failure()
+    override suspend fun doWork(): Result {
+        val r = repository.syncNow(background = true)
+        // Android 17 blocked the local server (local network permission missing): a background run
+        // can't ask, so tell the user once instead of failing quietly with a timeout.
+        val blockedHost = (r as? GarageSyncResult.Failure)?.localNetworkHost
+        if (blockedHost != null) {
+            localNetworkNotifier.notifyBlocked(LocalNetworkNotifier.Feature.GARAGE_SYNC, blockedHost)
+        } else if (r is GarageSyncResult.Success) {
+            localNetworkNotifier.clear(LocalNetworkNotifier.Feature.GARAGE_SYNC)
+        }
+        return when (r) {
+            is GarageSyncResult.Success -> Result.success()
+            is GarageSyncResult.Failure -> if (r.retryable && runAttemptCount < 3) Result.retry() else Result.failure()
+            is GarageSyncResult.DeletesNeedConfirmation -> Result.failure()
+            is GarageSyncResult.FirstSyncChoiceNeeded -> Result.failure()
+        }
     }
 
     companion object {

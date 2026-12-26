@@ -12,22 +12,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fearmikey.garage.R
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.obd.OdometerReadResult
+import com.fearmikey.garage.ui.components.LocalNetworkPermissionHandler
+import com.fearmikey.garage.ui.components.LocalNetworkPrompt
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
 import com.fearmikey.garage.ui.util.asString
+import kotlinx.coroutines.launch
 
 /**
  * "Read from OBD" button plus its status line, for the Update-odometer dialog (issue #113 phase 4).
- * Asks for the Bluetooth permission first when the saved adapter needs it.
+ * Asks for the Bluetooth permission first when the saved adapter needs it, and for Android 17's
+ * local network permission when it is a Wi-Fi adapter.
  *
  * @param showButton false while no adapter is saved: then only a handed-over scan result shows.
+ * @param wifiAddress the saved Wi-Fi adapter's `host:port`, null for Bluetooth adapters.
  */
 @Composable
 fun ObdOdometerReadRow(
@@ -39,8 +47,12 @@ fun ObdOdometerReadRow(
     onRead: () -> Unit,
     onPermissionDenied: () -> Unit,
     modifier: Modifier = Modifier,
+    wifiAddress: String? = null,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val localNetwork = remember { LocalNetworkPrompt() }
+    LocalNetworkPermissionHandler(localNetwork)
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { granted -> if (granted.values.all { it }) onRead() else onPermissionDenied() }
@@ -53,6 +65,11 @@ fun ObdOdometerReadRow(
                     onClick = {
                         if (needsBluetooth && !hasObdBluetoothPermissions(context)) {
                             permissionLauncher.launch(obdBluetoothPermissions)
+                        } else if (wifiAddress != null && LocalNetworkAccess.permissionMissing(context)) {
+                            scope.launch {
+                                val host = LocalNetworkAccess.blockedHost(context, wifiAddress)
+                                if (host != null) localNetwork.ask(host, onRead) else onRead()
+                            }
                         } else {
                             onRead()
                         }

@@ -63,6 +63,7 @@ import com.fearmikey.garage.R
 import com.fearmikey.garage.data.sync.ConflictEntry
 import com.fearmikey.garage.data.sync.ConnectLink
 import com.fearmikey.garage.data.sync.WebDavSyncOverlap
+import com.fearmikey.garage.ui.components.LocalNetworkPermissionHandler
 import com.fearmikey.garage.ui.components.verticalScrollbar
 import com.fearmikey.garage.ui.vehicle.scan.CustomScannerActivity
 import com.journeyapps.barcodescanner.ScanContract
@@ -80,6 +81,7 @@ fun GarageSyncScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    LocalNetworkPermissionHandler(viewModel.localNetwork)
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
 

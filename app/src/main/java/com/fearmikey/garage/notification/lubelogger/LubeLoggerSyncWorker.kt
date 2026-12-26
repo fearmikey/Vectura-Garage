@@ -14,6 +14,7 @@ import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.LubeLoggerPendingDelete
 import com.fearmikey.garage.data.local.entity.LubeLoggerRecordType
 import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.remote.lubelogger.LubeLoggerServerFile
 import com.fearmikey.garage.data.remote.lubelogger.attachmentMimeType
 import com.fearmikey.garage.data.remote.lubelogger.filesWithUploads
@@ -82,6 +83,7 @@ import com.fearmikey.garage.data.repository.MaintenanceRepository
 import com.fearmikey.garage.data.repository.ModificationRepository
 import com.fearmikey.garage.data.repository.SupplyRepository
 import com.fearmikey.garage.data.repository.VehicleRepository
+import com.fearmikey.garage.notification.LocalNetworkNotifier
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
@@ -110,6 +112,7 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
     private val registrationDao: VehicleRegistrationDao,
     private val imageStorageManager: ImageStorageManager,
     private val customDocumentRepository: CustomDocumentRepository,
+    private val localNetworkNotifier: LocalNetworkNotifier,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -119,6 +122,14 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
 
         val api = apiFactory.createApiService()
             ?: return fail(applicationContext.getString(R.string.lubelogger_error_invalid_url), retry = false)
+
+        // Android 17 blocks a local LubeLogger while the local network permission is missing (it
+        // would only time out). The settings screen asks before a manual sync; a background run
+        // can't, so it notifies once and waits for the next period.
+        LocalNetworkAccess.blockedHost(applicationContext, credentialsManager.getServerUrl())?.let { host ->
+            if (!tags.contains(TAG_MANUAL)) localNetworkNotifier.notifyBlocked(LocalNetworkNotifier.Feature.LUBELOGGER, host)
+            return fail(LocalNetworkAccess.blockedMessage(applicationContext, host), retry = false)
+        }
 
         // Several triggers (periodic, immediate, auto-backup, "Sync now") can start this worker at
         // the same time; running them concurrently pushes the same unsynced record more than once.
@@ -303,6 +314,7 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
                 syncOdometerRecords(api, local.id, mappedId, unitSystem, pendingDeletes)
             }
             credentialsManager.markSyncSucceeded()
+            localNetworkNotifier.clear(LocalNetworkNotifier.Feature.LUBELOGGER)
             return Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) {
             // A newer sync request replaced this one; unsynced records are reconciled next run.
@@ -310,7 +322,9 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "LubeLogger sync failed", e)
-            return fail(describeLubeLoggerFailure(e), retry = true)
+            val base = describeLubeLoggerFailure(e)
+            val local = LocalNetworkAccess.describeFailure(applicationContext, credentialsManager.getServerUrl(), e, base)
+            return fail(local?.message ?: base, retry = local?.blocked != true)
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.CloudBackupPreferencesManager
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.repository.BackupRepository
 import com.fearmikey.garage.data.repository.BackupResult
 import com.fearmikey.garage.data.sync.ConflictEntry
@@ -18,6 +19,7 @@ import com.fearmikey.garage.data.sync.GarageSyncRepository
 import com.fearmikey.garage.data.sync.GarageSyncResult
 import com.fearmikey.garage.data.sync.GarageSyncSettings
 import com.fearmikey.garage.notification.GarageSyncScheduler
+import com.fearmikey.garage.ui.components.LocalNetworkPrompt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +67,9 @@ class GarageSyncViewModel @Inject constructor(
     private val _ui = MutableStateFlow(GarageSyncUiState())
     val ui: StateFlow<GarageSyncUiState> = _ui.asStateFlow()
 
+    /** Android 17's local network permission, asked when the server is on the local network. */
+    val localNetwork = LocalNetworkPrompt()
+
     init {
         refreshPending()
         // A tapped vecturagarage://connect link: shown in the same confirmation sheet as a scan.
@@ -89,6 +94,8 @@ class GarageSyncViewModel @Inject constructor(
             val s = preferences.current()
             GarageSyncScheduler.scheduleOrCancel(context, s.enabled && s.configured)
             _ui.update { it.copy(message = context.getString(R.string.sync_saved)) }
+            // A local server: ask for the local network permission now, while the user is here.
+            LocalNetworkAccess.blockedHost(context, url)?.let { host -> localNetwork.ask(host) }
         }
     }
 
@@ -132,15 +139,24 @@ class GarageSyncViewModel @Inject constructor(
             GarageConnectionWriter.applyScanned(p, preferences, cloudPreferences, ::resetCursor)
             val s = preferences.current()
             GarageSyncScheduler.scheduleOrCancel(context, s.enabled && s.configured)
-            val r = repository.testConnection(p.serverUrl, p.username, p.password)
-            _ui.update {
-                it.copy(
-                    testing = false,
-                    connectedAfterScan = r is GarageSyncResult.Success,
-                    message = (r as? GarageSyncResult.Failure)?.message?.let { m -> context.getString(R.string.sync_scan_saved_test_failed, m) },
-                )
-            }
+            testScanned(p)
         }
+    }
+
+    private suspend fun testScanned(p: ConnectLink.Payload) {
+        _ui.update { it.copy(testing = true) }
+        val r = repository.testConnection(p.serverUrl, p.username, p.password)
+        val blockedHost = (r as? GarageSyncResult.Failure)?.localNetworkHost
+        _ui.update {
+            it.copy(
+                testing = false,
+                connectedAfterScan = r is GarageSyncResult.Success,
+                // A local server and no permission yet: the prompt explains it, no error snackbar.
+                message = (r as? GarageSyncResult.Failure)?.takeIf { blockedHost == null }?.message
+                    ?.let { m -> context.getString(R.string.sync_scan_saved_test_failed, m) },
+            )
+        }
+        if (blockedHost != null) localNetwork.ask(blockedHost) { viewModelScope.launch { testScanned(p) } }
     }
 
     fun dismissConnectedAfterScan() = _ui.update { it.copy(connectedAfterScan = false) }
@@ -156,16 +172,18 @@ class GarageSyncViewModel @Inject constructor(
             _ui.update { it.copy(testing = true) }
             val pw = password.ifEmpty { preferences.password() }
             val r = repository.testConnection(url, username, pw)
+            val blockedHost = (r as? GarageSyncResult.Failure)?.localNetworkHost
             _ui.update {
                 it.copy(
                     testing = false,
                     message = when (r) {
                         is GarageSyncResult.Success -> context.getString(R.string.sync_test_ok)
-                        is GarageSyncResult.Failure -> r.message
+                        is GarageSyncResult.Failure -> r.message.takeIf { blockedHost == null }
                         is GarageSyncResult.DeletesNeedConfirmation, is GarageSyncResult.FirstSyncChoiceNeeded -> null
                     },
                 )
             }
+            if (blockedHost != null) localNetwork.ask(blockedHost) { test(url, username, password) }
         }
     }
 
@@ -195,12 +213,15 @@ class GarageSyncViewModel @Inject constructor(
         viewModelScope.launch {
             if (confirmDeletes) preferences.setAllowMassDelete(true)
             val r = repository.syncNow(firstSyncChoice)
+            val blockedHost = (r as? GarageSyncResult.Failure)?.localNetworkHost
             _ui.update {
                 it.copy(
                     deletesWaiting = (r as? GarageSyncResult.DeletesNeedConfirmation)?.deletes ?: 0,
-                    message = (r as? GarageSyncResult.Failure)?.message,
+                    // The status line still shows the reason; the prompt replaces the snackbar.
+                    message = (r as? GarageSyncResult.Failure)?.takeIf { blockedHost == null }?.message,
                 )
             }
+            if (blockedHost != null) localNetwork.ask(blockedHost) { syncNow(firstSyncChoice = firstSyncChoice) }
             refreshPending()
             if (_ui.value.conflicts != null) loadConflicts()
         }

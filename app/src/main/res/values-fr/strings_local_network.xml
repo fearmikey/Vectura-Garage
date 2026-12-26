@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage ne peut pas joindre %1$s car l\'autorisation du réseau local est désactivée (Android l\'appelle Appareils à proximité). Autorisez-la pour vous connecter.</string>
+    <string name="local_network_maybe_blocked_hint">Si ce serveur est sur votre réseau domestique, accordez à Vectura Garage l\'autorisation Appareils à proximité (réseau local).</string>
+    <string name="local_network_dialog_title">Autoriser l\'accès au réseau local</string>
+    <string name="local_network_dialog_text">%1$s est sur votre réseau local. Android ne laisse Vectura Garage s\'y connecter qu\'avec l\'autorisation Appareils à proximité. Ouvrez les paramètres, touchez Autorisations › Appareils à proximité et choisissez Autoriser.</string>
+    <string name="local_network_open_settings">Ouvrir les paramètres</string>
+    <string name="startup_local_network_title">Réseau local</string>
+    <string name="startup_local_network_subtitle">Connexion à vos propres serveurs et adaptateurs OBD2 Wi-Fi à la maison : Vectura Garage Server, sauvegarde WebDAV et LubeLogger. Android l\'appelle Appareils à proximité.</string>
+    <string name="local_network_channel_name">Problèmes de synchronisation et de sauvegarde</string>
+    <string name="local_network_channel_description">Vous prévient quand une synchronisation ou une sauvegarde en arrière-plan ne peut pas joindre votre serveur.</string>
+    <string name="local_network_notification_title">Accès au réseau local désactivé</string>
+    <string name="local_network_notification_text">%1$s ne peut pas joindre %2$s. Touchez pour autoriser Appareils à proximité dans les paramètres Android.</string>
+    <string name="local_network_feature_sync">Synchronisation Vectura Garage Server</string>
+    <string name="local_network_feature_webdav">Sauvegarde WebDAV</string>
+    <string name="local_network_feature_lubelogger">Synchronisation LubeLogger</string>
+</resources>

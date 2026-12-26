@@ -47,6 +47,8 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Router
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.ui.obd.obdBluetoothPermissions
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
@@ -186,6 +188,12 @@ fun StartupScreen(
         viewModel.refreshPermissionStates()
     }
 
+    val localNetworkPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) {
+        viewModel.refreshPermissionStates()
+    }
+
     StartupContent(
         uiState = uiState,
         existingVehicleCount = existingVehicleCount,
@@ -222,6 +230,9 @@ fun StartupScreen(
             onRequestBluetoothPermission = {
                 bluetoothPermissionLauncher.launch(obdBluetoothPermissions)
             },
+            onRequestLocalNetworkPermission = {
+                localNetworkPermissionLauncher.launch(LocalNetworkAccess.PERMISSION)
+            },
             onFinish = { addVehicle ->
                 viewModel.completeStartup { onStartupFinished(addVehicle) }
             },
@@ -250,6 +261,7 @@ private data class StartupActions(
     val onRequestCameraPermission: () -> Unit = {},
     val onRequestLocationPermission: () -> Unit = {},
     val onRequestBluetoothPermission: () -> Unit = {},
+    val onRequestLocalNetworkPermission: () -> Unit = {},
     val onFinish: (addVehicle: Boolean) -> Unit = {},
 )
 
@@ -948,6 +960,17 @@ private fun PermissionsStep(
             isGranted = uiState.bluetoothPermissionGranted,
             onRequestPermission = actions.onRequestBluetoothPermission,
         )
+
+        // Android 17+: servers and Wi-Fi OBD2 adapters on the home network need this permission.
+        if (uiState.localNetworkPermissionShown) {
+            PermissionCard(
+                icon = Icons.Default.Router,
+                title = stringResource(R.string.startup_local_network_title),
+                description = stringResource(R.string.startup_local_network_subtitle),
+                isGranted = uiState.localNetworkPermissionGranted,
+                onRequestPermission = actions.onRequestLocalNetworkPermission,
+            )
+        }
 
         Text(
             text = stringResource(R.string.onboarding_permissions_optional),

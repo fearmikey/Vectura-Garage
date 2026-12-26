@@ -10,6 +10,7 @@ import android.content.Intent
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.CloudBackupPreferencesManager
 import com.fearmikey.garage.data.local.entity.Vehicle
+import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.remote.lubelogger.LubeLoggerSyncStatus
 import com.fearmikey.garage.notification.lubelogger.LubeLoggerSyncWorker
 import com.fearmikey.garage.data.repository.AutoBackupManager
@@ -26,6 +27,7 @@ import com.fearmikey.garage.notification.WorkScheduler
 import com.fearmikey.garage.obd.ObdConnectionManager
 import com.fearmikey.garage.obd.ObdAdapterConfig
 import com.fearmikey.garage.obd.ObdDevice
+import com.fearmikey.garage.ui.components.LocalNetworkPrompt
 import com.fearmikey.garage.widget.WidgetRefresher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -645,7 +647,24 @@ class SettingsViewModel @Inject constructor(
 
     private var awaitingManualLubeLoggerSync = false
 
+    /** Android 17's local network permission, asked when WebDAV or LubeLogger is on the local network. */
+    val localNetwork = LocalNetworkPrompt()
+
     fun syncLubeLoggerNow() {
+        if (_uiState.value.lubeLoggerStatus is LubeLoggerSyncStatus.Syncing) return
+        viewModelScope.launch {
+            // A local LubeLogger needs the local network permission on Android 17: ask first, and
+            // sync once it is granted (the worker would only time out).
+            val host = LocalNetworkAccess.blockedHost(context, lubeLoggerCredentialsManager.getServerUrl())
+            if (host != null) {
+                localNetwork.ask(host) { syncLubeLoggerNow() }
+            } else {
+                enqueueManualLubeLoggerSync()
+            }
+        }
+    }
+
+    private fun enqueueManualLubeLoggerSync() {
         if (_uiState.value.lubeLoggerStatus is LubeLoggerSyncStatus.Syncing) return
         awaitingManualLubeLoggerSync = true
         // Show progress right away; the worker confirms success or failure when it finishes.
@@ -671,6 +690,8 @@ class SettingsViewModel @Inject constructor(
                 it.copy(webdavPasswordSet = !cloudBackupPreferencesManager.getWebdavPassword().isNullOrBlank())
             }
             CloudBackupScheduler.scheduleOrCancel(context, _uiState.value.cloudSyncEnabled)
+            // A local WebDAV server: ask for the local network permission now, while the user is here.
+            LocalNetworkAccess.blockedHost(context, url)?.let { host -> localNetwork.ask(host) }
         }
     }
 
@@ -681,8 +702,13 @@ class SettingsViewModel @Inject constructor(
                 BackupResult.Success -> _uiState.update {
                     it.copy(isSyncing = false, message = context.getString(R.string.msg_cloud_ok))
                 }
-                is BackupResult.Failure -> _uiState.update {
-                    it.copy(isSyncing = false, message = context.getString(R.string.msg_cloud_failed, result.message))
+                is BackupResult.Failure -> {
+                    val host = result.localNetworkHost
+                    _uiState.update {
+                        // A blocked local server gets the permission prompt instead of an error snackbar.
+                        it.copy(isSyncing = false, message = if (host == null) context.getString(R.string.msg_cloud_failed, result.message) else null)
+                    }
+                    if (host != null) localNetwork.ask(host) { syncNow() }
                 }
             }
         }
@@ -695,8 +721,12 @@ class SettingsViewModel @Inject constructor(
                 BackupResult.Success -> _uiState.update {
                     it.copy(isBusy = false, message = context.getString(R.string.msg_connection_ok))
                 }
-                is BackupResult.Failure -> _uiState.update {
-                    it.copy(isBusy = false, message = context.getString(R.string.msg_connection_failed, result.message))
+                is BackupResult.Failure -> {
+                    val host = result.localNetworkHost
+                    _uiState.update {
+                        it.copy(isBusy = false, message = if (host == null) context.getString(R.string.msg_connection_failed, result.message) else null)
+                    }
+                    if (host != null) localNetwork.ask(host) { testConnection(url, username, password) }
                 }
             }
         }

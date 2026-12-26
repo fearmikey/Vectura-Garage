@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_network_blocked">Vectura Garage %1$s تک نہیں پہنچ سکتا کیونکہ مقامی نیٹ ورک کی اجازت بند ہے (Android اسے قریبی آلات کہتا ہے)۔ جڑنے کے لیے اس کی اجازت دیں۔</string>
+    <string name="local_network_maybe_blocked_hint">اگر یہ سرور آپ کے گھر کے نیٹ ورک پر ہے تو Vectura Garage کو قریبی آلات (مقامی نیٹ ورک) کی اجازت دیں۔</string>
+    <string name="local_network_dialog_title">مقامی نیٹ ورک تک رسائی کی اجازت دیں</string>
+    <string name="local_network_dialog_text">%1$s آپ کے مقامی نیٹ ورک پر ہے۔ Android صرف قریبی آلات کی اجازت کے ساتھ Vectura Garage کو اس سے جڑنے دیتا ہے۔ ترتیبات کھولیں، اجازتیں › قریبی آلات پر ٹیپ کریں اور اجازت دیں چنیں۔</string>
+    <string name="local_network_open_settings">ترتیبات کھولیں</string>
+    <string name="startup_local_network_title">مقامی نیٹ ورک</string>
+    <string name="startup_local_network_subtitle">گھر پر اپنے سرورز اور Wi-Fi OBD2 اڈاپٹرز سے جڑیں: Vectura Garage Server، WebDAV بیک اپ اور LubeLogger۔ Android اسے قریبی آلات کہتا ہے۔</string>
+    <string name="local_network_channel_name">ہم آہنگی اور بیک اپ کے مسائل</string>
+    <string name="local_network_channel_description">جب پس منظر میں ہم آہنگی یا بیک اپ آپ کے سرور تک نہ پہنچ سکے تو آپ کو بتاتا ہے۔</string>
+    <string name="local_network_notification_title">مقامی نیٹ ورک تک رسائی بند ہے</string>
+    <string name="local_network_notification_text">%1$s، %2$s تک نہیں پہنچ سکتا۔ Android کی ترتیبات میں قریبی آلات کی اجازت دینے کے لیے ٹیپ کریں۔</string>
+    <string name="local_network_feature_sync">Vectura Garage Server ہم آہنگی</string>
+    <string name="local_network_feature_webdav">WebDAV بیک اپ</string>
+    <string name="local_network_feature_lubelogger">LubeLogger ہم آہنگی</string>
+</resources>
