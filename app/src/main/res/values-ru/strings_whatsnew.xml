@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Версия %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Более ранние обновления (%1$s) — в разделе «%2$s».</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Отчёт о пробеге</string>
+    <string name="whats_new_180_mileage_desc">Рабочие, медицинские и благотворительные поездки за любой период — в CSV или PDF.</string>
+    <string name="whats_new_180_add_title">Добавить расход</string>
+    <string name="whats_new_180_add_desc">Записывайте разовые расходы — мойку, платные дороги, парковку — на вкладке «Расходы».</string>
+    <string name="whats_new_180_service_title">История обслуживания</string>
+    <string name="whats_new_180_service_desc">Отправляйте, печатайте или открывайте PDF с историей обслуживания прямо из приложения.</string>
+    <string name="whats_new_180_trip_title">Виджет поездки</string>
+    <string name="whats_new_180_trip_desc">Запускайте и останавливайте GPS-поездки с главного экрана или долгим нажатием на значок приложения.</string>
+    <string name="whats_new_180_shop_title">Сервис в записях</string>
+    <string name="whats_new_180_shop_desc">Указывайте, какой сервис выполнил работу, а несколько работ за один визит добавляйте кнопкой «Сохранить и добавить ещё».</string>
+    <string name="whats_new_180_inspection_title">История техосмотров</string>
+    <string name="whats_new_180_inspection_desc">Нажмите «Техосмотр пройден», чтобы сохранить документ и перенести следующую дату.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Заметки к заправкам</string>
     <string name="whats_new_170_notes_desc">Добавляйте заметку к любой заправке. Заметки видны в списке топлива и синхронизируются с LubeLogger.</string>

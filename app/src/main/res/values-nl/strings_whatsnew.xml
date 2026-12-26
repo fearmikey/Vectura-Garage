@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Versie %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Eerdere updates (%1$s) staan onder ‘%2$s’.</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Kilometerrapport</string>
+    <string name="whats_new_180_mileage_desc">Zakelijke, medische en goede-doelenkilometers voor elke periode, te delen als CSV of pdf.</string>
+    <string name="whats_new_180_add_title">Uitgave toevoegen</string>
+    <string name="whats_new_180_add_desc">Leg eenmalige kosten zoals wasstraat, tol of parkeren vast op het tabblad Uitgaven.</string>
+    <string name="whats_new_180_service_title">Onderhoudshistorie</string>
+    <string name="whats_new_180_service_desc">Deel, print of open de pdf met de onderhoudshistorie direct vanuit de app.</string>
+    <string name="whats_new_180_trip_title">Ritwidget</string>
+    <string name="whats_new_180_trip_desc">Start en stop gps-ritten vanaf je startscherm of door het app-icoon lang in te drukken.</string>
+    <string name="whats_new_180_shop_title">Garage bij onderhoud</string>
+    <string name="whats_new_180_shop_desc">Noteer welke garage het werk deed en leg meerdere klussen van één bezoek vast met ‘Opslaan en nog een’.</string>
+    <string name="whats_new_180_inspection_title">Keuringshistorie</string>
+    <string name="whats_new_180_inspection_desc">Tik op ‘Keuring gedaan’ om het keuringsrapport op te slaan en de volgende datum te verschuiven.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Notities bij tankbeurten</string>
     <string name="whats_new_170_notes_desc">Voeg een notitie toe aan elke tankbeurt. Notities staan in de brandstoflijst en synchroniseren met LubeLogger.</string>

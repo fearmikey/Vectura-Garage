@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">版本 %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">更早的更新（%1$s）请见“%2$s”。</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">里程报告</string>
+    <string name="whats_new_180_mileage_desc">查看任意时间段的商务、医疗和慈善里程，并以 CSV 或 PDF 分享。</string>
+    <string name="whats_new_180_add_title">添加费用</string>
+    <string name="whats_new_180_add_desc">在“费用”标签页记录洗车、过路费或停车等一次性开支。</string>
+    <string name="whats_new_180_service_title">保养记录报告</string>
+    <string name="whats_new_180_service_desc">直接在应用中分享、打印或打开车辆的保养记录 PDF。</string>
+    <string name="whats_new_180_trip_title">行程小组件</string>
+    <string name="whats_new_180_trip_desc">在主屏幕上或长按应用图标即可开始和停止 GPS 行程。</string>
+    <string name="whats_new_180_shop_title">保养记录中的维修店</string>
+    <string name="whats_new_180_shop_desc">记下由哪家维修店完成，一次到店的多项工作可用“保存并添加另一条”逐条记录。</string>
+    <string name="whats_new_180_inspection_title">年检记录</string>
+    <string name="whats_new_180_inspection_desc">点按“已完成年检”即可保存证书并顺延下次到期日期。</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">加油记录备注</string>
     <string name="whats_new_170_notes_desc">可为任意加油记录添加备注。备注显示在燃油列表中，并与 LubeLogger 同步。</string>

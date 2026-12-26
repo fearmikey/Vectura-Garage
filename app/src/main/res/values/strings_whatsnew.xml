@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Version %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Earlier updates (%1$s) are under “%2$s”.</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Mileage report</string>
+    <string name="whats_new_180_mileage_desc">See business, medical and charity miles for any period, and share them as a CSV or PDF.</string>
+    <string name="whats_new_180_add_title">Add expense</string>
+    <string name="whats_new_180_add_desc">Log one-off costs like a car wash, tolls or parking on the Expenses tab.</string>
+    <string name="whats_new_180_service_title">Service history report</string>
+    <string name="whats_new_180_service_desc">Share, print or open your vehicle’s service history PDF right from the app.</string>
+    <string name="whats_new_180_trip_title">Trip widget</string>
+    <string name="whats_new_180_trip_desc">Start and stop GPS trips from your home screen, or long-press the app icon.</string>
+    <string name="whats_new_180_shop_title">Shop on service records</string>
+    <string name="whats_new_180_shop_desc">Note which shop did the work, and log several jobs from one visit with “Save and add another”.</string>
+    <string name="whats_new_180_inspection_title">Inspection history</string>
+    <string name="whats_new_180_inspection_desc">Tap “Inspection done” to save the certificate and move the next due date forward.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Notes on fill-ups</string>
     <string name="whats_new_170_notes_desc">Add a note to any fill-up. Notes show in the fuel list and sync with LubeLogger.</string>

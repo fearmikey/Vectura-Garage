@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Versione %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Gli aggiornamenti precedenti (%1$s) sono in «%2$s».</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Report chilometri</string>
+    <string name="whats_new_180_mileage_desc">Chilometri di lavoro, medici e di beneficenza per qualsiasi periodo, da condividere in CSV o PDF.</string>
+    <string name="whats_new_180_add_title">Aggiungi spesa</string>
+    <string name="whats_new_180_add_desc">Registra spese occasionali come lavaggio, pedaggi o parcheggio nella scheda Spese.</string>
+    <string name="whats_new_180_service_title">Storico manutenzione</string>
+    <string name="whats_new_180_service_desc">Condividi, stampa o apri il PDF dello storico manutenzione direttamente dall\'app.</string>
+    <string name="whats_new_180_trip_title">Widget viaggio</string>
+    <string name="whats_new_180_trip_desc">Avvia e ferma i viaggi GPS dalla schermata Home o tenendo premuta l\'icona dell\'app.</string>
+    <string name="whats_new_180_shop_title">Officina nelle manutenzioni</string>
+    <string name="whats_new_180_shop_desc">Indica quale officina ha fatto il lavoro e registra più lavori di una visita con «Salva e aggiungi altro».</string>
+    <string name="whats_new_180_inspection_title">Storico revisioni</string>
+    <string name="whats_new_180_inspection_desc">Tocca «Revisione fatta» per salvare il certificato e spostare la prossima scadenza.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Note sui rifornimenti</string>
     <string name="whats_new_170_notes_desc">Aggiungi una nota a qualsiasi rifornimento. Le note compaiono nell\'elenco carburante e si sincronizzano con LubeLogger.</string>

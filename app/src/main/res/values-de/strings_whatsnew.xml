@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Version %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Frühere Updates (%1$s) finden Sie unter „%2$s“.</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Fahrtenbericht</string>
+    <string name="whats_new_180_mileage_desc">Geschäftliche, medizinische und gemeinnützige Kilometer für jeden Zeitraum, als CSV oder PDF teilbar.</string>
+    <string name="whats_new_180_add_title">Ausgabe hinzufügen</string>
+    <string name="whats_new_180_add_desc">Einmalige Kosten wie Autowäsche, Maut oder Parken auf dem Tab Ausgaben erfassen.</string>
+    <string name="whats_new_180_service_title">Servicehistorie</string>
+    <string name="whats_new_180_service_desc">Das PDF mit der Servicehistorie direkt aus der App teilen, drucken oder öffnen.</string>
+    <string name="whats_new_180_trip_title">Fahrten-Widget</string>
+    <string name="whats_new_180_trip_desc">GPS-Fahrten vom Startbildschirm oder per langem Druck auf das App-Symbol starten und stoppen.</string>
+    <string name="whats_new_180_shop_title">Werkstatt bei Serviceeinträgen</string>
+    <string name="whats_new_180_shop_desc">Notieren, welche Werkstatt die Arbeit gemacht hat, und mehrere Arbeiten eines Besuchs mit „Speichern und weiteren hinzufügen“ erfassen.</string>
+    <string name="whats_new_180_inspection_title">Prüfungshistorie</string>
+    <string name="whats_new_180_inspection_desc">„Prüfung erledigt“ speichert den Prüfbericht und verschiebt den nächsten Termin.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Notizen zu Tankvorgängen</string>
     <string name="whats_new_170_notes_desc">Fügen Sie jedem Tankvorgang eine Notiz hinzu. Notizen erscheinen in der Tankliste und werden mit LubeLogger synchronisiert.</string>

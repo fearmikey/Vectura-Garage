@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Sürüm %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Önceki güncellemeler (%1$s) “%2$s” altında.</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Kilometre raporu</string>
+    <string name="whats_new_180_mileage_desc">Herhangi bir dönem için iş, sağlık ve bağış amaçlı mesafeleri CSV veya PDF olarak paylaşın.</string>
+    <string name="whats_new_180_add_title">Gider ekle</string>
+    <string name="whats_new_180_add_desc">Oto yıkama, otoyol ücreti veya otopark gibi tek seferlik masrafları Giderler sekmesine girin.</string>
+    <string name="whats_new_180_service_title">Servis geçmişi</string>
+    <string name="whats_new_180_service_desc">Aracın servis geçmişi PDF’ini doğrudan uygulamadan paylaşın, yazdırın veya açın.</string>
+    <string name="whats_new_180_trip_title">Yolculuk widget’ı</string>
+    <string name="whats_new_180_trip_desc">GPS yolculuklarını ana ekrandan veya uygulama simgesine uzun basarak başlatıp durdurun.</string>
+    <string name="whats_new_180_shop_title">Servis kayıtlarında servis adı</string>
+    <string name="whats_new_180_shop_desc">İşi hangi servisin yaptığını not edin; tek ziyaretteki birkaç işi “Kaydet ve başka ekle” ile girin.</string>
+    <string name="whats_new_180_inspection_title">Muayene geçmişi</string>
+    <string name="whats_new_180_inspection_desc">Belgeyi kaydetmek ve sonraki tarihi ileri almak için “Muayene yapıldı”ya dokunun.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Yakıt alımlarına notlar</string>
     <string name="whats_new_170_notes_desc">Her yakıt alımına not ekleyin. Notlar yakıt listesinde görünür ve LubeLogger ile eşitlenir.</string>
