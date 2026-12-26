@@ -93,6 +93,7 @@
     <string name="pdf_recall_status_repaired">OPRAVENO</string>
     <string name="pdf_recall_status_not_affected">NETÝKÁ SE</string>
     <string name="pdf_registration_expires">Registrace vyprší %1$s</string>
+    <string name="pdf_shop">Servis: %1$s</string>
     <string name="pdf_insurance_expires">Pojištění vyprší %1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="one">SVOLÁVACÍ AKCE: %d PRO TENTO MODEL/ROK</item>

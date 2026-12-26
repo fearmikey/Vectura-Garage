@@ -60,6 +60,7 @@ class CostOfOwnershipViewModelTest {
         val recordsFlow = MutableStateFlow<List<MaintenanceRecord>>(emptyList())
         override fun getRecordsForVehicleByDate(vehicleId: Long): Flow<List<MaintenanceRecord>> = recordsFlow
         override fun getRecordsForVehicleByMileage(vehicleId: Long): Flow<List<MaintenanceRecord>> = recordsFlow
+        override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
         override fun getLatestMileageForVehicle(vehicleId: Long): Flow<Double?> = MutableStateFlow(null)
         override suspend fun upsert(record: MaintenanceRecord): Long = 1L
         override suspend fun update(record: MaintenanceRecord) {}

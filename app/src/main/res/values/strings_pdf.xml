@@ -87,6 +87,7 @@
     <string name="pdf_recall_status_repaired">REPAIRED</string>
     <string name="pdf_recall_status_not_affected">DOESN\'T APPLY</string>
     <string name="pdf_registration_expires">Registration expires %1$s</string>
+    <string name="pdf_shop">Shop: %1$s</string>
     <string name="pdf_insurance_expires">Insurance expires %1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="one">RECALL CAMPAIGNS: %d FOUND FOR THIS MODEL/YEAR</item>

@@ -30,6 +30,24 @@ interface MaintenanceDao {
     )
     fun getLatestMileageForVehicle(vehicleId: Long): Flow<Double?>
 
+    /**
+     * Shop names used on any vehicle's records (discussion #131), most recently used first, one
+     * spelling per name (the latest record's), for the service sheet's suggestions.
+     */
+    @Query(
+        """
+        SELECT shop FROM maintenance_records AS m
+        WHERE trim(shop) != ''
+          AND m.id = (
+            SELECT id FROM maintenance_records AS n
+            WHERE lower(trim(n.shop)) = lower(trim(m.shop))
+            ORDER BY n.date DESC, n.id DESC LIMIT 1
+          )
+        ORDER BY date DESC, id DESC
+        """
+    )
+    fun getShopNames(): Flow<List<String>>
+
     @Upsert
     suspend fun upsert(record: MaintenanceRecord): Long
 

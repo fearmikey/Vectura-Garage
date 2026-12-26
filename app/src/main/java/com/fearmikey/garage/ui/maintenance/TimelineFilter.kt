@@ -76,6 +76,7 @@ data class TimelineFilter(
 private fun MaintenanceRecord.matchesQuery(needle: String): Boolean =
     description.contains(needle, ignoreCase = true) ||
         taskName?.contains(needle, ignoreCase = true) == true ||
+        shop.contains(needle, ignoreCase = true) ||
         category.displayName.contains(needle, ignoreCase = true)
 
 /** Description used by the Timeline's "Odometer Update" dialog (see AddOdometerUpdateDialog). */

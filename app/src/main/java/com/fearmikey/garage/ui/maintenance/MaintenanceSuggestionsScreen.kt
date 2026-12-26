@@ -1,5 +1,6 @@
 package com.fearmikey.garage.ui.maintenance
 
+import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +64,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -122,6 +125,10 @@ fun MaintenanceSuggestionsScreen(
     val unitSystem by viewModel.unitSystem.collectAsStateWithLifecycle()
     val vehicleType by viewModel.vehicleType.collectAsStateWithLifecycle()
     var logSheetRule by remember { mutableStateOf<MaintenanceRule?>(null) }
+    // "Save and add another" from a Log now sheet (discussion #131): the next job of the same visit.
+    var nextVisit by remember { mutableStateOf<VisitPrefill?>(null) }
+    var nextVisitGeneration by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
     var showAddRuleSheet by remember { mutableStateOf(false) }
     var editingRule by remember { mutableStateOf<MaintenanceRule?>(null) }
     var showApplyTemplateSheet by remember { mutableStateOf(false) }
@@ -176,6 +183,13 @@ fun MaintenanceSuggestionsScreen(
                 viewModel.logMaintenance(record, pickedFiles, removedAttachments)
                 logSheetRule = null
             },
+            onSaveAndAddAnother = { record, pickedFiles, removedAttachments ->
+                viewModel.logMaintenance(record, pickedFiles, removedAttachments)
+                logSheetRule = null
+                nextVisit = record.nextJobPrefill()
+                nextVisitGeneration++
+                Toast.makeText(context, resources.getString(R.string.maint_saved_add_next, record.entryName(resources)), Toast.LENGTH_SHORT).show()
+            },
             initial = prefilledLogRecord(
                 rule = rule,
                 description = formatTaskName(rule.taskName),
@@ -183,6 +197,31 @@ fun MaintenanceSuggestionsScreen(
                 now = System.currentTimeMillis(),
             ),
         )
+    }
+
+    nextVisit?.let { visit ->
+        key(nextVisitGeneration) {
+            AddEditMaintenanceRecordSheet(
+                unitSystem = unitSystem,
+                vehicleType = vehicleType,
+                latestMileage = latestMileage,
+                odometerReadings = odometerReadings,
+                initialMileage = initialMileage,
+                receiptFileProvider = viewModel::receiptFileFor,
+                visitPrefill = visit,
+                onDismiss = { nextVisit = null },
+                onSave = { record, pickedFiles, removedAttachments ->
+                    viewModel.logMaintenance(record, pickedFiles, removedAttachments)
+                    nextVisit = null
+                },
+                onSaveAndAddAnother = { record, pickedFiles, removedAttachments ->
+                    viewModel.logMaintenance(record, pickedFiles, removedAttachments)
+                    nextVisit = record.nextJobPrefill()
+                    nextVisitGeneration++
+                    Toast.makeText(context, resources.getString(R.string.maint_saved_add_next, record.entryName(resources)), Toast.LENGTH_SHORT).show()
+                },
+            )
+        }
     }
 
     if (showAddRuleSheet) {

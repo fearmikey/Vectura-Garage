@@ -71,6 +71,7 @@
     <string name="pdf_recall_status_repaired">已维修</string>
     <string name="pdf_recall_status_not_affected">不适用</string>
     <string name="pdf_registration_expires">注册到期：%1$s</string>
+    <string name="pdf_shop">维修店：%1$s</string>
     <string name="pdf_insurance_expires">保险到期：%1$s</string>
     <plurals name="pdf_recalls_found_title">
         <item quantity="other">召回活动：该车型/年份共 %d 项</item>

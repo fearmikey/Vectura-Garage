@@ -22,6 +22,9 @@
     <string name="maint_description">描述</string>
     <string name="maint_mileage_unit">里程（%1$s）</string>
     <string name="maint_mileage_blank_hint">不清楚？请留空。此记录的提醒将按日期计算。</string>
+    <string name="maint_shop_label">维修店 / 车行</string>
+    <string name="maint_save_and_add_another">保存并添加下一条</string>
+    <string name="maint_saved_add_next">已保存“%1$s”。请添加本次到店的下一项工作。</string>
     <string name="maint_cost_unit">费用（%1$s）</string>
     <string name="maint_inspected_only">仅检查（暂缓更换）</string>
     <string name="maint_remind_in_distance">提醒间隔（%1$s）*</string>

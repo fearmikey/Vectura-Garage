@@ -21,6 +21,9 @@
     <string name="maint_description">Omschrijving</string>
     <string name="maint_mileage_unit">Kilometerstand (%1$s)</string>
     <string name="maint_mileage_blank_hint">Weet je het niet? Laat het leeg. Herinneringen gaan dan voor deze invoer uit van de datum.</string>
+    <string name="maint_shop_label">Garage / werkplaats</string>
+    <string name="maint_save_and_add_another">Opslaan en nog een toevoegen</string>
+    <string name="maint_saved_add_next">‘%1$s’ opgeslagen. Voeg de volgende klus van dit bezoek toe.</string>
     <string name="maint_cost_unit">Kosten (%1$s)</string>
     <string name="maint_inspected_only">Alleen gecontroleerd (vervanging uitstellen)</string>
     <string name="maint_remind_in_distance">Herinneren over (%1$s) *</string>

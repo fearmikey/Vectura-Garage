@@ -91,6 +91,7 @@ class ObdViewModelTest {
             records.map { list -> list.filter { it.vehicleId == vehicleId }.sortedByDescending { it.date } }
         override fun getRecordsForVehicleByMileage(vehicleId: Long) =
             records.map { list -> list.filter { it.vehicleId == vehicleId }.sortedByDescending { it.mileage } }
+        override fun getShopNames(): kotlinx.coroutines.flow.Flow<List<String>> = kotlinx.coroutines.flow.flowOf(emptyList())
         override fun getLatestMileageForVehicle(vehicleId: Long) =
             records.map { list -> list.filter { it.vehicleId == vehicleId }.maxOfOrNull { it.mileage } }
         override suspend fun upsert(record: MaintenanceRecord): Long {

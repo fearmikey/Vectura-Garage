@@ -264,11 +264,26 @@ val MIGRATION_48_49: Migration = object : Migration(48, 49) {
     }
 }
 
+/** Statements of [MIGRATION_49_50], kept separate so JVM tests can run them on desktop SQLite. */
+internal val MIGRATION_49_50_STATEMENTS: List<String> = listOf(
+    "ALTER TABLE `maintenance_records` ADD COLUMN `shop` TEXT NOT NULL DEFAULT ''",
+)
+
+/**
+ * maintenance_records gets `shop`, the shop or garage that did the work (discussion #131). Existing
+ * rows (and old backups) get an empty shop. The sync triggers are row-level, so they need no change.
+ */
+val MIGRATION_49_50: Migration = object : Migration(49, 50) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_49_50_STATEMENTS.forEach(db::execSQL)
+    }
+}
+
 /** Register these on every [GarageDatabase] builder (app, tests). */
 val ALL_MANUAL_MIGRATIONS: Array<Migration> =
     arrayOf(
         MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44,
-        MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49,
+        MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50,
     )
 
 /**
