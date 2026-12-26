@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.LocalGasStation
@@ -73,6 +75,19 @@ object WhatsNew {
     const val MAX_VERSIONS_SHOWN = 2
 
     val entries: List<WhatsNewEntry> = listOf(
+        // whatsnew:begin 1.8.0
+        WhatsNewEntry(
+            versionName = "1.8.0",
+            items = listOf(
+                WhatsNewItem(Icons.Filled.DirectionsCar, R.string.whats_new_180_mileage_title, R.string.whats_new_180_mileage_desc),
+                WhatsNewItem(Icons.Filled.AttachMoney, R.string.whats_new_180_add_title, R.string.whats_new_180_add_desc),
+                WhatsNewItem(Icons.Filled.PictureAsPdf, R.string.whats_new_180_service_title, R.string.whats_new_180_service_desc),
+                WhatsNewItem(Icons.Filled.Widgets, R.string.whats_new_180_trip_title, R.string.whats_new_180_trip_desc),
+                WhatsNewItem(Icons.Filled.Build, R.string.whats_new_180_shop_title, R.string.whats_new_180_shop_desc),
+                WhatsNewItem(Icons.Filled.Description, R.string.whats_new_180_inspection_title, R.string.whats_new_180_inspection_desc),
+            ),
+        ),
+        // whatsnew:end 1.8.0
         // whatsnew:begin 1.7.0
         WhatsNewEntry(
             versionName = "1.7.0",

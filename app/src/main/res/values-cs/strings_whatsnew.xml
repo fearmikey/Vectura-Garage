@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Verze %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Starší aktualizace (%1$s) najdete pod „%2$s“.</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Přehled jízd</string>
+    <string name="whats_new_180_mileage_desc">Služební, zdravotní a charitativní kilometry za libovolné období, sdílené jako CSV nebo PDF.</string>
+    <string name="whats_new_180_add_title">Přidat výdaj</string>
+    <string name="whats_new_180_add_desc">Na kartě Výdaje zapíšete jednorázové náklady, třeba mytí auta, mýtné nebo parkování.</string>
+    <string name="whats_new_180_service_title">Servisní historie</string>
+    <string name="whats_new_180_service_desc">PDF se servisní historií vozidla můžete sdílet, vytisknout nebo otevřít přímo z aplikace.</string>
+    <string name="whats_new_180_trip_title">Widget jízdy</string>
+    <string name="whats_new_180_trip_desc">Spouštějte a zastavujte GPS jízdy z plochy nebo dlouhým stiskem ikony aplikace.</string>
+    <string name="whats_new_180_shop_title">Servis u záznamů</string>
+    <string name="whats_new_180_shop_desc">Zapište, který servis práci provedl, a více prací z jedné návštěvy přidejte tlačítkem „Uložit a přidat další“.</string>
+    <string name="whats_new_180_inspection_title">Historie technických kontrol</string>
+    <string name="whats_new_180_inspection_desc">Klepněte na „Kontrola provedena“, uložte protokol a další termín se posune.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Poznámky k tankování</string>
     <string name="whats_new_170_notes_desc">Ke každému tankování můžete přidat poznámku. Zobrazí se v seznamu paliva a synchronizuje se s LubeLoggerem.</string>

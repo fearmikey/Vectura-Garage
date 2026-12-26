@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Wersja %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Wcześniejsze aktualizacje (%1$s) są w „%2$s”.</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Raport przebiegu</string>
+    <string name="whats_new_180_mileage_desc">Kilometry służbowe, medyczne i charytatywne za dowolny okres, do udostępnienia jako CSV lub PDF.</string>
+    <string name="whats_new_180_add_title">Dodaj wydatek</string>
+    <string name="whats_new_180_add_desc">Zapisuj jednorazowe koszty, np. myjnię, opłaty za przejazd lub parking, na karcie Wydatki.</string>
+    <string name="whats_new_180_service_title">Historia serwisowa</string>
+    <string name="whats_new_180_service_desc">Udostępniaj, drukuj lub otwieraj PDF z historią serwisową prosto z aplikacji.</string>
+    <string name="whats_new_180_trip_title">Widżet przejazdu</string>
+    <string name="whats_new_180_trip_desc">Uruchamiaj i zatrzymuj przejazdy GPS z ekranu głównego lub przytrzymując ikonę aplikacji.</string>
+    <string name="whats_new_180_shop_title">Warsztat we wpisach serwisowych</string>
+    <string name="whats_new_180_shop_desc">Zapisz, który warsztat wykonał pracę, a kilka prac z jednej wizyty dodaj przyciskiem „Zapisz i dodaj kolejny”.</string>
+    <string name="whats_new_180_inspection_title">Historia przeglądów</string>
+    <string name="whats_new_180_inspection_desc">Stuknij „Przegląd wykonany”, aby zapisać zaświadczenie i przesunąć kolejny termin.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Notatki przy tankowaniach</string>
     <string name="whats_new_170_notes_desc">Dodaj notatkę do dowolnego tankowania. Notatki widać na liście paliwa i synchronizują się z LubeLoggerem.</string>

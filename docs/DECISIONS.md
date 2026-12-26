@@ -458,7 +458,6 @@ an expense edited there keeps any shop it already has.
 
 Rejected: true multi-category records (option B: every rule, stat and both sync partners would need a primary plus
 extra categories), and a free-text field without suggestions (the same shop typed three ways).
-## D18. Android 17 local network permission (Vectura-Garage-Server#69)
 ## D19. Android 17 local network permission (Vectura-Garage-Server#69)
 
 Approved by the owner in chat (Dec 25, 2026), option A. (D18 is taken by the open shop-field PR #161; renumber at merge if D19 is taken too.)

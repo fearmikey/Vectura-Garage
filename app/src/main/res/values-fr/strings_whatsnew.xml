@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Version %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Les mises à jour précédentes (%1$s) sont dans « %2$s ».</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">Rapport de kilométrage</string>
+    <string name="whats_new_180_mileage_desc">Distances professionnelles, médicales et caritatives sur toute période, à partager en CSV ou PDF.</string>
+    <string name="whats_new_180_add_title">Ajouter une dépense</string>
+    <string name="whats_new_180_add_desc">Notez les frais ponctuels (lavage, péages, stationnement) dans l\'onglet Dépenses.</string>
+    <string name="whats_new_180_service_title">Historique d\'entretien</string>
+    <string name="whats_new_180_service_desc">Partagez, imprimez ou ouvrez le PDF de l\'historique d\'entretien depuis l\'app.</string>
+    <string name="whats_new_180_trip_title">Widget Trajet</string>
+    <string name="whats_new_180_trip_desc">Démarrez et arrêtez les trajets GPS depuis l\'écran d\'accueil ou par un appui long sur l\'icône.</string>
+    <string name="whats_new_180_shop_title">Garage sur les entretiens</string>
+    <string name="whats_new_180_shop_desc">Indiquez quel garage a fait le travail et saisissez plusieurs travaux d\'une visite avec « Enregistrer et ajouter ».</string>
+    <string name="whats_new_180_inspection_title">Historique des contrôles</string>
+    <string name="whats_new_180_inspection_desc">Touchez « Contrôle effectué » pour enregistrer le procès-verbal et avancer la prochaine échéance.</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">Notes sur les pleins</string>
     <string name="whats_new_170_notes_desc">Ajoutez une note à n\'importe quel plein. Les notes s\'affichent dans la liste carburant et se synchronisent avec LubeLogger.</string>

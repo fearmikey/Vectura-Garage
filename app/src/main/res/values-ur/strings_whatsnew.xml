@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">ورژن %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">پچھلی اپڈیٹس (%1$s) “%2$s” میں ہیں۔</string>
+    <!-- whatsnew:begin 1.8.0 -->
+    <string name="whats_new_180_mileage_title">مائلیج رپورٹ</string>
+    <string name="whats_new_180_mileage_desc">کسی بھی مدت کے کاروباری، طبی اور خیراتی سفر کا فاصلہ CSV یا PDF کے طور پر شیئر کریں۔</string>
+    <string name="whats_new_180_add_title">خرچ شامل کریں</string>
+    <string name="whats_new_180_add_desc">گاڑی دھلائی، ٹول یا پارکنگ جیسے ایک بار کے اخراجات اخراجات ٹیب میں درج کریں۔</string>
+    <string name="whats_new_180_service_title">سروس ہسٹری رپورٹ</string>
+    <string name="whats_new_180_service_desc">گاڑی کی سروس ہسٹری کی PDF ایپ سے ہی شیئر، پرنٹ یا کھولیں۔</string>
+    <string name="whats_new_180_trip_title">سفر وجٹ</string>
+    <string name="whats_new_180_trip_desc">ہوم اسکرین سے یا ایپ آئیکن کو دبا کر رکھنے سے GPS سفر شروع اور بند کریں۔</string>
+    <string name="whats_new_180_shop_title">سروس ریکارڈ پر ورکشاپ</string>
+    <string name="whats_new_180_shop_desc">لکھیں کہ کام کس ورکشاپ نے کیا، اور ایک ہی وزٹ کے کئی کام “محفوظ کریں اور ایک اور شامل کریں” سے درج کریں۔</string>
+    <string name="whats_new_180_inspection_title">معائنے کی تاریخچہ</string>
+    <string name="whats_new_180_inspection_desc">سرٹیفکیٹ محفوظ کرنے اور اگلی تاریخ آگے بڑھانے کے لیے “معائنہ ہو گیا” پر ٹیپ کریں۔</string>
+    <!-- whatsnew:end 1.8.0 -->
     <!-- whatsnew:begin 1.7.0 -->
     <string name="whats_new_170_notes_title">فیول بھرائی پر نوٹس</string>
     <string name="whats_new_170_notes_desc">کسی بھی فیول بھرائی میں نوٹ شامل کریں۔ نوٹس فیول فہرست میں دکھتے ہیں اور LubeLogger کے ساتھ سنک ہوتے ہیں۔</string>

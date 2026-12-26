@@ -1,0 +1,8 @@
+• Mileage report: business, medical and charity trips by period, as CSV or PDF
+• Add expense for one-off costs (car wash, tolls, parking)
+• Service history report you can share, print or open
+• Trip widget and "Start a GPS trip" shortcut
+• Shop / garage on service records, and Save and add another
+• Inspection certificates and history
+• Fixed: home server sync, WebDAV and LubeLogger on Android 17
+• Fixed: schedule tasks not finding their records; złoty/koruna symbol position
