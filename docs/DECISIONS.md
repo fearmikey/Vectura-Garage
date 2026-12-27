@@ -497,3 +497,26 @@ again only after a successful run of that feature, and granting the permission i
 Rejected: going back to targetSdk 36 (option C, temporary per Google), asking only at the point of use (option B, no
 setup guide card), and the NsdManager system picker (it only covers mDNS discovery; users type addresses or scan QR codes).
 
+## D20. Receipts in the Service history report (#169)
+
+Approved by the owner in chat (Dec 27, 2026), option A; extends D15. D-number taken at PR time; renumber at merge if taken.
+
+**What.** An "Include receipts" switch with the other included sections, off by default: receipts can show names,
+addresses or card digits, and the report is made to be shared. The attachments of the service records in the report go at
+the end, one per page, and every page of a PDF is included. Attachments are numbered in the order of the service table,
+which prints "Receipt 3" or "Receipts 3-5" where it otherwise prints the attachment count. One-off expenses (D14) and
+modification photos stay out. The switch is disabled when no attached photo or PDF exists on the phone.
+
+**Files that can't be printed** (other types synced from LubeLogger, missing, damaged or password-protected) never fail the
+report. They keep their number and are listed by name with the reason on a last "Files not included" page. A PDF with one
+unreadable page counts as damaged as a whole, so the report never shows part of an invoice as if it were complete.
+
+**How.** `ReceiptPages` renders one page at a time to a JPEG in the cache (200 dpi at most, deleted afterwards) with
+ImageDecoder (applies EXIF orientation) or PdfRenderer; re-encoding also drops photo metadata such as GPS. PdfDocument
+keeps every drawn bitmap in memory until the file is written and stores it losslessly, so the report draws a tiny
+placeholder per page and `PdfImageEmbedder` swaps in the JPEGs through the file's xref table: 20 photos made a 6 MB
+report on the emulator with no visible rise in memory. If a future Android writes a PDF the embedder can't read, it refuses and
+the report is drawn again with the images at half resolution (logged as a warning). `ReceiptReportTest` (androidTest)
+fails if that fallback is ever used, so run it on each new Android version. No new dependency, permission or schema change.
+
+Rejected: several receipts per page (small print gets unreadable) and a checkbox per receipt (more UI than the request needs).

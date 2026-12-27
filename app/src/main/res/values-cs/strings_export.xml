@@ -29,6 +29,15 @@
     <string name="export_recall_change_status">Změnit stav</string>
     <string name="export_resale">Zahrnout souhrn pro prodej</string>
     <string name="export_resale_desc">Přidá kartu s celkovými náklady na péči pro kupujícího</string>
+    <string name="export_receipts">Přidat účtenky</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Přidá na konec %d soubor, jednu účtenku na stránku. Účtenky mohou obsahovat jména, adresy nebo čísla karet.</item>
+        <item quantity="few">Přidá na konec %d soubory, jednu účtenku na stránku. Účtenky mohou obsahovat jména, adresy nebo čísla karet.</item>
+        <item quantity="many">Přidá na konec %d souboru, jednu účtenku na stránku. Účtenky mohou obsahovat jména, adresy nebo čísla karet.</item>
+        <item quantity="other">Přidá na konec %d souborů, jednu účtenku na stránku. Účtenky mohou obsahovat jména, adresy nebo čísla karet.</item>
+    </plurals>
+    <string name="export_receipts_none">K servisním záznamům tohoto vozidla nejsou připojeny žádné fotky ani PDF</string>
+    <string name="export_receipts_progress">Přidávání účtenek: %1$d z %2$d</string>
     <string name="export_ready_title">Zpráva je připravena</string>
     <string name="export_ready_snackbar">Zpráva je připravena. Níže ji můžete sdílet, vytisknout, otevřít nebo uložit.</string>
     <string name="export_generate_failed">Zprávu se nepodařilo vytvořit</string>

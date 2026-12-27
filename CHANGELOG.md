@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+* **Receipts in the Service History Report:** Turn on "Include receipts" on the Service history screen to add the photos and PDFs attached to your service records at the end of the report, one per page with every page of a PDF. Each has a receipt number that the service table shows too, so a buyer or insurer can match it to the service. Off by default, because receipts can show names, addresses or card numbers. A file that can't be printed (another file type, damaged, password-protected or missing) is listed by name instead (#169).
+
 ### Fixed
 
 * **Clear Message When the Sync Address Opens a Web Page:** If the Vectura Garage Server address leads to a web page (a page path after the address, or a reverse proxy's sign-in page), Test connection and sync now say so, show where the request was redirected and what to enter, instead of "Use JsonReader.setStrictness(...) to accept malformed JSON" (#164).

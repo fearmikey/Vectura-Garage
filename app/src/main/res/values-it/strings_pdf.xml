@@ -68,6 +68,14 @@
         <item quantity="many">%d allegati</item>
         <item quantity="other">%d allegati</item>
     </plurals>
+    <string name="pdf_receipt_number">Ricevuta %1$d</string>
+    <string name="pdf_receipt_range">Ricevute %1$d–%2$d</string>
+    <string name="pdf_receipt_page">Ricevuta %1$d (pagina %2$d di %3$d)</string>
+    <string name="pdf_receipts_omitted_title">FILE NON INCLUSI</string>
+    <string name="pdf_receipt_unsupported">Questo tipo di file non può essere stampato</string>
+    <string name="pdf_receipt_missing">File non trovato su questo telefono</string>
+    <string name="pdf_receipt_protected">PDF protetto da password</string>
+    <string name="pdf_receipt_damaged">Il file è danneggiato o illeggibile</string>
     <string name="pdf_banner_subtitle_resale">Report per la vendita e la cura continua</string>
     <string name="pdf_recalls_not_checked">CAMPAGNE DI RICHIAMO: NON VERIFICATE</string>
     <string name="pdf_recalls_not_checked_detail">La NHTSA non era raggiungibile alla creazione del report. Verifica %1$s tramite VIN su nhtsa.gov/recalls.</string>

@@ -28,6 +28,13 @@
     <string name="export_recall_change_status">Durumu değiştir</string>
     <string name="export_resale">Satış özetini ekle</string>
     <string name="export_resale_desc">Alıcı için toplam bakım yatırımı kartını ekler</string>
+    <string name="export_receipts">Fişleri ekle</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Sona %d dosya ekler, her sayfada bir fiş. Fişlerde ad, adres veya kart numarası görünebilir.</item>
+        <item quantity="other">Sona %d dosya ekler, her sayfada bir fiş. Fişlerde ad, adres veya kart numarası görünebilir.</item>
+    </plurals>
+    <string name="export_receipts_none">Bu aracın servis kayıtlarına ekli fotoğraf veya PDF yok</string>
+    <string name="export_receipts_progress">Fişler ekleniyor: %1$d / %2$d</string>
     <string name="export_ready_title">Rapor hazır</string>
     <string name="export_ready_snackbar">Rapor hazır. Aşağıdan paylaşabilir, yazdırabilir, açabilir veya kaydedebilirsiniz.</string>
     <string name="export_generate_failed">Rapor oluşturulamadı</string>

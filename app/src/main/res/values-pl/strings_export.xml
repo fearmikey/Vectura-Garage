@@ -28,6 +28,15 @@
     <string name="export_recall_change_status">Zmień status</string>
     <string name="export_resale">Dołącz podsumowanie do sprzedaży</string>
     <string name="export_resale_desc">Dodaje kartę łącznych wydatków na utrzymanie dla kupującego</string>
+    <string name="export_receipts">Dołącz paragony</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Dodaje na końcu %d plik, jeden paragon na stronę. Paragony mogą zawierać nazwiska, adresy lub numery kart.</item>
+        <item quantity="few">Dodaje na końcu %d pliki, jeden paragon na stronę. Paragony mogą zawierać nazwiska, adresy lub numery kart.</item>
+        <item quantity="many">Dodaje na końcu %d plików, jeden paragon na stronę. Paragony mogą zawierać nazwiska, adresy lub numery kart.</item>
+        <item quantity="other">Dodaje na końcu %d pliku, jeden paragon na stronę. Paragony mogą zawierać nazwiska, adresy lub numery kart.</item>
+    </plurals>
+    <string name="export_receipts_none">Do wpisów serwisowych tego pojazdu nie dołączono zdjęć ani plików PDF</string>
+    <string name="export_receipts_progress">Dodawanie paragonów: %1$d z %2$d</string>
     <string name="export_ready_title">Raport gotowy</string>
     <string name="export_ready_snackbar">Raport gotowy. Udostępnij, wydrukuj, otwórz lub zapisz go poniżej.</string>
     <string name="export_generate_failed">Nie udało się utworzyć raportu</string>

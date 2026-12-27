@@ -28,6 +28,13 @@
     <string name="export_recall_change_status">Status ändern</string>
     <string name="export_resale">Verkaufsübersicht einfügen</string>
     <string name="export_resale_desc">Fügt die Übersicht der gesamten Pflegekosten für Käufer hinzu</string>
+    <string name="export_receipts">Belege einfügen</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Fügt am Ende %d Datei hinzu, ein Beleg pro Seite. Belege können Namen, Adressen oder Kartennummern zeigen.</item>
+        <item quantity="other">Fügt am Ende %d Dateien hinzu, ein Beleg pro Seite. Belege können Namen, Adressen oder Kartennummern zeigen.</item>
+    </plurals>
+    <string name="export_receipts_none">An den Wartungseinträgen dieses Fahrzeugs hängen keine Fotos oder PDFs</string>
+    <string name="export_receipts_progress">Belege werden eingefügt: %1$d von %2$d</string>
     <string name="export_ready_title">Bericht fertig</string>
     <string name="export_ready_snackbar">Bericht fertig. Unten können Sie ihn teilen, drucken, öffnen oder speichern.</string>
     <string name="export_generate_failed">Bericht konnte nicht erstellt werden</string>

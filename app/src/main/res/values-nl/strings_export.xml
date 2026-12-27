@@ -28,6 +28,13 @@
     <string name="export_recall_change_status">Status wijzigen</string>
     <string name="export_resale">Verkoopoverzicht toevoegen</string>
     <string name="export_resale_desc">Voegt de kaart met de totale onderhoudsinvestering toe voor een koper</string>
+    <string name="export_receipts">Bonnen toevoegen</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Voegt achteraan %d bestand toe, één bon per pagina. Op bonnen kunnen namen, adressen of kaartnummers staan.</item>
+        <item quantity="other">Voegt achteraan %d bestanden toe, één bon per pagina. Op bonnen kunnen namen, adressen of kaartnummers staan.</item>
+    </plurals>
+    <string name="export_receipts_none">Er zijn geen foto\'s of pdf\'s bij het onderhoud van dit voertuig gevoegd</string>
+    <string name="export_receipts_progress">Bonnen toevoegen: %1$d van %2$d</string>
     <string name="export_ready_title">Rapport klaar</string>
     <string name="export_ready_snackbar">Rapport klaar. Deel, print, open of bewaar het hieronder.</string>
     <string name="export_generate_failed">Kon het rapport niet maken</string>

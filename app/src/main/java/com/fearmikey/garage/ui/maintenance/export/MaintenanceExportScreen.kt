@@ -14,6 +14,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import android.util.Log
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -80,6 +81,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,7 +104,9 @@ import com.fearmikey.garage.ui.util.toDisplayDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 
 /** Longest maintenance note the PDF report prints (plain text, characters). */
 private const val PDF_NOTES_MAX_LENGTH = 400
@@ -130,6 +134,7 @@ fun MaintenanceExportScreen(
     // The last generated report (app cache), offered for Share / Print / Open / Save to Downloads.
     var generatedPath by rememberSaveable { mutableStateOf<String?>(null) }
     var generating by remember { mutableStateOf(false) }
+    var receiptProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val generatedFile = generatedPath?.let { File(it) }?.takeIf { it.exists() }
 
     // Changing what goes into the report makes the generated file stale.
@@ -139,6 +144,7 @@ fun MaintenanceExportScreen(
         uiState.includeRecalls,
         uiState.includeFuel,
         uiState.includeResaleSummary,
+        uiState.includeReceipts,
         uiState.recallStates,
     ) {
         if (!generating) generatedPath = null
@@ -299,6 +305,7 @@ fun MaintenanceExportScreen(
                             description = stringResource(R.string.export_upgrades_desc),
                             checked = uiState.includeMods,
                             onCheckedChange = viewModel::toggleIncludeMods,
+                            enabled = !generating,
                         )
 
                         HorizontalDivider()
@@ -308,6 +315,7 @@ fun MaintenanceExportScreen(
                             description = stringResource(R.string.export_parts_desc),
                             checked = uiState.includePartsSpecs,
                             onCheckedChange = viewModel::toggleIncludePartsSpecs,
+                            enabled = !generating,
                         )
 
                         HorizontalDivider()
@@ -318,6 +326,7 @@ fun MaintenanceExportScreen(
                                 description = stringResource(R.string.export_recalls_desc),
                                 checked = uiState.includeRecalls,
                                 onCheckedChange = viewModel::toggleIncludeRecalls,
+                                enabled = !generating,
                             )
 
                             // Per-campaign status: what the owner confirmed by VIN or with a dealer.
@@ -351,6 +360,7 @@ fun MaintenanceExportScreen(
                             description = stringResource(R.string.export_fuel_desc),
                             checked = uiState.includeFuel,
                             onCheckedChange = viewModel::toggleIncludeFuel,
+                            enabled = !generating,
                         )
 
                         HorizontalDivider()
@@ -360,6 +370,22 @@ fun MaintenanceExportScreen(
                             description = stringResource(R.string.export_resale_desc),
                             checked = uiState.includeResaleSummary,
                             onCheckedChange = viewModel::toggleIncludeResaleSummary,
+                            enabled = !generating,
+                        )
+
+                        HorizontalDivider()
+
+                        val receiptCount = uiState.printableReceiptCount
+                        OptionSwitchRow(
+                            title = stringResource(R.string.export_receipts),
+                            description = if (receiptCount == 0) {
+                                stringResource(R.string.export_receipts_none)
+                            } else {
+                                pluralStringResource(R.plurals.export_receipts_desc, receiptCount, receiptCount)
+                            },
+                            checked = uiState.printsReceipts,
+                            onCheckedChange = viewModel::toggleIncludeReceipts,
+                            enabled = !generating && (receiptCount > 0),
                         )
                     }
                 }
@@ -371,8 +397,9 @@ fun MaintenanceExportScreen(
                         generating = true
                         scope.launch {
                             val file = ServiceHistoryActions.reportFile(context, fileName)
-                            val success = generatePdf(context, file, uiState)
+                            val success = generatePdf(context, file, uiState) { current, total -> receiptProgress = current to total }
                             generating = false
+                            receiptProgress = null
                             if (success) {
                                 generatedPath = file.absolutePath
                                 showMessage(resources.getString(R.string.export_ready_snackbar))
@@ -391,7 +418,14 @@ fun MaintenanceExportScreen(
                     } else {
                         Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                     }
-                    Text(stringResource(R.string.export_generate))
+                    val progress = receiptProgress
+                    Text(
+                        if (progress == null) {
+                            stringResource(R.string.export_generate)
+                        } else {
+                            stringResource(R.string.export_receipts_progress, progress.first, progress.second)
+                        },
+                    )
                 }
 
                 if (generatedFile != null) {
@@ -449,7 +483,13 @@ private fun SummaryRow(label: String, value: String, valueColor: androidx.compos
 }
 
 @Composable
-private fun OptionSwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun OptionSwitchRow(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -460,7 +500,7 @@ private fun OptionSwitchRow(title: String, description: String, checked: Boolean
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
 }
 
@@ -660,9 +700,20 @@ suspend fun generatePdf(
     context: Context,
     file: File,
     uiState: ExportUiState,
+    onReceiptProgress: (current: Int, total: Int) -> Unit = { _, _ -> },
 ): Boolean {
     val vehicle = uiState.vehicle ?: return false
-    return generatePdf(
+    val receiptPages = if (uiState.printsReceipts) {
+        try {
+            ReceiptPages.render(context.cacheDir, uiState.receipts, onReceiptProgress)
+        } catch (e: IOException) {
+            Log.w("ServiceHistory", "Receipts can't be prepared", e)
+            return false
+        }
+    } else {
+        ReceiptPages.NONE
+    }
+    suspend fun generate(inlineReceiptImages: Boolean): Boolean = generatePdf(
         context = context,
         file = file,
         vehicle = vehicle,
@@ -683,10 +734,25 @@ suspend fun generatePdf(
         includeFuel = uiState.includeFuel,
         includeResaleSummary = uiState.includeResaleSummary,
         vehiclePhotoFile = uiState.vehiclePhotoFile,
+        receiptPages = receiptPages,
+        inlineReceiptImages = inlineReceiptImages,
     )
+    return try {
+        if (generate(inlineReceiptImages = false)) {
+            true
+        } else if (receiptPages.pages.isNotEmpty()) {
+            // Should an Android version write PDFs the embedder can't read, draw the images directly.
+            Log.w("ServiceHistory", "Receipt JPEGs can't be embedded, drawing them instead")
+            generate(inlineReceiptImages = true)
+        } else {
+            false
+        }
+    } finally {
+        receiptPages.delete()
+    }
 }
 
-suspend fun generatePdf(
+internal suspend fun generatePdf(
     context: Context,
     file: File,
     vehicle: Vehicle,
@@ -707,6 +773,9 @@ suspend fun generatePdf(
     includeFuel: Boolean = false,
     includeResaleSummary: Boolean = false,
     vehiclePhotoFile: File? = null,
+    receiptPages: ReceiptPages = ReceiptPages.NONE,
+    /** Draws the receipt images into the document (larger file, more memory) instead of embedding JPEGs. */
+    inlineReceiptImages: Boolean = false,
 ): Boolean = withContext(Dispatchers.IO) {
     val document = PdfDocument()
 
@@ -791,16 +860,25 @@ suspend fun generatePdf(
     }
     /** Built-in task names (and descriptions auto-filled with one) are stored in English. */
     fun displayTask(text: String): String = if (taskNameRes(text) != null) context.localizedTaskName(text) else text
+    fun serviceText(record: MaintenanceRecord): String = when {
+        (!record.taskName.isNullOrBlank()) && record.description.isNotBlank() && (record.taskName != record.description) ->
+            "${displayTask(record.taskName)}: ${record.description}"
+        record.description.isNotBlank() -> displayTask(record.description)
+        else -> displayTask(record.taskName.orEmpty())
+    }
+    val receiptNumbers = receiptPages.receipts.groupBy({ it.record.id }, { it.number })
     fun recordText(record: MaintenanceRecord): String {
-        val text = when {
-            (!record.taskName.isNullOrBlank()) && record.description.isNotBlank() && (record.taskName != record.description) ->
-                "${displayTask(record.taskName)}: ${record.description}"
-            record.description.isNotBlank() -> displayTask(record.description)
-            else -> displayTask(record.taskName.orEmpty())
-        }
-        // Receipts and other files stay in the app; the report notes how many back each entry.
+        val text = serviceText(record)
+        // The numbers of the receipts printed at the end; without them, how many files back the entry.
         val attachmentCount = record.attachments.size
-        val withAttachments = if (attachmentCount == 0) text else "$text · ${plural(R.plurals.pdf_attachments, attachmentCount, attachmentCount)}"
+        val numbers = receiptNumbers[record.id].orEmpty()
+        val attachments = when {
+            numbers.size > 1 -> str(R.string.pdf_receipt_range, numbers.first(), numbers.last())
+            numbers.size == 1 -> str(R.string.pdf_receipt_number, numbers.first())
+            attachmentCount > 0 -> plural(R.plurals.pdf_attachments, attachmentCount, attachmentCount)
+            else -> ""
+        }
+        val withAttachments = if (attachments.isEmpty()) text else "$text · $attachments"
         // Who did the work (discussion #131), after the attachment count.
         val withShop = record.shop.trim().takeIf { it.isNotEmpty() }?.let { "$withAttachments · ${str(R.string.pdf_shop, it)}" } ?: withAttachments
         // Markdown notes as plain text on their own line, capped so one entry can't outgrow a page.
@@ -871,15 +949,19 @@ suspend fun generatePdf(
         documents?.insuranceExpiration?.let { str(R.string.pdf_insurance_expires, it.toDisplayDate()) },
     ).joinToString("   ·   ")
 
+    val serviceRecords = ServiceHistoryReport.tableOrder(maintenanceRecords)
+
     // --- PASS 1: Calculate total pages ---
     var totalPages = 1
     var calcY = marginTop
 
-    fun checkCalcOverflow(needed: Float) {
+    fun checkCalcOverflow(needed: Float): Boolean {
         if (calcY + needed > marginBottom) {
             totalPages++
             calcY = marginTop + 34f
+            return true
         }
+        return false
     }
 
     calcY += 56f + 12f // Cover banner
@@ -968,7 +1050,7 @@ suspend fun generatePdf(
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
             textSize = 8.5f
         }
-        for (record in maintenanceRecords) {
+        for (record in serviceRecords) {
             val taskText = recordText(record)
 
             val staticLayout = StaticLayout.Builder.obtain(taskText, 0, taskText.length, bodyTextPaintCalc, 260)
@@ -978,10 +1060,14 @@ suspend fun generatePdf(
                 .build()
 
             val rowHeight = maxOf(18f, staticLayout.height.toFloat() + 6f)
-            checkCalcOverflow(rowHeight)
+            if (checkCalcOverflow(rowHeight)) calcY += 20f // Repeated table header
             calcY += rowHeight
         }
     }
+
+    val omittedRowHeight = 32f
+    val omittedReceiptPages = receiptPages.omitted.chunked(((marginBottom - marginTop - 34f - 24f) / omittedRowHeight).toInt())
+    totalPages += receiptPages.pages.size + omittedReceiptPages.size
 
     // --- PASS 2: Render PDF pages ---
     var pageNumber = 1
@@ -1557,7 +1643,7 @@ suspend fun generatePdf(
 
         val descWidth = 260
 
-        for ((idx, record) in maintenanceRecords.sortedByDescending { it.date }.withIndex()) {
+        for ((idx, record) in serviceRecords.withIndex()) {
             val taskText = recordText(record)
 
             val staticLayout = StaticLayout.Builder.obtain(taskText, 0, taskText.length, bodyTextPaint, descWidth)
@@ -1605,15 +1691,96 @@ suspend fun generatePdf(
         }
     }
 
+    // --- 8. RECEIPTS, one per page ---
+    fun startSubpage() {
+        drawFooter(canvas, pageNumber)
+        document.finishPage(page)
+        pageNumber++
+        pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
+        page = document.startPage(pageInfo)
+        canvas = page.canvas
+        drawSubpageHeader(canvas)
+        yPos = marginTop + 34f
+    }
+    fun oneLineService(receipt: ReportReceipt): String = serviceText(receipt.record).replace(Regex("\\s+"), " ").trim()
+
+    val receiptImagePaint = Paint().apply { isFilterBitmap = true }
+    receiptPages.pages.forEachIndexed { index, receiptPage ->
+        startSubpage()
+        val number = receiptPage.receipt.number
+        val title = if (receiptPage.pageCount == 1) {
+            str(R.string.pdf_receipt_number, number)
+        } else {
+            str(R.string.pdf_receipt_page, number, receiptPage.pageNumber, receiptPage.pageCount)
+        }
+        canvas.drawText(fit(title, sectionTitlePaint, printWidth), marginLeft, yPos + 10f, sectionTitlePaint)
+        // The date goes on the right, so a long description can't push it off the page.
+        val date = receiptPage.receipt.record.date.toDisplayDate()
+        val dateWidth = valueNormalPaint.measureText(date)
+        canvas.drawText(date, marginRight - dateWidth, yPos + 24f, valueNormalPaint)
+        val service = oneLineService(receiptPage.receipt)
+        canvas.drawText(fit(service, valueNormalPaint, printWidth - dateWidth - 12f), marginLeft, yPos + 24f, valueNormalPaint)
+
+        val image = receiptPage.image
+        val (width, height) = ReceiptLayout.printSize(image.width, image.height)
+        val left = marginLeft + (printWidth - width) / 2f
+        val frame = RectF(left, yPos + 34f, left + width, yPos + 34f + height)
+        val bitmap = if (inlineReceiptImages) {
+            BitmapFactory.decodeFile(image.jpeg.absolutePath, BitmapFactory.Options().apply { inSampleSize = 2 })
+        } else {
+            createBitmap(PdfImageEmbedder.placeholderWidth(index), PdfImageEmbedder.PLACEHOLDER_HEIGHT)
+                .apply { eraseColor(Color.WHITE) } // Opaque: PdfDocument adds a mask image for transparent pixels
+        }
+        if (bitmap != null) {
+            canvas.drawBitmap(bitmap, null, frame, receiptImagePaint)
+            bitmap.recycle()
+        }
+        canvas.drawRect(frame, strokePaint)
+    }
+
+    // Attachments that can't be printed are listed by name, so no receipt number goes unexplained.
+    for (omittedOnPage in omittedReceiptPages) {
+        startSubpage()
+        canvas.drawText(fit(str(R.string.pdf_receipts_omitted_title), sectionTitlePaint, printWidth), marginLeft, yPos + 10f, sectionTitlePaint)
+        yPos += 24f
+        for ((receipt, problem) in omittedOnPage) {
+            val attachment = receipt.attachment
+            val name = attachment.name ?: when {
+                attachment.isPdf -> str(R.string.maint_pdf_receipt)
+                attachment.isImage -> str(R.string.maint_receipt_image)
+                else -> attachment.filename
+            }
+            val reason = str(
+                when (problem) {
+                    ReceiptProblem.UNSUPPORTED -> R.string.pdf_receipt_unsupported
+                    ReceiptProblem.MISSING -> R.string.pdf_receipt_missing
+                    ReceiptProblem.PROTECTED -> R.string.pdf_receipt_protected
+                    ReceiptProblem.DAMAGED -> R.string.pdf_receipt_damaged
+                },
+            )
+            val title = "${str(R.string.pdf_receipt_number, receipt.number)} · $name"
+            canvas.drawText(fit(title, valueBoldPaint, printWidth), marginLeft, yPos + 10f, valueBoldPaint)
+            canvas.drawText(fit("$reason · ${receipt.record.date.toDisplayDate()} · ${oneLineService(receipt)}", valueNormalPaint, printWidth), marginLeft, yPos + 22f, valueNormalPaint)
+            yPos += omittedRowHeight
+        }
+    }
+
     drawFooter(canvas, pageNumber)
     document.finishPage(page)
 
     var success = false
     try {
         file.parentFile?.mkdirs()
-        file.outputStream().use { output ->
-            document.writeTo(output)
-            success = true
+        if (receiptPages.pages.isEmpty() || inlineReceiptImages) {
+            file.outputStream().use { output ->
+                document.writeTo(output)
+                success = true
+            }
+        } else {
+            val pdf = ByteArrayOutputStream().also { document.writeTo(it) }.toByteArray()
+            success = file.outputStream().buffered().use { output ->
+                PdfImageEmbedder.embed(pdf, receiptPages.pages.map { it.image }, output)
+            }
         }
     } catch (e: Exception) {
         e.printStackTrace()

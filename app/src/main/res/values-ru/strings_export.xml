@@ -28,6 +28,15 @@
     <string name="export_recall_change_status">Изменить статус</string>
     <string name="export_resale">Добавить сводку для продажи</string>
     <string name="export_resale_desc">Добавляет карточку общих затрат на уход для покупателя</string>
+    <string name="export_receipts">Добавить чеки</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Добавляет в конец %d файл, по одному чеку на страницу. На чеках могут быть имена, адреса или номера карт.</item>
+        <item quantity="few">Добавляет в конец %d файла, по одному чеку на страницу. На чеках могут быть имена, адреса или номера карт.</item>
+        <item quantity="many">Добавляет в конец %d файлов, по одному чеку на страницу. На чеках могут быть имена, адреса или номера карт.</item>
+        <item quantity="other">Добавляет в конец %d файла, по одному чеку на страницу. На чеках могут быть имена, адреса или номера карт.</item>
+    </plurals>
+    <string name="export_receipts_none">К записям об обслуживании этого автомобиля не прикреплены фото или PDF</string>
+    <string name="export_receipts_progress">Добавление чеков: %1$d из %2$d</string>
     <string name="export_ready_title">Отчёт готов</string>
     <string name="export_ready_snackbar">Отчёт готов. Ниже его можно отправить, распечатать, открыть или сохранить.</string>
     <string name="export_generate_failed">Не удалось создать отчёт</string>

@@ -62,6 +62,14 @@
     <plurals name="pdf_attachments">
         <item quantity="other">%d 个附件</item>
     </plurals>
+    <string name="pdf_receipt_number">收据 %1$d</string>
+    <string name="pdf_receipt_range">收据 %1$d–%2$d</string>
+    <string name="pdf_receipt_page">收据 %1$d（第 %2$d 页，共 %3$d 页）</string>
+    <string name="pdf_receipts_omitted_title">未包含的文件</string>
+    <string name="pdf_receipt_unsupported">无法打印此类文件</string>
+    <string name="pdf_receipt_missing">在此手机上找不到该文件</string>
+    <string name="pdf_receipt_protected">受密码保护的 PDF</string>
+    <string name="pdf_receipt_damaged">文件已损坏或无法读取</string>
     <string name="pdf_banner_subtitle_resale">转售与持续养护报告</string>
     <string name="pdf_recalls_not_checked">召回活动：未检查</string>
     <string name="pdf_recalls_not_checked_detail">生成报告时无法连接 NHTSA。请在 nhtsa.gov/recalls 通过 VIN 查询 %1$s。</string>

@@ -68,6 +68,14 @@
         <item quantity="many">%d adjuntos</item>
         <item quantity="other">%d adjuntos</item>
     </plurals>
+    <string name="pdf_receipt_number">Recibo %1$d</string>
+    <string name="pdf_receipt_range">Recibos %1$d–%2$d</string>
+    <string name="pdf_receipt_page">Recibo %1$d (página %2$d de %3$d)</string>
+    <string name="pdf_receipts_omitted_title">ARCHIVOS NO INCLUIDOS</string>
+    <string name="pdf_receipt_unsupported">Este tipo de archivo no se puede imprimir</string>
+    <string name="pdf_receipt_missing">Archivo no encontrado en este teléfono</string>
+    <string name="pdf_receipt_protected">PDF protegido con contraseña</string>
+    <string name="pdf_receipt_damaged">El archivo está dañado o no se puede leer</string>
     <string name="pdf_banner_subtitle_resale">Informe para la venta y el cuidado continuo</string>
     <string name="pdf_recalls_not_checked">CAMPAÑAS DE REVISIÓN: SIN COMPROBAR</string>
     <string name="pdf_recalls_not_checked_detail">No se pudo contactar con la NHTSA al crear el informe. Comprueba %1$s por VIN en nhtsa.gov/recalls.</string>

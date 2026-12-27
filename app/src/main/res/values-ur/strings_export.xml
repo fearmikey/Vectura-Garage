@@ -29,6 +29,13 @@
     <string name="export_recall_change_status">حالت تبدیل کریں</string>
     <string name="export_resale">فروخت کا خلاصہ شامل کریں</string>
     <string name="export_resale_desc">خریدار کے لیے دیکھ بھال پر کل خرچ کا کارڈ شامل کرتا ہے</string>
+    <string name="export_receipts">رسیدیں شامل کریں</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">آخر میں %d فائل شامل کرتا ہے، ہر صفحے پر ایک رسید۔ رسیدوں پر نام، پتے یا کارڈ نمبر ہو سکتے ہیں۔</item>
+        <item quantity="other">آخر میں %d فائلیں شامل کرتا ہے، ہر صفحے پر ایک رسید۔ رسیدوں پر نام، پتے یا کارڈ نمبر ہو سکتے ہیں۔</item>
+    </plurals>
+    <string name="export_receipts_none">اس گاڑی کے سروس ریکارڈز کے ساتھ کوئی تصویر یا PDF منسلک نہیں</string>
+    <string name="export_receipts_progress">رسیدیں شامل ہو رہی ہیں: %2$d میں سے %1$d</string>
     <string name="export_ready_title">رپورٹ تیار ہے</string>
     <string name="export_ready_snackbar">رپورٹ تیار ہے۔ نیچے سے شیئر، پرنٹ، اوپن یا محفوظ کریں۔</string>
     <string name="export_generate_failed">رپورٹ نہیں بن سکی</string>

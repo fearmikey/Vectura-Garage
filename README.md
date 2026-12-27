@@ -87,7 +87,7 @@ Vectura Garage is strictly **Free and Open Source Software (FOSS)** built for di
 * **Registration, Insurance & Bill of Sale:** Store photos or PDFs of your documents, with renewal dates and expiration reminders.
 
 ### PDF Report Export
-* **Service History Report:** Create a formatted PDF of a vehicle's service log, costs, parts and recall campaigns, then share, print, open or save it to Downloads; an optional resale summary adds the care investment card for a buyer.
+* **Service History Report:** Create a formatted PDF of a vehicle's service log, costs, parts and recall campaigns, then share, print, open or save it to Downloads; an optional resale summary adds the care investment card for a buyer, and "Include receipts" adds the attached photos and PDFs at the end.
 
 ### Home Screen Widgets, Tiles & Launcher Shortcuts
 * **Android Glance Widgets:** Five resizable widgets (Maintenance, Log Fuel, Odometer, Quick Actions, Trip) that follow the app's colors. Each can show a different vehicle; the Maintenance widget lists every overdue and upcoming task, and Trip starts and stops GPS trip recording with the live distance.
