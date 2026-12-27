@@ -1,6 +1,7 @@
 package com.fearmikey.garage.data.sync
 
 import com.fearmikey.garage.ui.util.AppCurrency
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitSystem
 import com.fearmikey.garage.ui.vehicle.VehicleTab
 import java.math.BigDecimal
@@ -18,6 +19,9 @@ import java.math.BigDecimal
  */
 object SettingsSync {
     const val UNITS = "units_type"
+
+    /** Metric fuel economy, L/100km or km/L (issue #167); servers before it answer "ignored". */
+    const val FUEL_ECONOMY_UNIT = "fuel_economy_unit"
     const val CURRENCY = "currency_code"
     const val THEME = "theme_type"
     const val INCLUDE_MODS = "include_mods_in_cost"
@@ -34,7 +38,7 @@ object SettingsSync {
     const val DEFAULT_VEHICLE = "default_vehicle"
 
     val KEYS: List<String> = listOf(
-        UNITS, CURRENCY, THEME, INCLUDE_MODS, INCLUDE_PURCHASE, MILEAGE_RATE, MAINTENANCE_MILEAGE,
+        UNITS, FUEL_ECONOMY_UNIT, CURRENCY, THEME, INCLUDE_MODS, INCLUDE_PURCHASE, MILEAGE_RATE, MAINTENANCE_MILEAGE,
         MAINTENANCE_DAYS, DOCUMENT_DAYS, HIDDEN_TABS, FUEL_TREND, FLEET_OVERVIEW, DEFAULT_VEHICLE,
     )
 
@@ -82,6 +86,7 @@ object SettingsSync {
             UnitSystem.UK_MIXED -> "uk_mixed"
             UnitSystem.IMPERIAL -> "imperial"
         }
+        FUEL_ECONOMY_UNIT -> (raw as? String)?.takeIf { it in FuelEconomyUnit.METRIC_SETTINGS }
         CURRENCY -> (raw as? String)?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
         THEME -> (raw as? String)?.takeIf { it in THEMES }
         in BOOLEAN_KEYS -> (raw as? Boolean)?.toString()
@@ -100,6 +105,7 @@ object SettingsSync {
         val v = wire.trim()
         return when (key) {
             UNITS -> v.lowercase().takeIf { it == "imperial" || it == "metric" || it == "uk_mixed" }
+            FUEL_ECONOMY_UNIT -> v.lowercase().takeIf { it in FuelEconomyUnit.METRIC_SETTINGS }
             CURRENCY -> v.uppercase().takeIf { code -> AppCurrency.SUPPORTED_CURRENCIES.any { it.code == code } }
             THEME -> v.lowercase().takeIf { it in THEMES }
             in BOOLEAN_KEYS -> v.lowercase().takeIf { it == "true" || it == "false" }
@@ -120,7 +126,7 @@ object SettingsSync {
     fun decode(key: String, wire: String, idOf: (String) -> Long?): Raw? {
         val v = canonical(key, wire) ?: return null
         return when (key) {
-            UNITS, CURRENCY, THEME, HIDDEN_TABS -> Raw(v)
+            UNITS, FUEL_ECONOMY_UNIT, CURRENCY, THEME, HIDDEN_TABS -> Raw(v)
             in BOOLEAN_KEYS -> Raw(v.toBooleanStrict())
             in INT_KEYS -> Raw(v.toInt())
             MILEAGE_RATE -> Raw(v.toDouble())

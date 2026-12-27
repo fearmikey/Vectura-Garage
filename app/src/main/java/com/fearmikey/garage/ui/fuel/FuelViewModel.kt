@@ -28,6 +28,7 @@ import com.fearmikey.garage.data.repository.VehicleRepository
 import com.fearmikey.garage.notification.WorkScheduler
 import com.fearmikey.garage.ui.navigation.Destinations
 import com.fearmikey.garage.ui.util.AppCurrency
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitSystem
 import com.fearmikey.garage.widget.WidgetRefresher
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -55,6 +56,7 @@ data class FuelUiState(
     val worstMpg: Double? = null,
     val totalSpent: Double = 0.0,
     val unitSystem: UnitSystem = UnitSystem.IMPERIAL,
+    val economyUnit: FuelEconomyUnit = FuelEconomyUnit.MPG_US,
     val currencySymbol: String = "$",
     // EV & PHEV Support fields
     val isEvOrPhev: Boolean = false,
@@ -110,6 +112,7 @@ class FuelViewModel @Inject constructor(
         preferencesRepository.fuelTripDistanceMode,
         tripRepository.getTripsForVehicle(vehicleId),
         preferencesRepository.fuelGpsDistance,
+        preferencesRepository.fuelEconomyUnit,
     ) { array ->
         @Suppress("UNCHECKED_CAST")
         val fuelRecords = array[0] as List<FuelRecord>
@@ -144,6 +147,7 @@ class FuelViewModel @Inject constructor(
             worstMpg = FuelEconomyCalculator.worstMpg(fuelEntries),
             totalSpent = fuelRecords.sumOf { it.totalCost },
             unitSystem = unitSystem,
+            economyUnit = array[10] as FuelEconomyUnit,
             currencySymbol = currency.symbol,
             isEvOrPhev = isEvOrPhev,
             isPureEv = isPureEv,

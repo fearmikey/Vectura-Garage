@@ -3,6 +3,7 @@ package com.fearmikey.garage.data.fuel
 import com.fearmikey.garage.data.local.entity.FuelRecord
 import com.fearmikey.garage.data.local.entity.TripCategory
 import com.fearmikey.garage.data.local.entity.TripRecord
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
 import org.junit.Assert.assertEquals
@@ -187,9 +188,9 @@ class GpsDistanceCalculatorTest {
         val metricTrips = GpsDistanceCalculator.tripSpans(listOf(km), UnitSystem.METRIC)
         val mpg = GpsDistanceCalculator.summarize(records, metricTrips, zone).economy.getValue(2).mpg
         assertEquals(25.0, mpg, 1e-9)
-        assertEquals("25.0 mpg", UnitConverter.formatFuelEconomy(mpg, UnitSystem.IMPERIAL))
-        assertEquals("%.1f L/100km".format(9.4), UnitConverter.formatFuelEconomy(mpg, UnitSystem.METRIC))
-        assertEquals("%.1f mpg".format(30.0), UnitConverter.formatFuelEconomy(mpg, UnitSystem.UK_MIXED))
+        assertEquals("25.0 mpg", UnitConverter.formatFuelEconomy(mpg, FuelEconomyUnit.MPG_US))
+        assertEquals("%.1f L/100km".format(9.4), UnitConverter.formatFuelEconomy(mpg, FuelEconomyUnit.LITERS_PER_100KM))
+        assertEquals("%.1f mpg".format(30.0), UnitConverter.formatFuelEconomy(mpg, FuelEconomyUnit.MPG_UK))
     }
 
     @Test

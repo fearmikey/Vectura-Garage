@@ -3,6 +3,7 @@
 package com.fearmikey.garage.ui.dashboard
 
 import androidx.compose.ui.text.style.TextOverflow
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.calendarDaysUntil
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -136,6 +137,7 @@ fun DashboardScreen(
     val vehicles by viewModel.vehicles.collectAsStateWithLifecycle()
     val fleetSummary by viewModel.fleetSummary.collectAsStateWithLifecycle()
     val unitSystem by viewModel.unitSystem.collectAsStateWithLifecycle()
+    val economyUnit by viewModel.economyUnit.collectAsStateWithLifecycle()
     val affiliateLinksEnabled by viewModel.affiliateLinksEnabled.collectAsStateWithLifecycle()
     val showFuelTrendGraph by viewModel.showFuelTrendGraph.collectAsStateWithLifecycle()
     val showFleetOverview by viewModel.showFleetOverview.collectAsStateWithLifecycle()
@@ -147,6 +149,7 @@ fun DashboardScreen(
         vehicles = vehicles,
         fleetSummary = fleetSummary,
         unitSystem = unitSystem,
+        economyUnit = economyUnit,
         affiliateLinksEnabled = affiliateLinksEnabled,
         showFuelTrendGraph = showFuelTrendGraph,
         showFleetOverview = showFleetOverview,
@@ -172,6 +175,7 @@ private fun DashboardContent(
     vehicles: List<VehicleListItem>,
     fleetSummary: FleetSummary,
     unitSystem: UnitSystem,
+    economyUnit: FuelEconomyUnit,
     affiliateLinksEnabled: Boolean,
     showFuelTrendGraph: Boolean,
     showFleetOverview: Boolean,
@@ -273,7 +277,7 @@ private fun DashboardContent(
                                     item(key = "fleet_summary") {
                                         FleetSummaryCard(
                                             summary = fleetSummary,
-                                            unitSystem = unitSystem,
+                                            economyUnit = economyUnit,
                                             onOpenOverdueReminders = {
                                                 vehicles.firstOrNull { (it.overdueReminderCount > 0) || (it.upcomingReminderCount > 0) }
                                                     ?.let { onOpenVehicle(it.vehicle.id, VehicleTab.SCHEDULE.ordinal, false) }
@@ -288,6 +292,7 @@ private fun DashboardContent(
                                         latestMileage = item.latestMileage,
                                         imageFile = item.imageFile,
                                         unitSystem = unitSystem,
+                                        economyUnit = economyUnit,
                                         avgMpg = item.avgMpg,
                                         fuelEntries = if (showFuelTrendGraph) item.fuelEntries else emptyList(),
                                         overdueReminderCount = item.overdueReminderCount,
@@ -911,6 +916,7 @@ private fun DashboardScreenPreview() {
                             totalUpcomingReminders = 1,
                         ),
                         unitSystem = UnitSystem.IMPERIAL,
+                        economyUnit = FuelEconomyUnit.MPG_US,
                         affiliateLinksEnabled = true,
                         showFuelTrendGraph = true,
                         showFleetOverview = true,
@@ -951,6 +957,7 @@ private fun DashboardScreenEmptyPreview() {
                         vehicles = emptyList(),
                         fleetSummary = FleetSummary(),
                         unitSystem = UnitSystem.IMPERIAL,
+                        economyUnit = FuelEconomyUnit.MPG_US,
                         affiliateLinksEnabled = true,
                         showFuelTrendGraph = true,
                         showFleetOverview = true,

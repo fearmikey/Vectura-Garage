@@ -30,6 +30,7 @@ import com.fearmikey.garage.data.schedule.MaintenanceScheduleEngine
 import com.fearmikey.garage.data.schedule.toMaintenanceRule
 import com.fearmikey.garage.notification.WorkScheduler
 import com.fearmikey.garage.ui.components.OdometerReadings
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitSystem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -140,6 +141,9 @@ class DashboardViewModel @Inject constructor(
 
     val unitSystem: StateFlow<UnitSystem> = preferencesRepository.unitSystem
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UnitSystem.IMPERIAL)
+
+    val economyUnit: StateFlow<FuelEconomyUnit> = preferencesRepository.fuelEconomyUnit
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FuelEconomyUnit.MPG_US)
 
     val affiliateLinksEnabled: StateFlow<Boolean> = preferencesRepository.affiliateLinksEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)

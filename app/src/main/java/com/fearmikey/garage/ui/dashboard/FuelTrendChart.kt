@@ -25,6 +25,7 @@ import com.fearmikey.garage.ui.fuel.FuelTrendMetric
 import com.fearmikey.garage.ui.fuel.TrendRange
 import com.fearmikey.garage.ui.fuel.buildFuelTrend
 import com.fearmikey.garage.ui.theme.GarageTheme
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.SampleData
 import com.fearmikey.garage.ui.util.UnitSystem
 
@@ -35,19 +36,21 @@ import com.fearmikey.garage.ui.util.UnitSystem
 @Composable
 fun FuelTrendChart(
     entries: List<FuelEconomyEntry>,
+    economyUnit: FuelEconomyUnit,
     modifier: Modifier = Modifier,
     unitSystem: UnitSystem = UnitSystem.IMPERIAL,
     chartHeight: Dp = 56.dp,
 ) {
     if (entries.size < 2) return
 
-    val series = remember(entries, unitSystem) {
+    val series = remember(entries, unitSystem, economyUnit) {
         buildFuelTrend(
             metric = FuelTrendMetric.ECONOMY,
             range = TrendRange.LAST_10,
             entries = entries,
             records = emptyList(),
             unitSystem = unitSystem,
+            economyUnit = economyUnit,
             currency = "",
         )
     }
@@ -95,6 +98,7 @@ private fun FuelTrendChartPreview() {
         Surface {
             FuelTrendChart(
                 entries = FuelEconomyCalculator.entriesFor(SampleData.tacomaFuelRecords),
+                economyUnit = FuelEconomyUnit.MPG_US,
                 modifier = Modifier.padding(16.dp),
             )
         }

@@ -120,7 +120,7 @@ internal class WidgetDataLoader(private val context: Context) {
             vehicles = vehicles.map { WidgetVehicle(it.id, it.widgetLabel()) },
             vehicle = selected?.let { WidgetVehicle(it.id, it.widgetLabel()) },
             odometer = odometer,
-            fuel = if (includeFuel && (selected != null)) fuelSummary(selected, unitSystem, prefs) else null,
+            fuel = if (includeFuel && (selected != null)) fuelSummary(selected, prefs) else null,
             reminders = reminders,
             counts = countReminders(reminders.map { it.status }),
             dynamicColor = prefs.dynamicColor.first(),
@@ -161,7 +161,8 @@ internal class WidgetDataLoader(private val context: Context) {
             }
     }
 
-    private suspend fun fuelSummary(vehicle: Vehicle, unitSystem: UnitSystem, prefs: PreferencesRepository): FuelSummary {
+    private suspend fun fuelSummary(vehicle: Vehicle, prefs: PreferencesRepository): FuelSummary {
+        val economyUnit = prefs.fuelEconomyUnit.first()
         val currency = AppCurrency.fromCode(prefs.currencyCode.first())
         val fuelRecords = entryPoint.fuelRepository().getRecordsForVehicle(vehicle.id).first()
         val charges = entryPoint.chargingRepository().getRecordsForVehicle(vehicle.id).first()
@@ -176,10 +177,10 @@ internal class WidgetDataLoader(private val context: Context) {
             lastFuel?.let { activityLine(it.date, it.totalCost, currency) }
         }
         return FuelSummary(
-            lastEconomy = entries.lastOrNull()?.mpg?.let { UnitConverter.formatFuelEconomy(it, unitSystem) },
+            lastEconomy = entries.lastOrNull()?.mpg?.let { UnitConverter.formatFuelEconomy(it, economyUnit) },
             averageEconomy = FuelEconomyCalculator.averageMpg(entries)
                 ?.takeIf { entries.size > 1 }
-                ?.let { UnitConverter.formatFuelEconomy(it, unitSystem) },
+                ?.let { UnitConverter.formatFuelEconomy(it, economyUnit) },
             lastFillUp = lastFillUp,
             lastIsCharge = lastIsCharge,
         )

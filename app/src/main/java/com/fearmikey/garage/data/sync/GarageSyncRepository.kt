@@ -11,6 +11,7 @@ import com.fearmikey.garage.data.repository.AppearanceRepository
 import com.fearmikey.garage.data.repository.ImageStorageManager
 import com.fearmikey.garage.data.trip.TripUnitNormalizer
 import com.fearmikey.garage.ui.theme.AppearanceExport
+import com.fearmikey.garage.widget.WidgetRefresher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -367,7 +368,9 @@ class GarageSyncRepository @Inject constructor(
     /** The shared app settings (units, currency, ...). Optional: a failure never fails the sync. */
     private suspend fun syncSettings(api: GarageSyncApi, skewMs: Long) {
         try {
-            settingsSync.sync(api, skewMs)
+            val adopted = settingsSync.sync(api, skewMs)
+            // Widgets show distances and fuel economy and don't watch the settings themselves.
+            if (adopted.any { it == SettingsSync.UNITS || it == SettingsSync.FUEL_ECONOMY_UNIT }) WidgetRefresher.refresh(context)
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             Log.w(TAG, "Could not sync the settings", e)

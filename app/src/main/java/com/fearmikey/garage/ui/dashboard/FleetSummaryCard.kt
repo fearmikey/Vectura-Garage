@@ -31,13 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.fearmikey.garage.R
 import com.fearmikey.garage.ui.theme.GarageTheme
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitConverter
-import com.fearmikey.garage.ui.util.UnitSystem
 
 @Composable
 fun FleetSummaryCard(
     summary: FleetSummary,
-    unitSystem: UnitSystem,
+    economyUnit: FuelEconomyUnit,
     modifier: Modifier = Modifier,
     onOpenOverdueReminders: (() -> Unit)? = null,
 ) {
@@ -71,7 +71,7 @@ fun FleetSummaryCard(
                 StatItem(
                     icon = Icons.Outlined.LocalGasStation,
                     label = stringResource(R.string.fleet_avg),
-                    value = UnitConverter.formatFuelEconomy(summary.fleetAvgMpg, unitSystem),
+                    value = UnitConverter.formatFuelEconomy(summary.fleetAvgMpg, economyUnit),
                     modifier = Modifier.weight(1f),
                 )
 
@@ -155,7 +155,7 @@ private fun FleetSummaryCardPreview() {
                 totalOverdueReminders = 1,
                 totalUpcomingReminders = 2,
             ),
-            unitSystem = UnitSystem.IMPERIAL,
+            economyUnit = FuelEconomyUnit.MPG_US,
             modifier = Modifier.padding(16.dp),
         )
     }

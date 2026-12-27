@@ -29,6 +29,7 @@ import com.fearmikey.garage.obd.ObdAdapterConfig
 import com.fearmikey.garage.obd.ObdDevice
 import com.fearmikey.garage.ui.components.LocalNetworkPrompt
 import com.fearmikey.garage.widget.WidgetRefresher
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -46,6 +47,8 @@ data class SettingsUiState(
     val isBusy: Boolean = false,
     val message: String? = null,
     val units: String = "metric",
+    /** Metric fuel economy choice (FuelEconomyUnit.METRIC_SETTINGS). */
+    val fuelEconomySetting: String = FuelEconomyUnit.SETTING_L_100KM,
     val currency: String = "USD",
     val theme: String = "system",
     val amoledDark: Boolean = false,
@@ -151,6 +154,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.unitsType.collect { units ->
                 _uiState.update { it.copy(units = units) }
+            }
+        }
+        viewModelScope.launch {
+            preferencesRepository.fuelEconomySetting.collect { setting ->
+                _uiState.update { it.copy(fuelEconomySetting = setting) }
             }
         }
         viewModelScope.launch {
@@ -335,6 +343,14 @@ class SettingsViewModel @Inject constructor(
             // Pin any not-yet-converted older trip to the unit it was read in so far (DECISIONS.md D7).
             tripUnitNormalizer?.normalizeLegacyTrips()
             preferencesRepository.setUnitsType(units)
+            WidgetRefresher.refresh(context)
+        }
+    }
+
+    fun setFuelEconomySetting(setting: String) {
+        viewModelScope.launch {
+            preferencesRepository.setFuelEconomySetting(setting)
+            WidgetRefresher.refresh(context)
         }
     }
 

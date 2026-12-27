@@ -39,6 +39,7 @@ import com.fearmikey.garage.ui.components.TrendChart
 import com.fearmikey.garage.ui.components.TrendFooter
 import com.fearmikey.garage.ui.components.TrendHeadline
 import com.fearmikey.garage.ui.theme.GarageTheme
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.SampleData
 import com.fearmikey.garage.ui.util.UnitSystem
 import com.fearmikey.garage.ui.util.label
@@ -63,14 +64,15 @@ internal fun FuelTrendCard(
     entries: List<FuelEconomyEntry>,
     records: List<FuelRecord>,
     unitSystem: UnitSystem,
+    economyUnit: FuelEconomyUnit,
     currencySymbol: String,
     onEditRecord: (FuelRecord) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var metric by rememberSaveable { mutableStateOf(FuelTrendMetric.ECONOMY) }
     var range by rememberSaveable { mutableStateOf(TrendRange.LAST_10) }
-    val series = remember(metric, range, entries, records, unitSystem, currencySymbol) {
-        buildFuelTrend(metric, range, entries, records, unitSystem, currencySymbol)
+    val series = remember(metric, range, entries, records, unitSystem, economyUnit, currencySymbol) {
+        buildFuelTrend(metric, range, entries, records, unitSystem, economyUnit, currencySymbol)
     }
     val recordsById = remember(records) { records.associateBy { it.id } }
 
@@ -237,6 +239,7 @@ private fun FuelTrendCardPreview() {
             entries = FuelEconomyCalculator.entriesFor(SampleData.tacomaFuelRecords),
             records = SampleData.tacomaFuelRecords,
             unitSystem = UnitSystem.IMPERIAL,
+            economyUnit = FuelEconomyUnit.MPG_US,
             currencySymbol = "$",
             onEditRecord = {},
             modifier = Modifier.padding(16.dp),

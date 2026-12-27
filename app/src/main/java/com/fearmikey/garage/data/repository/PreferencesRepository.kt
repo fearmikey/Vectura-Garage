@@ -3,13 +3,21 @@ package com.fearmikey.garage.data.repository
 import com.fearmikey.garage.data.local.PreferencesManager
 import com.fearmikey.garage.obd.ObdAdapterConfig
 import com.fearmikey.garage.ui.util.AppCurrency
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitSystem
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 
 interface PreferencesRepository {
     val unitsType: Flow<String>
     val unitSystem: Flow<UnitSystem>
+    /** Metric fuel economy choice as stored (`l_100km` / `km_l`); screens use [fuelEconomyUnit]. */
+    val fuelEconomySetting: Flow<String>
+        get() = flowOf(FuelEconomyUnit.SETTING_L_100KM)
+    /** The unit every fuel economy figure is shown in: the metric choice applied to [unitSystem]. */
+    val fuelEconomyUnit: Flow<FuelEconomyUnit>
+        get() = combine(unitSystem, fuelEconomySetting) { units, setting -> FuelEconomyUnit.of(units, setting) }
     val currencyCode: Flow<String>
     val appCurrency: Flow<AppCurrency>
     val themeType: Flow<String>
@@ -93,6 +101,7 @@ interface PreferencesRepository {
         get() = flowOf(null)
 
     suspend fun setUnitsType(units: String)
+    suspend fun setFuelEconomySetting(setting: String) {}
     suspend fun setCurrencyCode(currencyCode: String)
     suspend fun setThemeType(theme: String)
     suspend fun setAmoledDark(enabled: Boolean) {}
@@ -144,6 +153,7 @@ interface PreferencesRepository {
 class PreferencesRepositoryImpl(private val preferencesManager: PreferencesManager) : PreferencesRepository {
     override val unitsType: Flow<String> = preferencesManager.unitsType
     override val unitSystem: Flow<UnitSystem> = preferencesManager.unitSystem
+    override val fuelEconomySetting: Flow<String> = preferencesManager.fuelEconomySetting
     override val currencyCode: Flow<String> = preferencesManager.currencyCode
     override val appCurrency: Flow<AppCurrency> = preferencesManager.appCurrency
     override val themeType: Flow<String> = preferencesManager.themeType
@@ -189,6 +199,10 @@ class PreferencesRepositoryImpl(private val preferencesManager: PreferencesManag
 
     override suspend fun setUnitsType(units: String) {
         preferencesManager.setUnitsType(units)
+    }
+
+    override suspend fun setFuelEconomySetting(setting: String) {
+        preferencesManager.setFuelEconomySetting(setting)
     }
 
     override suspend fun setCurrencyCode(currencyCode: String) {

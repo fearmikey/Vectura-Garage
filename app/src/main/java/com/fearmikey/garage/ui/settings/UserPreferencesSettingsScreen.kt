@@ -2,6 +2,7 @@ package com.fearmikey.garage.ui.settings
 
 import com.fearmikey.garage.ui.components.moneyPrefix
 import com.fearmikey.garage.ui.components.moneySuffix
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.formatMoneyPerUnit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.Commute
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,13 +71,15 @@ fun UserPreferencesSettingsScreen(
 
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showUnitsDialog by remember { mutableStateOf(false) }
+    var showFuelEconomyDialog by remember { mutableStateOf(false) }
     var showCurrencyDialog by remember { mutableStateOf(false) }
     var showDefaultVehicleDialog by remember { mutableStateOf(false) }
     var showObdAdapterDialog by remember { mutableStateOf(false) }
     var showMileageRateDialog by remember { mutableStateOf(false) }
 
     val currencySymbol = AppCurrency.fromCode(uiState.currency).symbol
-    val distanceUnit = UnitSystem.fromString(uiState.units).distanceUnit
+    val unitSystem = UnitSystem.fromString(uiState.units)
+    val distanceUnit = unitSystem.distanceUnit
 
     LaunchedEffect(uiState.message) {
         uiState.message?.let {
@@ -142,6 +146,19 @@ fun UserPreferencesSettingsScreen(
                         .fillMaxWidth()
                         .clickable { showUnitsDialog = true },
                 )
+            }
+            // Issue #167: only metric has two ways to show fuel economy; imperial and UK use mpg.
+            if (unitSystem == UnitSystem.METRIC) {
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.fuel_economy_title)) },
+                        supportingContent = { Text(FuelEconomyUnit.of(unitSystem, uiState.fuelEconomySetting).label) },
+                        leadingContent = { Icon(Icons.Filled.LocalGasStation, contentDescription = null) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showFuelEconomyDialog = true },
+                    )
+                }
             }
             item {
                 val selectedCurrencyObj = AppCurrency.fromCode(uiState.currency)
@@ -246,6 +263,17 @@ fun UserPreferencesSettingsScreen(
             onOptionSelected = { viewModel.setUnits(it) },
             onDismissRequest = { showUnitsDialog = false },
             optionLabel = { unitsLabel(it) },
+        )
+    }
+
+    if (showFuelEconomyDialog) {
+        SingleChoiceDialog(
+            title = stringResource(R.string.fuel_economy_title),
+            options = FuelEconomyUnit.METRIC_SETTINGS,
+            selectedOption = uiState.fuelEconomySetting,
+            onOptionSelected = { viewModel.setFuelEconomySetting(it) },
+            onDismissRequest = { showFuelEconomyDialog = false },
+            optionLabel = { FuelEconomyUnit.of(UnitSystem.METRIC, it).label },
         )
     }
 

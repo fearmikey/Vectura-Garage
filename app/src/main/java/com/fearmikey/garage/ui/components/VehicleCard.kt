@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.ui.theme.GarageTheme
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.SampleData
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
@@ -69,6 +70,7 @@ fun VehicleCard(
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedContentScope,
     onClick: () -> Unit,
+    economyUnit: FuelEconomyUnit,
     modifier: Modifier = Modifier,
     imageFile: File? = null,
     imageFiles: List<Pair<File, Float>> = emptyList(),
@@ -217,7 +219,7 @@ fun VehicleCard(
 
                     if (avgMpg != null && avgMpg > 0.0) {
                         StatChip(
-                            text = UnitConverter.formatFuelEconomy(avgMpg, unitSystem),
+                            text = UnitConverter.formatFuelEconomy(avgMpg, economyUnit),
                             icon = Icons.Outlined.LocalGasStation,
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -249,6 +251,7 @@ fun VehicleCard(
                     FuelTrendChart(
                         entries = fuelEntries,
                         unitSystem = unitSystem,
+                        economyUnit = economyUnit,
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
@@ -340,6 +343,7 @@ private fun VehicleCardPreview() {
                         vehicle = SampleData.tacoma,
                         latestMileage = SampleData.TACOMA_LATEST_MILEAGE,
                         imageFile = null,
+                        economyUnit = FuelEconomyUnit.MPG_US,
                         avgMpg = 21.5,
                         overdueReminderCount = 1,
                         upcomingReminderCount = 2,
