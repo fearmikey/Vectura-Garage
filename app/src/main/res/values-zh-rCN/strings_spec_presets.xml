@@ -6,10 +6,8 @@
     <string name="spec_presets_show">显示建议</string>
     <string name="spec_presets_hide">隐藏建议</string>
     <string name="spec_preset_add">添加%1$s</string>
-    <string name="spec_preset_group_motor">电机与传动</string>
     <string name="spec_preset_group_wheels">轮胎、刹车与悬挂</string>
     <string name="spec_preset_group_battery">电池</string>
-    <string name="spec_preset_group_other">其他</string>
     <string name="spec_preset_motor_count">电机数量</string>
     <string name="spec_preset_nominal_power">额定功率 (W)</string>
     <string name="spec_preset_peak_power">峰值功率 (W)</string>

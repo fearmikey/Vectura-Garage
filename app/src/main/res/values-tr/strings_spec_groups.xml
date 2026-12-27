@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">Elektrik sistemi</string>
+    <string name="spec_group_add">Grup ekle</string>
+    <string name="spec_group_new">Yeni grup…</string>
+    <string name="spec_group_rename">Grubu yeniden adlandır</string>
+    <string name="spec_group_delete">Grubu sil</string>
+    <string name="spec_group_delete_message">“%1$s” içindeki özellikler Diğer özellikler grubuna taşınır. Hiçbiri silinmez.</string>
+    <string name="spec_group_empty_hint">Özelliği olmayan gruplar ve alt gruplar kaydedilmez.</string>
+    <string name="spec_subgroup_add">Alt grup ekle</string>
+    <string name="spec_subgroup_rename">Alt grubu yeniden adlandır</string>
+    <string name="spec_subgroup_delete">Alt grubu sil</string>
+    <string name="spec_subgroup_delete_message">“%1$s” içindeki özellikler grubunda kalır. Hiçbiri silinmez.</string>
+    <string name="spec_name_taken">Bu ad zaten kullanılıyor.</string>
+    <string name="spec_options">%1$s seçenekleri</string>
+    <string name="spec_move_up">Yukarı taşı</string>
+    <string name="spec_move_down">Aşağı taşı</string>
+    <string name="spec_move_to_group">Gruba taşı</string>
+    <string name="spec_reorder">Yeniden sıralamak için sürükleyin: %1$s</string>
+</resources>

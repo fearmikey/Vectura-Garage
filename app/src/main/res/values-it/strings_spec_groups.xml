@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">Impianto elettrico</string>
+    <string name="spec_group_add">Aggiungi gruppo</string>
+    <string name="spec_group_new">Nuovo gruppo…</string>
+    <string name="spec_group_rename">Rinomina gruppo</string>
+    <string name="spec_group_delete">Elimina gruppo</string>
+    <string name="spec_group_delete_message">Le specifiche in “%1$s” passano ad Altre specifiche. Nessuna viene eliminata.</string>
+    <string name="spec_group_empty_hint">I gruppi e i sottogruppi senza specifiche non vengono salvati.</string>
+    <string name="spec_subgroup_add">Aggiungi sottogruppo</string>
+    <string name="spec_subgroup_rename">Rinomina sottogruppo</string>
+    <string name="spec_subgroup_delete">Elimina sottogruppo</string>
+    <string name="spec_subgroup_delete_message">Le specifiche in “%1$s” restano nel loro gruppo. Nessuna viene eliminata.</string>
+    <string name="spec_name_taken">Questo nome è già in uso.</string>
+    <string name="spec_options">Opzioni per %1$s</string>
+    <string name="spec_move_up">Sposta su</string>
+    <string name="spec_move_down">Sposta giù</string>
+    <string name="spec_move_to_group">Sposta in un gruppo</string>
+    <string name="spec_reorder">Trascina per riordinare %1$s</string>
+</resources>

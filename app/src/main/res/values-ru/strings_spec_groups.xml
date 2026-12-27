@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">Электрооборудование</string>
+    <string name="spec_group_add">Добавить группу</string>
+    <string name="spec_group_new">Новая группа…</string>
+    <string name="spec_group_rename">Переименовать группу</string>
+    <string name="spec_group_delete">Удалить группу</string>
+    <string name="spec_group_delete_message">Характеристики из группы «%1$s» перейдут в «Другие характеристики». Ни одна не будет удалена.</string>
+    <string name="spec_group_empty_hint">Группы и подгруппы без характеристик не сохраняются.</string>
+    <string name="spec_subgroup_add">Добавить подгруппу</string>
+    <string name="spec_subgroup_rename">Переименовать подгруппу</string>
+    <string name="spec_subgroup_delete">Удалить подгруппу</string>
+    <string name="spec_subgroup_delete_message">Характеристики из подгруппы «%1$s» останутся в своей группе. Ни одна не будет удалена.</string>
+    <string name="spec_name_taken">Это название уже используется.</string>
+    <string name="spec_options">Действия: %1$s</string>
+    <string name="spec_move_up">Переместить вверх</string>
+    <string name="spec_move_down">Переместить вниз</string>
+    <string name="spec_move_to_group">Переместить в группу</string>
+    <string name="spec_reorder">Перетащите, чтобы изменить порядок: %1$s</string>
+</resources>

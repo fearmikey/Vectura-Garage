@@ -6,10 +6,8 @@
     <string name="spec_presets_show">Suggesties tonen</string>
     <string name="spec_presets_hide">Suggesties verbergen</string>
     <string name="spec_preset_add">%1$s toevoegen</string>
-    <string name="spec_preset_group_motor">Motor en aandrijving</string>
     <string name="spec_preset_group_wheels">Banden, remmen en vering</string>
     <string name="spec_preset_group_battery">Accu</string>
-    <string name="spec_preset_group_other">Overig</string>
     <string name="spec_preset_motor_count">Aantal motoren</string>
     <string name="spec_preset_nominal_power">Nominaal vermogen (W)</string>
     <string name="spec_preset_peak_power">Piekvermogen (W)</string>

@@ -6,10 +6,8 @@
     <string name="spec_presets_show">Önerileri göster</string>
     <string name="spec_presets_hide">Önerileri gizle</string>
     <string name="spec_preset_add">%1$s ekle</string>
-    <string name="spec_preset_group_motor">Motor ve aktarma</string>
     <string name="spec_preset_group_wheels">Lastikler, frenler ve süspansiyon</string>
     <string name="spec_preset_group_battery">Batarya</string>
-    <string name="spec_preset_group_other">Diğer</string>
     <string name="spec_preset_motor_count">Motor sayısı</string>
     <string name="spec_preset_nominal_power">Nominal güç (W)</string>
     <string name="spec_preset_peak_power">Tepe güç (W)</string>

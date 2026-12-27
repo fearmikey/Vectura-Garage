@@ -4,6 +4,12 @@
 
 * **Fuel Economy in km/L:** With Metric units, Settings › User Preferences has a "Fuel Economy" choice: L/100km (as before, the default) or km/L. It applies to the Fuel tab, trend charts, vehicle cards, fleet overview, GPS consumption and the Log fuel widget, and a higher km/L counts as better in the trends. Imperial and UK units keep mpg. The choice syncs with Vectura Garage Server versions that support it; older servers keep syncing everything else (#167).
 * **Receipts in the Service History Report:** Turn on "Include receipts" on the Service history screen to add the photos and PDFs attached to your service records at the end of the report, one per page with every page of a PDF. Each has a receipt number that the service table shows too, so a buyer or insurer can match it to the service. Off by default, because receipts can show names, addresses or card numbers. A file that can't be printed (another file type, damaged, password-protected or missing) is listed by name instead (#169).
+* **Your Own Spec Groups and Subgroups:** In Edit Specs, "Add group" makes a group of your own, and the ⋮ menu of any group adds subgroups, say "Locked" and "Unlocked" under Engine & Drivetrain with a "Gear 1 speed" in each. Rename or delete them from the same menu; deleting one never deletes its specs. There's also a ready-made Electrical system group for the display, controller and wiring. Groups are in backups and sync to Vectura Garage Server (#168).
+* **Put Specs in Your Order:** Drag a spec by its handle to reorder it within its group, or use Move up and Move down in its ⋮ menu. The Specs tab shows the same order. "Move to group" in that menu puts a spec in another group or subgroup (#168).
+
+### Changed
+
+* **Edit Specs Is Grouped Like the Specs Tab:** Your own specs are now listed under their group's fields instead of in one long list at the end, each group has its own "Add spec" button and suggestions, and Save stays on screen while you scroll. Closing the editor with unsaved changes asks first (#168).
 
 ### Fixed
 

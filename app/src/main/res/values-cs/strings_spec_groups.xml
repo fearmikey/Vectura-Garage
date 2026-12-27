@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">Elektrický systém</string>
+    <string name="spec_group_add">Přidat skupinu</string>
+    <string name="spec_group_new">Nová skupina…</string>
+    <string name="spec_group_rename">Přejmenovat skupinu</string>
+    <string name="spec_group_delete">Smazat skupinu</string>
+    <string name="spec_group_delete_message">Parametry ze skupiny „%1$s“ se přesunou do Dalších parametrů. Žádný se nesmaže.</string>
+    <string name="spec_group_empty_hint">Skupiny a podskupiny bez parametrů se neukládají.</string>
+    <string name="spec_subgroup_add">Přidat podskupinu</string>
+    <string name="spec_subgroup_rename">Přejmenovat podskupinu</string>
+    <string name="spec_subgroup_delete">Smazat podskupinu</string>
+    <string name="spec_subgroup_delete_message">Parametry z podskupiny „%1$s“ zůstanou ve své skupině. Žádný se nesmaže.</string>
+    <string name="spec_name_taken">Tento název se už používá.</string>
+    <string name="spec_options">Možnosti pro %1$s</string>
+    <string name="spec_move_up">Posunout nahoru</string>
+    <string name="spec_move_down">Posunout dolů</string>
+    <string name="spec_move_to_group">Přesunout do skupiny</string>
+    <string name="spec_reorder">Přetažením změníte pořadí: %1$s</string>
+</resources>

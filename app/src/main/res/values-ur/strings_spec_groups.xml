@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">برقی نظام</string>
+    <string name="spec_group_add">گروپ شامل کریں</string>
+    <string name="spec_group_new">نیا گروپ…</string>
+    <string name="spec_group_rename">گروپ کا نام بدلیں</string>
+    <string name="spec_group_delete">گروپ حذف کریں</string>
+    <string name="spec_group_delete_message">“%1$s” کی خصوصیات دیگر خصوصیات میں چلی جائیں گی۔ کوئی حذف نہیں ہوگی۔</string>
+    <string name="spec_group_empty_hint">جن گروپوں اور ذیلی گروپوں میں کوئی خصوصیت نہ ہو وہ محفوظ نہیں ہوتے۔</string>
+    <string name="spec_subgroup_add">ذیلی گروپ شامل کریں</string>
+    <string name="spec_subgroup_rename">ذیلی گروپ کا نام بدلیں</string>
+    <string name="spec_subgroup_delete">ذیلی گروپ حذف کریں</string>
+    <string name="spec_subgroup_delete_message">“%1$s” کی خصوصیات اپنے گروپ میں رہیں گی۔ کوئی حذف نہیں ہوگی۔</string>
+    <string name="spec_name_taken">یہ نام پہلے سے استعمال میں ہے۔</string>
+    <string name="spec_options">%1$s کے اختیارات</string>
+    <string name="spec_move_up">اوپر کریں</string>
+    <string name="spec_move_down">نیچے کریں</string>
+    <string name="spec_move_to_group">گروپ میں منتقل کریں</string>
+    <string name="spec_reorder">ترتیب بدلنے کے لیے گھسیٹیں: %1$s</string>
+</resources>

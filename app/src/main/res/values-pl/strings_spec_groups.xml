@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">Układ elektryczny</string>
+    <string name="spec_group_add">Dodaj grupę</string>
+    <string name="spec_group_new">Nowa grupa…</string>
+    <string name="spec_group_rename">Zmień nazwę grupy</string>
+    <string name="spec_group_delete">Usuń grupę</string>
+    <string name="spec_group_delete_message">Pozycje z grupy „%1$s” trafią do Innych danych. Żadna nie zostanie usunięta.</string>
+    <string name="spec_group_empty_hint">Grupy i podgrupy bez pozycji nie są zapisywane.</string>
+    <string name="spec_subgroup_add">Dodaj podgrupę</string>
+    <string name="spec_subgroup_rename">Zmień nazwę podgrupy</string>
+    <string name="spec_subgroup_delete">Usuń podgrupę</string>
+    <string name="spec_subgroup_delete_message">Pozycje z podgrupy „%1$s” zostaną w swojej grupie. Żadna nie zostanie usunięta.</string>
+    <string name="spec_name_taken">Ta nazwa jest już używana.</string>
+    <string name="spec_options">Opcje: %1$s</string>
+    <string name="spec_move_up">Przesuń w górę</string>
+    <string name="spec_move_down">Przesuń w dół</string>
+    <string name="spec_move_to_group">Przenieś do grupy</string>
+    <string name="spec_reorder">Przeciągnij, aby zmienić kolejność: %1$s</string>
+</resources>

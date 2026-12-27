@@ -6,10 +6,8 @@
     <string name="spec_presets_show">Mostrar sugerencias</string>
     <string name="spec_presets_hide">Ocultar sugerencias</string>
     <string name="spec_preset_add">Añadir %1$s</string>
-    <string name="spec_preset_group_motor">Motor y transmisión</string>
     <string name="spec_preset_group_wheels">Neumáticos, frenos y suspensión</string>
     <string name="spec_preset_group_battery">Batería</string>
-    <string name="spec_preset_group_other">Otros</string>
     <string name="spec_preset_motor_count">Número de motores</string>
     <string name="spec_preset_nominal_power">Potencia nominal (W)</string>
     <string name="spec_preset_peak_power">Potencia máxima (W)</string>

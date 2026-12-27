@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">电气系统</string>
+    <string name="spec_group_add">添加分组</string>
+    <string name="spec_group_new">新建分组…</string>
+    <string name="spec_group_rename">重命名分组</string>
+    <string name="spec_group_delete">删除分组</string>
+    <string name="spec_group_delete_message">“%1$s”中的规格会移到“其他规格”，不会被删除。</string>
+    <string name="spec_group_empty_hint">没有规格的分组和子分组不会保存。</string>
+    <string name="spec_subgroup_add">添加子分组</string>
+    <string name="spec_subgroup_rename">重命名子分组</string>
+    <string name="spec_subgroup_delete">删除子分组</string>
+    <string name="spec_subgroup_delete_message">“%1$s”中的规格会留在所属分组，不会被删除。</string>
+    <string name="spec_name_taken">此名称已被使用。</string>
+    <string name="spec_options">%1$s 的选项</string>
+    <string name="spec_move_up">上移</string>
+    <string name="spec_move_down">下移</string>
+    <string name="spec_move_to_group">移到分组</string>
+    <string name="spec_reorder">拖动以调整 %1$s 的顺序</string>
+</resources>
