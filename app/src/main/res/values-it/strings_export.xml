@@ -28,6 +28,14 @@
     <string name="export_recall_change_status">Cambia stato</string>
     <string name="export_resale">Includi riepilogo per la vendita</string>
     <string name="export_resale_desc">Aggiunge la scheda dell\'investimento totale in manutenzione per un acquirente</string>
+    <string name="export_receipts">Includi ricevute</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Aggiunge %d file alla fine, una ricevuta per pagina. Le ricevute possono mostrare nomi, indirizzi o numeri di carta.</item>
+        <item quantity="many">Aggiunge %d di file alla fine, una ricevuta per pagina. Le ricevute possono mostrare nomi, indirizzi o numeri di carta.</item>
+        <item quantity="other">Aggiunge %d file alla fine, una ricevuta per pagina. Le ricevute possono mostrare nomi, indirizzi o numeri di carta.</item>
+    </plurals>
+    <string name="export_receipts_none">Nessuna foto o PDF allegato alle manutenzioni di questo veicolo</string>
+    <string name="export_receipts_progress">Aggiunta ricevute: %1$d di %2$d</string>
     <string name="export_ready_title">Report pronto</string>
     <string name="export_ready_snackbar">Report pronto. Condividilo, stampalo, aprilo o salvalo qui sotto.</string>
     <string name="export_generate_failed">Impossibile creare il report</string>

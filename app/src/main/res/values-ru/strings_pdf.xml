@@ -71,6 +71,14 @@
         <item quantity="many">%d вложений</item>
         <item quantity="other">%d вложения</item>
     </plurals>
+    <string name="pdf_receipt_number">Чек %1$d</string>
+    <string name="pdf_receipt_range">Чеки %1$d–%2$d</string>
+    <string name="pdf_receipt_page">Чек %1$d (страница %2$d из %3$d)</string>
+    <string name="pdf_receipts_omitted_title">НЕ ВКЛЮЧЁННЫЕ ФАЙЛЫ</string>
+    <string name="pdf_receipt_unsupported">Файл этого типа нельзя напечатать</string>
+    <string name="pdf_receipt_missing">Файл не найден на этом телефоне</string>
+    <string name="pdf_receipt_protected">PDF защищён паролем</string>
+    <string name="pdf_receipt_damaged">Файл повреждён или не читается</string>
     <string name="pdf_banner_subtitle_resale">Отчёт для продажи и регулярного ухода</string>
     <string name="pdf_recalls_not_checked">ОТЗЫВНЫЕ КАМПАНИИ: НЕ ПРОВЕРЕНО</string>
     <string name="pdf_recalls_not_checked_detail">При создании отчёта NHTSA была недоступна. Проверьте %1$s по VIN на nhtsa.gov/recalls.</string>

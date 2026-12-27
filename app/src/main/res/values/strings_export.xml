@@ -29,6 +29,13 @@
     <string name="export_recall_change_status">Change status</string>
     <string name="export_resale">Include resale summary</string>
     <string name="export_resale_desc">Adds the total care investment card for a buyer</string>
+    <string name="export_receipts">Include receipts</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Adds %d file at the end, one receipt per page. Receipts can show names, addresses or card numbers.</item>
+        <item quantity="other">Adds %d files at the end, one receipt per page. Receipts can show names, addresses or card numbers.</item>
+    </plurals>
+    <string name="export_receipts_none">No photos or PDFs are attached to this vehicle\'s service records</string>
+    <string name="export_receipts_progress">Adding receipts: %1$d of %2$d</string>
     <string name="export_ready_title">Report ready</string>
     <string name="export_ready_snackbar">Report ready. Share, print, open or save it below.</string>
     <string name="export_generate_failed">Couldn\'t create the report</string>

@@ -28,6 +28,14 @@
     <string name="export_recall_change_status">Modifier le statut</string>
     <string name="export_resale">Inclure le résumé pour la revente</string>
     <string name="export_resale_desc">Ajoute la carte de l\'investissement total en entretien pour un acheteur</string>
+    <string name="export_receipts">Inclure les reçus</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Ajoute %d fichier à la fin, un reçu par page. Les reçus peuvent montrer des noms, des adresses ou des numéros de carte.</item>
+        <item quantity="many">Ajoute %d de fichiers à la fin, un reçu par page. Les reçus peuvent montrer des noms, des adresses ou des numéros de carte.</item>
+        <item quantity="other">Ajoute %d fichiers à la fin, un reçu par page. Les reçus peuvent montrer des noms, des adresses ou des numéros de carte.</item>
+    </plurals>
+    <string name="export_receipts_none">Aucune photo ni aucun PDF n\'est joint aux entretiens de ce véhicule</string>
+    <string name="export_receipts_progress">Ajout des reçus : %1$d sur %2$d</string>
     <string name="export_ready_title">Rapport prêt</string>
     <string name="export_ready_snackbar">Rapport prêt. Partagez-le, imprimez-le, ouvrez-le ou enregistrez-le ci-dessous.</string>
     <string name="export_generate_failed">Impossible de créer le rapport</string>

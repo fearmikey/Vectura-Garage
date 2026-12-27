@@ -68,6 +68,14 @@
         <item quantity="many">%d pièces jointes</item>
         <item quantity="other">%d pièces jointes</item>
     </plurals>
+    <string name="pdf_receipt_number">Reçu %1$d</string>
+    <string name="pdf_receipt_range">Reçus %1$d–%2$d</string>
+    <string name="pdf_receipt_page">Reçu %1$d (page %2$d sur %3$d)</string>
+    <string name="pdf_receipts_omitted_title">FICHIERS NON INCLUS</string>
+    <string name="pdf_receipt_unsupported">Ce type de fichier ne peut pas être imprimé</string>
+    <string name="pdf_receipt_missing">Fichier introuvable sur ce téléphone</string>
+    <string name="pdf_receipt_protected">PDF protégé par mot de passe</string>
+    <string name="pdf_receipt_damaged">Le fichier est endommagé ou illisible</string>
     <string name="pdf_banner_subtitle_resale">Rapport de revente et d\'entretien suivi</string>
     <string name="pdf_recalls_not_checked">CAMPAGNES DE RAPPEL : NON VÉRIFIÉES</string>
     <string name="pdf_recalls_not_checked_detail">La NHTSA était injoignable lors de la création. Vérifiez %1$s par VIN sur nhtsa.gov/recalls.</string>

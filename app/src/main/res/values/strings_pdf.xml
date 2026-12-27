@@ -78,6 +78,14 @@
         <item quantity="one">%d attachment</item>
         <item quantity="other">%d attachments</item>
     </plurals>
+    <string name="pdf_receipt_number">Receipt %1$d</string>
+    <string name="pdf_receipt_range">Receipts %1$d–%2$d</string>
+    <string name="pdf_receipt_page">Receipt %1$d (page %2$d of %3$d)</string>
+    <string name="pdf_receipts_omitted_title">FILES NOT INCLUDED</string>
+    <string name="pdf_receipt_unsupported">This type of file can\'t be printed</string>
+    <string name="pdf_receipt_missing">File not found on this phone</string>
+    <string name="pdf_receipt_protected">Password-protected PDF</string>
+    <string name="pdf_receipt_damaged">The file is damaged or can\'t be read</string>
     <string name="pdf_banner_subtitle_resale">Resale &amp; continuous care report</string>
     <string name="pdf_recalls_not_checked">RECALL CAMPAIGNS: NOT CHECKED</string>
     <string name="pdf_recalls_not_checked_detail">NHTSA couldn\'t be reached when this report was made. Check %1$s by VIN at nhtsa.gov/recalls.</string>

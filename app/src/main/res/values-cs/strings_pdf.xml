@@ -84,6 +84,14 @@
         <item quantity="many">%d přílohy</item>
         <item quantity="other">%d příloh</item>
     </plurals>
+    <string name="pdf_receipt_number">Účtenka %1$d</string>
+    <string name="pdf_receipt_range">Účtenky %1$d–%2$d</string>
+    <string name="pdf_receipt_page">Účtenka %1$d (strana %2$d z %3$d)</string>
+    <string name="pdf_receipts_omitted_title">NEZAHRNUTÉ SOUBORY</string>
+    <string name="pdf_receipt_unsupported">Tento typ souboru nelze vytisknout</string>
+    <string name="pdf_receipt_missing">Soubor nebyl v tomto telefonu nalezen</string>
+    <string name="pdf_receipt_protected">PDF chráněné heslem</string>
+    <string name="pdf_receipt_damaged">Soubor je poškozený nebo ho nelze přečíst</string>
     <string name="pdf_banner_subtitle_resale">Zpráva pro prodej a o průběžné péči</string>
     <string name="pdf_recalls_not_checked">SVOLÁVACÍ AKCE: NEOVĚŘENO</string>
     <string name="pdf_recalls_not_checked_detail">Při vytváření zprávy nebyla NHTSA dostupná. Ověřte %1$s podle VIN na nhtsa.gov/recalls.</string>

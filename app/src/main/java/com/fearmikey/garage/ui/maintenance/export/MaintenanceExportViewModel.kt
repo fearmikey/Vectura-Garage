@@ -63,6 +63,9 @@ data class ExportUiState(
     val includeFuel: Boolean = false,
     /** Resale extras (care investment card, resale subtitle); off for a plain service history. */
     val includeResaleSummary: Boolean = false,
+    /** Prints the attached receipts at the end; off by default because they can show personal details. */
+    val includeReceipts: Boolean = false,
+    val receipts: List<ReportReceipt> = emptyList(),
     val vehiclePhotoFile: File? = null,
 ) {
     val recallItems: List<RecallReportItem>
@@ -70,6 +73,13 @@ data class ExportUiState(
 
     val recallSummary: RecallReportSummary
         get() = ServiceHistoryReport.summary(recallItems)
+
+    /** Photos and PDFs the report can print; the switch is disabled when there are none. */
+    val printableReceiptCount: Int
+        get() = receipts.count { it.isSupported && it.exists }
+
+    val printsReceipts: Boolean
+        get() = includeReceipts && (printableReceiptCount > 0)
 
     val totalMaintenanceCost: Double
         get() = maintenanceRecords.sumOf { it.cost }
@@ -112,6 +122,7 @@ private data class OptionDetails(
     val includeRecalls: Boolean,
     val includeFuel: Boolean,
     val includeResaleSummary: Boolean,
+    val includeReceipts: Boolean,
 )
 
 @HiltViewModel
@@ -136,6 +147,7 @@ class MaintenanceExportViewModel @Inject constructor(
     private val _includeRecalls = MutableStateFlow(true)
     private val _includeFuel = MutableStateFlow(false)
     private val _includeResaleSummary = MutableStateFlow(false)
+    private val _includeReceipts = MutableStateFlow(false)
 
     private val _recallLookup = MutableStateFlow(RecallLookup())
     private var recallCheckAttempted = false
@@ -181,6 +193,7 @@ class MaintenanceExportViewModel @Inject constructor(
         _includeRecalls,
         _includeFuel,
         _includeResaleSummary,
+        _includeReceipts,
     ) { array ->
         OptionDetails(
             currency = array[0] as AppCurrency,
@@ -190,6 +203,7 @@ class MaintenanceExportViewModel @Inject constructor(
             includeRecalls = array[4] as Boolean,
             includeFuel = array[5] as Boolean,
             includeResaleSummary = array[6] as Boolean,
+            includeReceipts = array[7] as Boolean,
         )
     }
 
@@ -228,6 +242,8 @@ class MaintenanceExportViewModel @Inject constructor(
             includeRecalls = options.includeRecalls,
             includeFuel = options.includeFuel,
             includeResaleSummary = options.includeResaleSummary,
+            includeReceipts = options.includeReceipts,
+            receipts = ServiceHistoryReport.receipts(rDetails.maintenance, imageStorageManager::imageFile),
             vehiclePhotoFile = photoFile,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExportUiState())
@@ -250,6 +266,10 @@ class MaintenanceExportViewModel @Inject constructor(
 
     fun toggleIncludeResaleSummary(enabled: Boolean) {
         _includeResaleSummary.value = enabled
+    }
+
+    fun toggleIncludeReceipts(enabled: Boolean) {
+        _includeReceipts.value = enabled
     }
 
     /**

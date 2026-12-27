@@ -71,6 +71,14 @@
         <item quantity="many">%d załączników</item>
         <item quantity="other">%d załącznika</item>
     </plurals>
+    <string name="pdf_receipt_number">Paragon %1$d</string>
+    <string name="pdf_receipt_range">Paragony %1$d–%2$d</string>
+    <string name="pdf_receipt_page">Paragon %1$d (strona %2$d z %3$d)</string>
+    <string name="pdf_receipts_omitted_title">PLIKI NIEDOŁĄCZONE</string>
+    <string name="pdf_receipt_unsupported">Tego typu pliku nie można wydrukować</string>
+    <string name="pdf_receipt_missing">Nie znaleziono pliku na tym telefonie</string>
+    <string name="pdf_receipt_protected">PDF chroniony hasłem</string>
+    <string name="pdf_receipt_damaged">Plik jest uszkodzony lub nie można go odczytać</string>
     <string name="pdf_banner_subtitle_resale">Raport do sprzedaży i stałej obsługi</string>
     <string name="pdf_recalls_not_checked">AKCJE PRZYWOŁAWCZE: NIE SPRAWDZONO</string>
     <string name="pdf_recalls_not_checked_detail">NHTSA była niedostępna przy tworzeniu raportu. Sprawdź %1$s po VIN na nhtsa.gov/recalls.</string>

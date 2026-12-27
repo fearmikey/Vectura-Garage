@@ -15,6 +15,7 @@ import com.fearmikey.garage.data.local.dao.VehicleRegistrationDao
 import com.fearmikey.garage.data.local.dao.VehicleSpecsDao
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.FuelRecord
+import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
 import com.fearmikey.garage.data.local.entity.MaintenanceCategory
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.local.entity.ModificationCategory
@@ -57,6 +58,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MaintenanceExportViewModelTest {
@@ -450,6 +452,75 @@ class MaintenanceExportViewModelTest {
         advanceUntilIdle()
 
         assertEquals(UnitSystem.METRIC, viewModel.uiState.value.unitSystem)
+
+        job.cancel()
+    }
+
+    @Test
+    fun `receipts are off by default and only offered when a file can be printed`() = runTest {
+        val savedStateHandle = SavedStateHandle(mapOf(Destinations.VEHICLE_ID_ARG to 1L))
+        val vehicleRepository = VehicleRepository(
+            vehicleDao = FakeVehicleDao(),
+            vehicleSpecsDao = FakeVehicleSpecsDao(),
+            vehiclePartsDao = FakeVehiclePartsDao(),
+            vehicleRegistrationDao = FakeVehicleRegistrationDao(),
+            vinDecoderApi = FakeVinDecoderApi(),
+        )
+        val maintenanceDao = FakeMaintenanceDao()
+        val maintenanceRepository = MaintenanceRepository(maintenanceDao)
+        val receipt = File.createTempFile("receipt", ".jpg").apply { deleteOnExit() }
+        val modificationRepository = ModificationRepository(
+            modificationDao = FakeModificationDao(),
+            imageStorageManager = ImageStorageManager(ContextWrapper(null)),
+        )
+        val fuelRepository = FuelRepository(FakeFuelDao())
+        val chargingRepository = ChargingRepository(FakeChargingDao())
+        val recallRepository = RecallRepository(FakeRecallApi())
+        val recallStateRepository = RecallStateRepository(FakeRecallCampaignStateDao())
+        val preferencesRepository = FakePreferencesRepository()
+        val pdfExportNotifier = PdfExportNotifier(ContextWrapper(null))
+
+        val viewModel = MaintenanceExportViewModel(
+            savedStateHandle = savedStateHandle,
+            vehicleRepository = vehicleRepository,
+            maintenanceRepository = maintenanceRepository,
+            modificationRepository = modificationRepository,
+            fuelRepository = fuelRepository,
+            chargingRepository = chargingRepository,
+            recallRepository = recallRepository,
+            recallStateRepository = recallStateRepository,
+            preferencesRepository = preferencesRepository,
+            imageStorageManager = object : ImageStorageManager(ContextWrapper(null)) {
+                override fun imageFile(filename: String): File = File(receipt.parentFile, filename)
+            },
+            pdfExportNotifier = pdfExportNotifier,
+        )
+
+        val job = backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        fun attach(vararg files: String) {
+            maintenanceDao.records.value = maintenanceDao.records.value.map { record ->
+                record.copy(attachments = files.map { MaintenanceAttachment(it) })
+            }
+            advanceUntilIdle()
+        }
+
+        // On, but nothing to print: the report has no receipts.
+        assertFalse(viewModel.uiState.value.includeReceipts)
+        viewModel.toggleIncludeReceipts(true)
+        attach("gone.jpg", "notes.docx")
+        assertEquals(2, viewModel.uiState.value.receipts.size)
+        assertEquals(0, viewModel.uiState.value.printableReceiptCount)
+        assertFalse(viewModel.uiState.value.printsReceipts)
+
+        attach("gone.jpg", receipt.name)
+        assertEquals(1, viewModel.uiState.value.printableReceiptCount)
+        assertTrue(viewModel.uiState.value.printsReceipts)
+
+        viewModel.toggleIncludeReceipts(false)
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.printsReceipts)
 
         job.cancel()
     }

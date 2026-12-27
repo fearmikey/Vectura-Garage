@@ -28,6 +28,14 @@
     <string name="export_recall_change_status">Alterar status</string>
     <string name="export_resale">Incluir resumo para venda</string>
     <string name="export_resale_desc">Adiciona o cartão de investimento total em cuidados para um comprador</string>
+    <string name="export_receipts">Incluir recibos</string>
+    <plurals name="export_receipts_desc">
+        <item quantity="one">Adiciona %d arquivo ao final, um recibo por página. Recibos podem mostrar nomes, endereços ou números de cartão.</item>
+        <item quantity="many">Adiciona %d de arquivos ao final, um recibo por página. Recibos podem mostrar nomes, endereços ou números de cartão.</item>
+        <item quantity="other">Adiciona %d arquivos ao final, um recibo por página. Recibos podem mostrar nomes, endereços ou números de cartão.</item>
+    </plurals>
+    <string name="export_receipts_none">Não há fotos nem PDFs anexados às manutenções deste veículo</string>
+    <string name="export_receipts_progress">Adicionando recibos: %1$d de %2$d</string>
     <string name="export_ready_title">Relatório pronto</string>
     <string name="export_ready_snackbar">Relatório pronto. Compartilhe, imprima, abra ou salve abaixo.</string>
     <string name="export_generate_failed">Não foi possível criar o relatório</string>
