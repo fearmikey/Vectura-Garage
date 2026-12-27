@@ -16,6 +16,7 @@ import com.fearmikey.garage.data.trip.ActiveTripSnapshot
 import com.fearmikey.garage.obd.ObdAdapterConfig
 import com.fearmikey.garage.obd.ObdAdapterType
 import com.fearmikey.garage.ui.util.AppCurrency
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +30,8 @@ class PreferencesManager(private val context: Context) {
 
     companion object {
         val UNITS_KEY = stringPreferencesKey("units_type")
+        /** Metric fuel economy as L/100km or km/L ([FuelEconomyUnit]); kept while other units are in use. */
+        val FUEL_ECONOMY_UNIT_KEY = stringPreferencesKey("fuel_economy_unit")
         val CURRENCY_KEY = stringPreferencesKey("currency_code")
         val THEME_KEY = stringPreferencesKey("theme_type")
         val AMOLED_DARK_KEY = booleanPreferencesKey("amoled_dark")
@@ -126,6 +129,7 @@ class PreferencesManager(private val context: Context) {
         /** DataStore key and default behind each [SettingsSync] key. */
         private val SHARED: Map<String, Shared<*>> = mapOf(
             SettingsSync.UNITS to Shared(UNITS_KEY, "imperial"),
+            SettingsSync.FUEL_ECONOMY_UNIT to Shared(FUEL_ECONOMY_UNIT_KEY, FuelEconomyUnit.SETTING_L_100KM),
             SettingsSync.CURRENCY to Shared(CURRENCY_KEY, "USD"),
             SettingsSync.THEME to Shared(THEME_KEY, "system"),
             SettingsSync.INCLUDE_MODS to Shared(INCLUDE_MODS_IN_COST_KEY, false),
@@ -212,6 +216,12 @@ class PreferencesManager(private val context: Context) {
         }
 
     val unitSystem: Flow<UnitSystem> = unitsType.map { UnitSystem.fromString(it) }
+
+    /** The metric fuel economy choice as stored; [FuelEconomyUnit.of] combines it with the units. */
+    val fuelEconomySetting: Flow<String> = context.dataStore.data
+        .map { preferences ->
+            preferences[FUEL_ECONOMY_UNIT_KEY] ?: FuelEconomyUnit.SETTING_L_100KM
+        }
 
     val currencyCode: Flow<String> = context.dataStore.data
         .map { preferences ->
@@ -451,6 +461,10 @@ class PreferencesManager(private val context: Context) {
                 it.setShared(SettingsSync.MILEAGE_RATE, MILEAGE_REIMBURSEMENT_RATE_KEY, convertedRate, DEFAULT_MILEAGE_REIMBURSEMENT_RATE)
             }
         }
+    }
+
+    suspend fun setFuelEconomySetting(setting: String) {
+        context.dataStore.edit { it.setShared(SettingsSync.FUEL_ECONOMY_UNIT, FUEL_ECONOMY_UNIT_KEY, setting, FuelEconomyUnit.SETTING_L_100KM) }
     }
 
     suspend fun setCurrencyCode(currencyCode: String) {

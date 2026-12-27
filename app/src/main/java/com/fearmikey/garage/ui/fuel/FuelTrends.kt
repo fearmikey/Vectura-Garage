@@ -1,5 +1,6 @@
 package com.fearmikey.garage.ui.fuel
 
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.formatMoneyPerUnit
 import com.fearmikey.garage.ui.util.formatMoney
 import androidx.annotation.StringRes
@@ -109,6 +110,7 @@ fun buildFuelTrend(
     entries: List<FuelEconomyEntry>,
     records: List<FuelRecord>,
     unitSystem: UnitSystem,
+    economyUnit: FuelEconomyUnit,
     currency: String,
     now: Long = System.currentTimeMillis(),
 ): TrendSeries = when (metric) {
@@ -118,11 +120,7 @@ fun buildFuelTrend(
             TrendPoint(
                 id = e.record.id,
                 date = e.record.date,
-                value = when (unitSystem) {
-                    UnitSystem.IMPERIAL -> e.mpg
-                    UnitSystem.UK_MIXED -> e.mpg * UnitConverter.US_MPG_TO_UK_MPG_FACTOR
-                    UnitSystem.METRIC -> UnitConverter.mpgToLitersPer100Km(e.mpg) ?: 0.0
-                },
+                value = economyUnit.fromMpg(e.mpg) ?: 0.0,
                 detail = buildString {
                     append(UnitConverter.formatDistance(e.milesDriven, unitSystem))
                     if (e.costUsed > 0.0) append(" · ").append(money(currency, e.costUsed))
@@ -138,15 +136,10 @@ fun buildFuelTrend(
                 val segs = pts.mapNotNull { byId[it.id] }
                 val miles = segs.sumOf { it.milesDriven }
                 val gallons = segs.sumOf { it.gallonsUsed }
-                val mpg = if (gallons > 0.0) miles / gallons else null
-                when (unitSystem) {
-                    UnitSystem.IMPERIAL -> mpg
-                    UnitSystem.UK_MIXED -> mpg?.let { it * UnitConverter.US_MPG_TO_UK_MPG_FACTOR }
-                    UnitSystem.METRIC -> mpg?.let { UnitConverter.mpgToLitersPer100Km(it) }
-                }
+                if (gallons > 0.0) economyUnit.fromMpg(miles / gallons) else null
             },
-            higherIsBetter = unitSystem != UnitSystem.METRIC,
-            formatValue = { "%.1f %s".format(it, unitSystem.fuelEconomyUnit) },
+            higherIsBetter = economyUnit.higherIsBetter,
+            formatValue = { "%.1f %s".format(it, economyUnit.label) },
             formatDelta = { "%.1f".format(it) },
         )
     }
@@ -159,7 +152,7 @@ fun buildFuelTrend(
                 id = e.record.id,
                 date = e.record.date,
                 value = e.costUsed / distanceInDisplayUnits(e.milesDriven, unitSystem),
-                detail = "${money(currency, e.costUsed)} · ${UnitConverter.formatFuelEconomy(e.mpg, unitSystem)}",
+                detail = "${money(currency, e.costUsed)} · ${UnitConverter.formatFuelEconomy(e.mpg, economyUnit)}",
             )
         }
         finalizeSeries(

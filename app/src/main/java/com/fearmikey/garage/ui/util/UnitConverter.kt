@@ -6,25 +6,21 @@ import kotlin.math.roundToInt
 enum class UnitSystem(
     val distanceUnit: String,
     val volumeUnit: String,
-    val fuelEconomyUnit: String,
     val pricePerVolumeUnit: String,
 ) {
     IMPERIAL(
         distanceUnit = "mi",
         volumeUnit = "gal",
-        fuelEconomyUnit = "mpg",
         pricePerVolumeUnit = "$/gal",
     ),
     METRIC(
         distanceUnit = "km",
         volumeUnit = "L",
-        fuelEconomyUnit = "L/100km",
         pricePerVolumeUnit = "$/L",
     ),
     UK_MIXED(
         distanceUnit = "mi",
         volumeUnit = "L",
-        fuelEconomyUnit = "mpg",
         pricePerVolumeUnit = "$/L",
     );
 
@@ -160,17 +156,13 @@ object UnitConverter {
     fun mpgToLitersPer100Km(mpg: Double): Double? =
         if (mpg > 0.0) MPG_TO_L100KM_FACTOR / mpg else null
 
-    /** Formats average/calculated fuel economy (given MPG) according to [UnitSystem]. */
-    fun formatFuelEconomy(mpg: Double?, unitSystem: UnitSystem): String {
-        if (mpg == null || mpg <= 0.0) return "—"
-        return when (unitSystem) {
-            UnitSystem.IMPERIAL -> "%.1f mpg".format(mpg)
-            UnitSystem.UK_MIXED -> "%.1f mpg".format(mpg * US_MPG_TO_UK_MPG_FACTOR)
-            UnitSystem.METRIC -> {
-                val l100km = mpgToLitersPer100Km(mpg)
-                if (l100km != null) "%.1f L/100km".format(l100km) else "—"
-            }
-        }
+    /** Converts (US) MPG to km/L. */
+    fun mpgToKmPerLiter(mpg: Double): Double = mpg * KM_PER_MILE / LITERS_PER_GALLON
+
+    /** Formats average/calculated fuel economy (given MPG) in [unit], e.g. "23.5 mpg" or "10.0 km/L". */
+    fun formatFuelEconomy(mpg: Double?, unit: FuelEconomyUnit): String {
+        val value = mpg?.let(unit::fromMpg) ?: return "—"
+        return "%.1f %s".format(value, unit.label)
     }
 
 

@@ -91,12 +91,12 @@ class UnitConverterTest {
 
         assertEquals(10.0, UnitConverter.mpgToLitersPer100Km(mpg)!!, 0.01)
 
-        assertEquals("23.5 mpg", UnitConverter.formatFuelEconomy(mpg, UnitSystem.IMPERIAL))
-        assertEquals("28.2 mpg", UnitConverter.formatFuelEconomy(mpg, UnitSystem.UK_MIXED)) // 23.5 * 1.20095 = 28.22
-        assertEquals("10.0 L/100km", UnitConverter.formatFuelEconomy(mpg, UnitSystem.METRIC))
+        assertEquals("23.5 mpg", UnitConverter.formatFuelEconomy(mpg, FuelEconomyUnit.MPG_US))
+        assertEquals("28.2 mpg", UnitConverter.formatFuelEconomy(mpg, FuelEconomyUnit.MPG_UK)) // 23.5 * 1.20095 = 28.22
+        assertEquals("10.0 L/100km", UnitConverter.formatFuelEconomy(mpg, FuelEconomyUnit.LITERS_PER_100KM))
 
-        assertEquals("—", UnitConverter.formatFuelEconomy(null, UnitSystem.IMPERIAL))
-        assertEquals("—", UnitConverter.formatFuelEconomy(0.0, UnitSystem.METRIC))
+        assertEquals("—", UnitConverter.formatFuelEconomy(null, FuelEconomyUnit.MPG_US))
+        assertEquals("—", UnitConverter.formatFuelEconomy(0.0, FuelEconomyUnit.LITERS_PER_100KM))
     }
 
     @Test

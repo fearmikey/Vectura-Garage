@@ -16,8 +16,11 @@ class GarageSettingsSync @Inject constructor(
     private val preferencesManager: PreferencesManager,
     private val database: GarageDatabase,
 ) {
-    /** @param skewMs server time minus phone time, measured at the start of this cycle. */
-    suspend fun sync(api: GarageSyncApi, skewMs: Long) {
+    /**
+     * @param skewMs server time minus phone time, measured at the start of this cycle.
+     * @return the keys whose value was taken from the server.
+     */
+    suspend fun sync(api: GarageSyncApi, skewMs: Long): Set<String> {
         val stored = preferencesManager.readSharedSettings()
         val local = stored.mapNotNull { (key, s) ->
             SettingsSync.encode(key, s.raw, ::vehicleUuid)?.let { key to SettingsSync.Local(it, s.editedAt, s.serverAt) }
@@ -38,7 +41,9 @@ class GarageSettingsSync @Inject constructor(
             PreferencesManager.SyncedSettingWrite(a.key, writeValue = true, raw = raw.value, serverAt = a.serverAt, expectedEditedAt = expected)
         }
         preferencesManager.applySyncedSettings(writes)
-        if (writes.isNotEmpty()) Log.i(TAG, "Settings from the server: ${writes.filter { it.writeValue }.map { it.syncKey }}")
+        val adopted = writes.filter { it.writeValue }.map { it.syncKey }.toSet()
+        if (writes.isNotEmpty()) Log.i(TAG, "Settings from the server: $adopted")
+        return adopted
     }
 
     private fun vehicleUuid(id: Long): String? =

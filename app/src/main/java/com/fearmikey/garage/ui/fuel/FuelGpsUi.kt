@@ -22,6 +22,7 @@ import com.fearmikey.garage.R
 import com.fearmikey.garage.data.fuel.GpsEconomyEntry
 import com.fearmikey.garage.data.fuel.GpsInterval
 import com.fearmikey.garage.data.fuel.GpsOdometerEstimate
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
 import java.util.Locale
@@ -50,6 +51,7 @@ internal fun GpsDistanceInfo(
     interval: GpsInterval?,
     economy: GpsEconomyEntry?,
     unitSystem: UnitSystem,
+    economyUnit: FuelEconomyUnit,
     modifier: Modifier = Modifier,
 ) {
     if (interval == null || !interval.trips.isCovered) return
@@ -102,7 +104,7 @@ internal fun GpsDistanceInfo(
                 modifier = Modifier.padding(top = 4.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.fuel_gps_economy, UnitConverter.formatFuelEconomy(entry.mpg, unitSystem)),
+                    text = stringResource(R.string.fuel_gps_economy, UnitConverter.formatFuelEconomy(entry.mpg, economyUnit)),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),

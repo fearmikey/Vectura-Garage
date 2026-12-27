@@ -2,6 +2,7 @@
 
 ### Added
 
+* **Fuel Economy in km/L:** With Metric units, Settings › User Preferences has a "Fuel Economy" choice: L/100km (as before, the default) or km/L. It applies to the Fuel tab, trend charts, vehicle cards, fleet overview, GPS consumption and the Log fuel widget, and a higher km/L counts as better in the trends. Imperial and UK units keep mpg. The choice syncs with Vectura Garage Server versions that support it; older servers keep syncing everything else (#167).
 * **Receipts in the Service History Report:** Turn on "Include receipts" on the Service history screen to add the photos and PDFs attached to your service records at the end of the report, one per page with every page of a PDF. Each has a receipt number that the service table shows too, so a buyer or insurer can match it to the service. Off by default, because receipts can show names, addresses or card numbers. A file that can't be printed (another file type, damaged, password-protected or missing) is listed by name instead (#169).
 
 ### Fixed

@@ -4,6 +4,7 @@ import com.fearmikey.garage.data.fuel.ChargingCalculator
 import com.fearmikey.garage.data.fuel.FuelEconomyCalculator
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.FuelRecord
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
 import org.junit.Assert.assertEquals
@@ -49,7 +50,7 @@ class FuelTrendsTest {
 
     @Test
     fun `last 10 range keeps the most recent ten points`() {
-        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.LAST_10, entries, records, UnitSystem.IMPERIAL, "$", now)
+        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.LAST_10, entries, records, UnitSystem.IMPERIAL, FuelEconomyUnit.MPG_US, "$", now)
         assertEquals(10, s.points.size)
         assertEquals(entries.last().record.id, s.points.last().id)
         assertEquals(10, s.rollingAverage.size)
@@ -57,9 +58,9 @@ class FuelTrendsTest {
 
     @Test
     fun `six month and one year ranges filter by date`() {
-        val six = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.SIX_MONTHS, entries, records, UnitSystem.IMPERIAL, "$", now)
-        val year = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ONE_YEAR, entries, records, UnitSystem.IMPERIAL, "$", now)
-        val all = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, entries, records, UnitSystem.IMPERIAL, "$", now)
+        val six = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.SIX_MONTHS, entries, records, UnitSystem.IMPERIAL, FuelEconomyUnit.MPG_US, "$", now)
+        val year = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ONE_YEAR, entries, records, UnitSystem.IMPERIAL, FuelEconomyUnit.MPG_US, "$", now)
+        val all = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, entries, records, UnitSystem.IMPERIAL, FuelEconomyUnit.MPG_US, "$", now)
         assertTrue(six.points.all { it.date >= now - 182 * day })
         assertTrue(year.points.all { it.date >= now - 365 * day })
         assertTrue(six.points.size < year.points.size)
@@ -69,7 +70,7 @@ class FuelTrendsTest {
 
     @Test
     fun `economy series in imperial is mpg and higher is better`() {
-        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, entries, records, UnitSystem.IMPERIAL, "$", now)
+        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, entries, records, UnitSystem.IMPERIAL, FuelEconomyUnit.MPG_US, "$", now)
         assertTrue(s.higherIsBetter)
         assertEquals(30.0, s.points.first().value, 1e-9)
         assertEquals(30.0, s.average!!, 1e-9)
@@ -77,14 +78,42 @@ class FuelTrendsTest {
 
     @Test
     fun `economy series in metric is L per 100km and lower is better`() {
-        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, entries, records, UnitSystem.METRIC, "€", now)
+        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, entries, records, UnitSystem.METRIC, FuelEconomyUnit.LITERS_PER_100KM, "€", now)
         assertFalse(s.higherIsBetter)
         assertEquals(UnitConverter.mpgToLitersPer100Km(30.0)!!, s.points.first().value, 1e-9)
     }
 
     @Test
+    fun `economy series in km per L rises with better economy`() {
+        // 30 mpg on every tank, then 36 mpg.
+        val better = records + fuel(14, 5, records.last().mileage.toInt() + 360, 10.0, 35.0)
+        val betterEntries = FuelEconomyCalculator.entriesFor(better)
+        fun series(unit: FuelEconomyUnit) =
+            buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, betterEntries, better, UnitSystem.METRIC, unit, "₹", now)
+
+        val kml = series(FuelEconomyUnit.KM_PER_LITER)
+        assertTrue(kml.higherIsBetter)
+        assertEquals(12.7543, kml.points.first().value, 1e-4)
+        assertTrue(kml.deltaFromPrevious!! > 0)
+        assertEquals("%.1f km/L".format(12.8), kml.formatValue(kml.points.first().value))
+        // The average is the distance-weighted mpg, converted once.
+        assertEquals(UnitConverter.mpgToKmPerLiter(FuelEconomyCalculator.averageMpg(betterEntries)!!), kml.average!!, 1e-9)
+
+        // The same improvement in L/100km is a drop, and still better.
+        val l100 = series(FuelEconomyUnit.LITERS_PER_100KM)
+        assertFalse(l100.higherIsBetter)
+        assertTrue(l100.deltaFromPrevious!! < 0)
+    }
+
+    @Test
+    fun `cost per distance detail shows economy in the chosen unit`() {
+        val s = buildFuelTrend(FuelTrendMetric.COST_PER_DISTANCE, TrendRange.ALL, entries, records, UnitSystem.METRIC, FuelEconomyUnit.KM_PER_LITER, "₹", now)
+        assertTrue(s.points.first().detail!!.endsWith("%.1f km/L".format(12.8)))
+    }
+
+    @Test
     fun `cost per distance uses segment cost over distance`() {
-        val s = buildFuelTrend(FuelTrendMetric.COST_PER_DISTANCE, TrendRange.ALL, entries, records, UnitSystem.IMPERIAL, "$", now)
+        val s = buildFuelTrend(FuelTrendMetric.COST_PER_DISTANCE, TrendRange.ALL, entries, records, UnitSystem.IMPERIAL, FuelEconomyUnit.MPG_US, "$", now)
         assertEquals(35.0 / 300.0, s.points.first().value, 1e-9)
         assertEquals(35.0 / 300.0, s.average!!, 1e-9)
         assertFalse(s.higherIsBetter)
@@ -92,7 +121,7 @@ class FuelTrendsTest {
 
     @Test
     fun `price per volume uses every fill-up including the first`() {
-        val s = buildFuelTrend(FuelTrendMetric.PRICE_PER_VOLUME, TrendRange.ALL, entries, records, UnitSystem.METRIC, "$", now)
+        val s = buildFuelTrend(FuelTrendMetric.PRICE_PER_VOLUME, TrendRange.ALL, entries, records, UnitSystem.METRIC, FuelEconomyUnit.LITERS_PER_100KM, "$", now)
         assertEquals(records.size, s.points.size)
         assertEquals(35.0 / UnitConverter.gallonsToLiters(10.0), s.points.first().value, 1e-9)
     }
@@ -102,14 +131,14 @@ class FuelTrendsTest {
         // Make the most recent segment a mistyped mileage: 900 mi on 10 gal.
         val bad = records.dropLast(1) + records.last().copy(mileage = records[records.size - 2].mileage + 900)
         val badEntries = FuelEconomyCalculator.entriesFor(bad)
-        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.LAST_10, badEntries, bad, UnitSystem.IMPERIAL, "$", now)
+        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.LAST_10, badEntries, bad, UnitSystem.IMPERIAL, FuelEconomyUnit.MPG_US, "$", now)
         assertTrue(s.points.last().isOutlier)
         assertEquals(1, s.outlierCount)
     }
 
     @Test
     fun `empty input yields empty series`() {
-        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, emptyList(), emptyList(), UnitSystem.IMPERIAL, "$", now)
+        val s = buildFuelTrend(FuelTrendMetric.ECONOMY, TrendRange.ALL, emptyList(), emptyList(), UnitSystem.IMPERIAL, FuelEconomyUnit.MPG_US, "$", now)
         assertTrue(s.points.isEmpty())
     }
 

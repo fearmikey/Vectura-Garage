@@ -86,6 +86,39 @@ class SettingsSyncTest {
         assertEquals("", SettingsSync.encode(SettingsSync.DEFAULT_VEHICLE, 42L, uuidOf))
     }
 
+    // --- Fuel economy unit (issue #167) ---
+
+    @Test
+    fun `fuel economy unit encodes, normalizes and decodes its two values`() {
+        val key = SettingsSync.FUEL_ECONOMY_UNIT
+        assertEquals("fuel_economy_unit", key)
+        for (v in listOf("l_100km", "km_l")) {
+            assertEquals(v, SettingsSync.encode(key, v, noVehicles))
+            assertEquals(v, SettingsSync.canonical(key, " ${v.uppercase()} "))
+            assertEquals(SettingsSync.Raw(v), SettingsSync.decode(key, v, idOf))
+        }
+        assertNull(SettingsSync.encode(key, "km/L", noVehicles))
+        assertNull(SettingsSync.canonical(key, "mpg"))
+        assertNull(SettingsSync.decode(key, "", idOf))
+    }
+
+    @Test
+    fun `an older server ignoring the fuel economy unit doesn't disturb it or the other settings`() {
+        val local = mapOf(
+            SettingsSync.FUEL_ECONOMY_UNIT to Local("km_l", editedAt = 500),
+            SettingsSync.UNITS to Local("imperial"),
+        )
+        val adopted = plan(local, mapOf(SettingsSync.UNITS to Entry("metric", 900)), skip = setOf(SettingsSync.FUEL_ECONOMY_UNIT))
+        assertEquals(listOf(Adoption(SettingsSync.UNITS, "metric", 900)), adopted)
+    }
+
+    @Test
+    fun `fuel economy unit picked on the server replaces an untouched default`() {
+        val local = mapOf(SettingsSync.FUEL_ECONOMY_UNIT to Local("l_100km"))
+        val merged = mapOf(SettingsSync.FUEL_ECONOMY_UNIT to Entry("km_l", 900))
+        assertEquals(listOf(Adoption(SettingsSync.FUEL_ECONOMY_UNIT, "km_l", 900)), plan(local, merged))
+    }
+
     // --- Decoding ---
 
     @Test
@@ -263,13 +296,13 @@ class SettingsSyncTest {
 
     @Test
     fun `every contract key has a codec`() {
-        assertEquals(13, SettingsSync.KEYS.size)
+        assertEquals(14, SettingsSync.KEYS.size)
         val samples = mapOf(
             SettingsSync.UNITS to "metric", SettingsSync.CURRENCY to "EUR", SettingsSync.THEME to "dark",
             SettingsSync.INCLUDE_MODS to "true", SettingsSync.INCLUDE_PURCHASE to "false", SettingsSync.MILEAGE_RATE to "0.5",
             SettingsSync.MAINTENANCE_MILEAGE to "500", SettingsSync.MAINTENANCE_DAYS to "10", SettingsSync.DOCUMENT_DAYS to "30",
             SettingsSync.HIDDEN_TABS to "FUEL", SettingsSync.FUEL_TREND to "true", SettingsSync.FLEET_OVERVIEW to "false",
-            SettingsSync.DEFAULT_VEHICLE to "uuid-7",
+            SettingsSync.DEFAULT_VEHICLE to "uuid-7", SettingsSync.FUEL_ECONOMY_UNIT to "km_l",
         )
         for (key in SettingsSync.KEYS) {
             val raw = SettingsSync.decode(key, samples.getValue(key), idOf)

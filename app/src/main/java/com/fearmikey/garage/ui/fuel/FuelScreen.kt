@@ -122,6 +122,7 @@ import com.fearmikey.garage.ui.theme.FuelWorstContainerLight
 import com.fearmikey.garage.ui.theme.FuelWorstOnContainerDark
 import com.fearmikey.garage.ui.theme.FuelWorstOnContainerLight
 import com.fearmikey.garage.ui.theme.GarageTheme
+import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.SampleData
 import com.fearmikey.garage.ui.util.DecimalGroupingVisualTransformation
 import com.fearmikey.garage.ui.util.ThousandsSeparatorVisualTransformation
@@ -421,7 +422,7 @@ private fun FuelContent(
                                 bestMpg = uiState.bestMpg,
                                 worstMpg = uiState.worstMpg,
                                 totalSpent = uiState.totalSpent,
-                                unitSystem = uiState.unitSystem,
+                                economyUnit = uiState.economyUnit,
                                 currencySymbol = uiState.currencySymbol,
                             )
                         }
@@ -431,6 +432,7 @@ private fun FuelContent(
                                     entries = uiState.fuelEntries,
                                     records = uiState.records,
                                     unitSystem = uiState.unitSystem,
+                                    economyUnit = uiState.economyUnit,
                                     currencySymbol = uiState.currencySymbol,
                                     onEditRecord = onEditFuelRecord,
                                 )
@@ -445,6 +447,7 @@ private fun FuelContent(
                                 gpsInterval = uiState.gps.intervals[record.id],
                                 gpsEconomy = uiState.gps.economy[record.id],
                                 unitSystem = uiState.unitSystem,
+                                economyUnit = uiState.economyUnit,
                                 currencySymbol = uiState.currencySymbol,
                                 bestMpg = uiState.bestMpg,
                                 worstMpg = uiState.worstMpg,
@@ -1158,7 +1161,7 @@ private fun FuelSummaryCard(
     bestMpg: Double?,
     worstMpg: Double?,
     totalSpent: Double,
-    unitSystem: UnitSystem,
+    economyUnit: FuelEconomyUnit,
     modifier: Modifier = Modifier,
     currencySymbol: String = "$",
 ) {
@@ -1182,21 +1185,21 @@ private fun FuelSummaryCard(
 
                 MpgStatBox(
                     label = stringResource(R.string.fuel_best),
-                    value = UnitConverter.formatFuelEconomy(bestMpg, unitSystem),
+                    value = UnitConverter.formatFuelEconomy(bestMpg, economyUnit),
                     containerColor = bestBg,
                     contentColor = bestFg,
                     modifier = Modifier.weight(1f),
                 )
                 MpgStatBox(
                     label = stringResource(R.string.fuel_average),
-                    value = UnitConverter.formatFuelEconomy(averageMpg, unitSystem),
+                    value = UnitConverter.formatFuelEconomy(averageMpg, economyUnit),
                     containerColor = avgBg,
                     contentColor = avgFg,
                     modifier = Modifier.weight(1f),
                 )
                 MpgStatBox(
                     label = stringResource(R.string.fuel_worst),
-                    value = UnitConverter.formatFuelEconomy(worstMpg, unitSystem),
+                    value = UnitConverter.formatFuelEconomy(worstMpg, economyUnit),
                     containerColor = worstBg,
                     contentColor = worstFg,
                     modifier = Modifier.weight(1f),
@@ -1264,6 +1267,7 @@ private fun FuelRecordRow(
     record: FuelRecord,
     segmentMpg: Double?,
     unitSystem: UnitSystem,
+    economyUnit: FuelEconomyUnit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     onEdit: () -> Unit = {},
@@ -1391,7 +1395,7 @@ private fun FuelRecordRow(
                         Text(
                             text = stringResource(
                                 R.string.fuel_since_full_tank,
-                                UnitConverter.formatFuelEconomy(mpg, unitSystem),
+                                UnitConverter.formatFuelEconomy(mpg, economyUnit),
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
@@ -1399,7 +1403,7 @@ private fun FuelRecordRow(
                         )
                     }
                 }
-                GpsDistanceInfo(interval = gpsInterval, economy = gpsEconomy, unitSystem = unitSystem)
+                GpsDistanceInfo(interval = gpsInterval, economy = gpsEconomy, unitSystem = unitSystem, economyUnit = economyUnit)
                 if (isLikelyMissed && !record.missedFuelUp) {
                     LikelyMissedHint(onMarkMissed = onMarkMissed)
                 }
