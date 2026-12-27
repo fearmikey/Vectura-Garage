@@ -48,6 +48,7 @@
     <string name="pdf_recall_item">• Campaña n.º %1$s — Componente: %2$s</string>
     <string name="pdf_no_summary">No hay resumen disponible.</string>
 
+    <string name="pdf_specs_title">ESPECIFICACIONES</string>
     <string name="pdf_parts_title">PIEZAS Y LÍQUIDOS</string>
     <string name="pdf_mods_title">MEJORAS Y MODIFICACIONES</string>
     <string name="pdf_fuel_title">HISTORIAL DE REPOSTAJES Y CARGAS</string>

@@ -48,6 +48,7 @@
     <string name="pdf_recall_item">• Campagna n. %1$s — Componente: %2$s</string>
     <string name="pdf_no_summary">Nessun riepilogo disponibile.</string>
 
+    <string name="pdf_specs_title">SPECIFICHE</string>
     <string name="pdf_parts_title">RICAMBI E LIQUIDI</string>
     <string name="pdf_mods_title">MIGLIORIE E MODIFICHE</string>
     <string name="pdf_fuel_title">STORICO RIFORNIMENTI E RICARICHE</string>

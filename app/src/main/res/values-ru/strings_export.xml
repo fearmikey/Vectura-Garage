@@ -13,6 +13,9 @@
     <string name="export_included_sections">ВКЛЮЧЁННЫЕ РАЗДЕЛЫ</string>
     <string name="export_upgrades">Улучшения и доработки</string>
     <string name="export_upgrades_desc">Включить список деталей, улучшений и аксессуаров</string>
+    <string name="export_specs">Характеристики</string>
+    <string name="export_specs_desc">Включить всё со вкладки «Характеристики» в тех же группах и порядке</string>
+    <string name="export_specs_none">У этого автомобиля нет характеристик</string>
     <string name="export_parts">Запчасти и жидкости</string>
     <string name="export_parts_desc">Включить вязкость масла, свечи, размер шин и щётки</string>
     <string name="export_recalls">Отзывные кампании</string>

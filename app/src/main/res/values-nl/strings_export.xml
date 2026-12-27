@@ -13,6 +13,9 @@
     <string name="export_included_sections">OPGENOMEN ONDERDELEN</string>
     <string name="export_upgrades">Upgrades &amp; modificaties</string>
     <string name="export_upgrades_desc">Lijst met eigen onderdelen, upgrades en accessoires opnemen</string>
+    <string name="export_specs">Specificaties</string>
+    <string name="export_specs_desc">Alles van het tabblad Specificaties opnemen, in dezelfde groepen en volgorde</string>
+    <string name="export_specs_none">Dit voertuig heeft geen specificaties</string>
     <string name="export_parts">Onderdelen &amp; vloeistoffen</string>
     <string name="export_parts_desc">Olieviscositeit, bougies, bandenmaat &amp; ruitenwissers opnemen</string>
     <string name="export_recalls">Terugroepacties</string>

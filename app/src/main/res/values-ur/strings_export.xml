@@ -14,6 +14,9 @@
     <string name="export_included_sections">شامل حصے</string>
     <string name="export_upgrades">اپ گریڈز اور ترامیم</string>
     <string name="export_upgrades_desc">حسب منشا پرزوں، اپ گریڈز اور لوازمات کی فہرست شامل کریں</string>
+    <string name="export_specs">تکنیکی خصوصیات</string>
+    <string name="export_specs_desc">خصوصیات ٹیب کی ہر چیز انہی گروپوں اور ترتیب میں شامل کریں</string>
+    <string name="export_specs_none">اس گاڑی کی کوئی خصوصیت درج نہیں</string>
     <string name="export_parts">پرزوں اور فلوئڈز کی خصوصیات</string>
     <string name="export_parts_desc">آئل وسکوسٹی، اسپارک پلگ، ٹائر سائز اور وائپر کی معلوماتی شیٹ شامل کریں</string>
     <string name="export_recalls">ریکال مہمات</string>

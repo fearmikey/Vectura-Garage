@@ -44,6 +44,7 @@
     <string name="pdf_recall_item">• 召回活动编号 %1$s — 部件：%2$s</string>
     <string name="pdf_no_summary">未提供摘要详情。</string>
 
+    <string name="pdf_specs_title">规格参数</string>
     <string name="pdf_parts_title">配件与油液规格</string>
     <string name="pdf_mods_title">车辆升级与改装</string>
     <string name="pdf_fuel_title">加油与充电记录</string>

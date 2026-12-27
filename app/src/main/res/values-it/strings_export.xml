@@ -13,6 +13,9 @@
     <string name="export_included_sections">SEZIONI INCLUSE</string>
     <string name="export_upgrades">Migliorie e modifiche</string>
     <string name="export_upgrades_desc">Includi ricambi, migliorie e accessori personalizzati</string>
+    <string name="export_specs">Specifiche</string>
+    <string name="export_specs_desc">Includi tutto ciò che è nella scheda Specifiche, con gli stessi gruppi e lo stesso ordine</string>
+    <string name="export_specs_none">Questo veicolo non ha specifiche</string>
     <string name="export_parts">Ricambi e fluidi</string>
     <string name="export_parts_desc">Includi viscosità olio, candele, misure pneumatici e spazzole</string>
     <string name="export_recalls">Campagne di richiamo</string>

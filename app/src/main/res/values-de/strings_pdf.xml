@@ -46,6 +46,7 @@
     <string name="pdf_recall_item">• Aktion Nr. %1$s — Bauteil: %2$s</string>
     <string name="pdf_no_summary">Keine Zusammenfassung verfügbar.</string>
 
+    <string name="pdf_specs_title">TECHNISCHE DATEN</string>
     <string name="pdf_parts_title">TEILE- &amp; FLÜSSIGKEITSDATEN</string>
     <string name="pdf_mods_title">FAHRZEUGUMBAUTEN &amp; TUNING</string>
     <string name="pdf_fuel_title">TANK- &amp; LADEPROTOKOLL</string>

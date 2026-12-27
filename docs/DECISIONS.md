@@ -551,4 +551,9 @@ changes, because a swipe that misses a drag handle would otherwise throw the sor
 `subgroup` from all of a vehicle's rows when its specs are saved there. An older server (up to 1.4.2) keeps both on the rows it
 doesn't touch and drops `subgroup` from a row whose value is changed there.
 
+**In the Service history report** a "Specifications" switch prints the Specs tab as it is (`SpecSheet`, the same groups and order), on by
+default like the other vehicle data sections and disabled without specs. `SpecReportRow` measures each line once for both the page
+count and the drawing. Values wrap (20 lines at most), a title is never left alone at the bottom of a page, and a group that goes on
+after a page break gets its title again.
+
 Not part of this: battery percentage from voltage (item 5).

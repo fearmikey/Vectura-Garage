@@ -48,6 +48,7 @@
     <string name="pdf_recall_item">• Campagne n° %1$s — Composant : %2$s</string>
     <string name="pdf_no_summary">Aucun résumé disponible.</string>
 
+    <string name="pdf_specs_title">CARACTÉRISTIQUES</string>
     <string name="pdf_parts_title">PIÈCES ET LIQUIDES</string>
     <string name="pdf_mods_title">AMÉLIORATIONS ET MODIFICATIONS</string>
     <string name="pdf_fuel_title">HISTORIQUE DES PLEINS ET RECHARGES</string>

@@ -50,6 +50,7 @@
     <string name="pdf_no_summary">کوئی خلاصہ فراہم نہیں کیا گیا۔</string>
 
     <!-- Sections and table headers -->
+    <string name="pdf_specs_title">تکنیکی خصوصیات</string>
     <string name="pdf_parts_title">پرزوں اور فلوئڈز کی خصوصیات</string>
     <string name="pdf_mods_title">گاڑی کے اپ گریڈز اور ترامیم</string>
     <string name="pdf_fuel_title">ایندھن اور چارجنگ کی تاریخ</string>

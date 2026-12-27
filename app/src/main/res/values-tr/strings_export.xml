@@ -13,6 +13,9 @@
     <string name="export_included_sections">DAHİL EDİLEN BÖLÜMLER</string>
     <string name="export_upgrades">Yükseltmeler ve modifikasyonlar</string>
     <string name="export_upgrades_desc">Özel parça, yükseltme ve aksesuar listesini ekle</string>
+    <string name="export_specs">Teknik özellikler</string>
+    <string name="export_specs_desc">Özellikler sekmesindeki her şeyi aynı gruplar ve sırayla ekle</string>
+    <string name="export_specs_none">Bu aracın teknik özelliği yok</string>
     <string name="export_parts">Parça ve sıvı bilgileri</string>
     <string name="export_parts_desc">Yağ viskozitesi, buji, lastik ölçüsü ve silecek bilgilerini ekle</string>
     <string name="export_recalls">Geri çağırma kampanyaları</string>

@@ -48,6 +48,7 @@
     <string name="pdf_recall_item">• Campanha nº %1$s — Componente: %2$s</string>
     <string name="pdf_no_summary">Nenhum resumo disponível.</string>
 
+    <string name="pdf_specs_title">FICHA TÉCNICA</string>
     <string name="pdf_parts_title">PEÇAS E FLUIDOS</string>
     <string name="pdf_mods_title">MELHORIAS E MODIFICAÇÕES</string>
     <string name="pdf_fuel_title">HISTÓRICO DE ABASTECIMENTOS E RECARGAS</string>

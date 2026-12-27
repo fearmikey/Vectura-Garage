@@ -14,6 +14,9 @@
     <string name="export_included_sections">ZAHRNUTÉ SEKCE</string>
     <string name="export_upgrades">Vylepšení a úpravy</string>
     <string name="export_upgrades_desc">Zahrnout seznam vlastních dílů, vylepšení a příslušenství</string>
+    <string name="export_specs">Technické parametry</string>
+    <string name="export_specs_desc">Zahrnout vše z karty Parametry ve stejných skupinách a pořadí</string>
+    <string name="export_specs_none">Toto vozidlo nemá žádné parametry</string>
     <string name="export_parts">Specifikace dílů a kapalin</string>
     <string name="export_parts_desc">Zahrnout přehled viskozity oleje, zapalovacích svíček, rozměru pneumatik a stěračů</string>
     <string name="export_recalls">Svolávací akce</string>

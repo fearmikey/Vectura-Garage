@@ -13,6 +13,9 @@
     <string name="export_included_sections">SECCIONES INCLUIDAS</string>
     <string name="export_upgrades">Mejoras y modificaciones</string>
     <string name="export_upgrades_desc">Incluir piezas, mejoras y accesorios personalizados</string>
+    <string name="export_specs">Especificaciones</string>
+    <string name="export_specs_desc">Incluir todo lo de la pestaña Ficha técnica, con los mismos grupos y orden</string>
+    <string name="export_specs_none">Este vehículo no tiene especificaciones</string>
     <string name="export_parts">Piezas y fluidos</string>
     <string name="export_parts_desc">Incluir viscosidad del aceite, bujías, medida de neumáticos y escobillas</string>
     <string name="export_recalls">Campañas de revisión</string>
