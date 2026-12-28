@@ -14,6 +14,9 @@
     <string name="export_included_sections">INCLUDED SECTIONS</string>
     <string name="export_upgrades">Upgrades &amp; Modifications</string>
     <string name="export_upgrades_desc">Include list of custom parts, upgrades, and accessories</string>
+    <string name="export_specs">Specifications</string>
+    <string name="export_specs_desc">Include everything on the Specs tab, in the same groups and order</string>
+    <string name="export_specs_none">This vehicle has no specs</string>
     <string name="export_parts">Parts &amp; Fluid Specifications</string>
     <string name="export_parts_desc">Include oil viscosity, spark plug, tire size &amp; wiper cheat sheet</string>
     <string name="export_recalls">Recall campaigns</string>

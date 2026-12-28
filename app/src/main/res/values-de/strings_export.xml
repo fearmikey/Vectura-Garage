@@ -13,6 +13,9 @@
     <string name="export_included_sections">ENTHALTENE ABSCHNITTE</string>
     <string name="export_upgrades">Upgrades &amp; Umbauten</string>
     <string name="export_upgrades_desc">Liste mit eigenen Teilen, Upgrades und Zubehör einfügen</string>
+    <string name="export_specs">Technische Daten</string>
+    <string name="export_specs_desc">Alles aus dem Tab „Daten“ in denselben Gruppen und derselben Reihenfolge einfügen</string>
+    <string name="export_specs_none">Für dieses Fahrzeug gibt es keine technischen Daten</string>
     <string name="export_parts">Teile- &amp; Flüssigkeitsangaben</string>
     <string name="export_parts_desc">Übersicht zu Ölviskosität, Zündkerzen, Reifengröße &amp; Wischern einfügen</string>
     <string name="export_recalls">Rückrufaktionen</string>

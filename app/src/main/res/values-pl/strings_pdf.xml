@@ -50,6 +50,7 @@
     <string name="pdf_recall_item">• Akcja nr %1$s — Podzespół: %2$s</string>
     <string name="pdf_no_summary">Brak opisu.</string>
 
+    <string name="pdf_specs_title">DANE TECHNICZNE</string>
     <string name="pdf_parts_title">CZĘŚCI I PŁYNY</string>
     <string name="pdf_mods_title">ULEPSZENIA I MODYFIKACJE</string>
     <string name="pdf_fuel_title">HISTORIA TANKOWAŃ I ŁADOWAŃ</string>

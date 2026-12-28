@@ -13,6 +13,9 @@
     <string name="export_included_sections">UWZGLĘDNIONE SEKCJE</string>
     <string name="export_upgrades">Ulepszenia i modyfikacje</string>
     <string name="export_upgrades_desc">Dołącz listę własnych części, ulepszeń i akcesoriów</string>
+    <string name="export_specs">Dane techniczne</string>
+    <string name="export_specs_desc">Dołącz wszystko z karty Dane, w tych samych grupach i kolejności</string>
+    <string name="export_specs_none">Ten pojazd nie ma danych technicznych</string>
     <string name="export_parts">Części i płyny</string>
     <string name="export_parts_desc">Dołącz lepkość oleju, świece, rozmiar opon i wycieraczki</string>
     <string name="export_recalls">Akcje przywoławcze</string>

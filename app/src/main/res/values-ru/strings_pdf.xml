@@ -50,6 +50,7 @@
     <string name="pdf_recall_item">• Кампания № %1$s — Узел: %2$s</string>
     <string name="pdf_no_summary">Описание отсутствует.</string>
 
+    <string name="pdf_specs_title">ХАРАКТЕРИСТИКИ</string>
     <string name="pdf_parts_title">ЗАПЧАСТИ И ЖИДКОСТИ</string>
     <string name="pdf_mods_title">ДОРАБОТКИ И ТЮНИНГ</string>
     <string name="pdf_fuel_title">ИСТОРИЯ ЗАПРАВОК И ЗАРЯДОК</string>

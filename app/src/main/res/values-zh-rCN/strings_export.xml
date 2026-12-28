@@ -14,6 +14,9 @@
     <string name="export_included_sections">包含的部分</string>
     <string name="export_upgrades">升级与改装</string>
     <string name="export_upgrades_desc">包含个性化配件、升级和附件列表</string>
+    <string name="export_specs">规格参数</string>
+    <string name="export_specs_desc">包含“规格”标签页的全部内容，分组和顺序相同</string>
+    <string name="export_specs_none">此车辆没有规格</string>
     <string name="export_parts">配件与油液规格</string>
     <string name="export_parts_desc">包含机油粘度、火花塞、轮胎规格和雨刮速查表</string>
     <string name="export_recalls">召回活动</string>

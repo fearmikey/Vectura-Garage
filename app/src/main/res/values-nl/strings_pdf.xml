@@ -46,6 +46,7 @@
     <string name="pdf_recall_item">• Actie nr. %1$s — Onderdeel: %2$s</string>
     <string name="pdf_no_summary">Geen samenvatting beschikbaar.</string>
 
+    <string name="pdf_specs_title">SPECIFICATIES</string>
     <string name="pdf_parts_title">ONDERDELEN EN VLOEISTOFFEN</string>
     <string name="pdf_mods_title">VERBETERINGEN EN AANPASSINGEN</string>
     <string name="pdf_fuel_title">TANK- EN LAADGESCHIEDENIS</string>

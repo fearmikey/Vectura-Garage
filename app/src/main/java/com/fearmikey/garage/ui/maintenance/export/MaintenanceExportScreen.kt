@@ -94,6 +94,8 @@ import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
+import com.fearmikey.garage.ui.vehicle.SpecPresets
+import com.fearmikey.garage.ui.vehicle.SpecSheet
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
 import com.fearmikey.garage.ui.util.labelRes
@@ -141,6 +143,7 @@ fun MaintenanceExportScreen(
     LaunchedEffect(
         uiState.includeMods,
         uiState.includePartsSpecs,
+        uiState.includeSpecs,
         uiState.includeRecalls,
         uiState.includeFuel,
         uiState.includeResaleSummary,
@@ -306,6 +309,16 @@ fun MaintenanceExportScreen(
                             checked = uiState.includeMods,
                             onCheckedChange = viewModel::toggleIncludeMods,
                             enabled = !generating,
+                        )
+
+                        HorizontalDivider()
+
+                        OptionSwitchRow(
+                            title = stringResource(R.string.export_specs),
+                            description = stringResource(if (uiState.hasSpecs) R.string.export_specs_desc else R.string.export_specs_none),
+                            checked = uiState.includeSpecs && uiState.hasSpecs,
+                            onCheckedChange = viewModel::toggleIncludeSpecs,
+                            enabled = !generating && uiState.hasSpecs,
                         )
 
                         HorizontalDivider()
@@ -730,6 +743,7 @@ suspend fun generatePdf(
         unitSystem = uiState.unitSystem,
         includeMods = uiState.includeMods,
         includePartsSpecs = uiState.includePartsSpecs,
+        includeSpecs = uiState.includeSpecs,
         includeRecalls = uiState.includeRecalls,
         includeFuel = uiState.includeFuel,
         includeResaleSummary = uiState.includeResaleSummary,
@@ -769,6 +783,7 @@ internal suspend fun generatePdf(
     unitSystem: UnitSystem = UnitSystem.IMPERIAL,
     includeMods: Boolean = true,
     includePartsSpecs: Boolean = true,
+    includeSpecs: Boolean = true,
     includeRecalls: Boolean = true,
     includeFuel: Boolean = false,
     includeResaleSummary: Boolean = false,
@@ -949,6 +964,13 @@ internal suspend fun generatePdf(
         documents?.insuranceExpiration?.let { str(R.string.pdf_insurance_expires, it.toDisplayDate()) },
     ).joinToString("   ·   ")
 
+    val specRows = if (includeSpecs && specs != null && !specs.isEmpty()) {
+        val groupByLabel = SpecPresets.groupByLabel(SpecPresets.translations(context))
+        SpecReportRow.of(SpecSheet.groups(specs, unitSystem, vehicle.isMotorcycle, groupByLabel, ::str), labelPaint = recallNotePaint, printWidth = printWidth)
+    } else {
+        emptyList()
+    }
+
     val serviceRecords = ServiceHistoryReport.tableOrder(maintenanceRecords)
 
     // --- PASS 1: Calculate total pages ---
@@ -987,6 +1009,16 @@ internal suspend fun generatePdf(
             }
             calcY += 8f
         }
+    }
+
+    if (specRows.isNotEmpty()) {
+        checkCalcOverflow(80f)
+        calcY += 22f
+        for (row in specRows) {
+            if (checkCalcOverflow(row.neededHeight)) row.repeatedTitle?.let { calcY += it.height }
+            calcY += row.height
+        }
+        calcY += 18f
     }
 
     if (includePartsSpecs && parts != null && !parts.isEmpty()) {
@@ -1413,6 +1445,29 @@ internal suspend fun generatePdf(
             }
             yPos += 8f
         }
+    }
+
+    // --- 4.5. SPECIFICATIONS (the Specs tab) ---
+    if (specRows.isNotEmpty()) {
+        checkPageOverflow(80f)
+        yPos += 6f
+
+        canvas.drawText(str(R.string.pdf_specs_title), marginLeft, yPos, sectionTitlePaint)
+        yPos += 4f
+        canvas.drawLine(marginLeft, yPos, marginRight, yPos, Paint().apply { color = colorSlate200; strokeWidth = 1f })
+        yPos += 12f
+
+        val specLinePaint = Paint().apply { color = colorSlate100; strokeWidth = 0.8f }
+        fun drawSpecRow(row: SpecReportRow) {
+            canvas.withTranslation(marginLeft, yPos) { row.draw(this, printWidth, specLinePaint) }
+            yPos += row.height
+        }
+        for (row in specRows) {
+            // A group that goes on after a page break gets its title again.
+            if (checkPageOverflow(row.neededHeight)) row.repeatedTitle?.let(::drawSpecRow)
+            drawSpecRow(row)
+        }
+        yPos += 18f
     }
 
     // --- 5. PARTS & FLUID SPECIFICATIONS ---

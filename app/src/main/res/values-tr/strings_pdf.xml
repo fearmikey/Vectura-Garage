@@ -46,6 +46,7 @@
     <string name="pdf_recall_item">• Kampanya no. %1$s — Parça: %2$s</string>
     <string name="pdf_no_summary">Özet bilgisi yok.</string>
 
+    <string name="pdf_specs_title">TEKNİK ÖZELLİKLER</string>
     <string name="pdf_parts_title">PARÇA VE SIVI ÖZELLİKLERİ</string>
     <string name="pdf_mods_title">ARAÇ GELİŞTİRMELERİ VE MODİFİKASYONLAR</string>
     <string name="pdf_fuel_title">YAKIT VE ŞARJ GEÇMİŞİ</string>

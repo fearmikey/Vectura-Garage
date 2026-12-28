@@ -59,6 +59,8 @@ data class ExportUiState(
     val unitSystem: UnitSystem = UnitSystem.IMPERIAL,
     val includeMods: Boolean = true,
     val includePartsSpecs: Boolean = true,
+    /** The Specs tab's groups, subgroups and rows. */
+    val includeSpecs: Boolean = true,
     val includeRecalls: Boolean = true,
     val includeFuel: Boolean = false,
     /** Resale extras (care investment card, resale subtitle); off for a plain service history. */
@@ -77,6 +79,10 @@ data class ExportUiState(
     /** Photos and PDFs the report can print; the switch is disabled when there are none. */
     val printableReceiptCount: Int
         get() = receipts.count { it.isSupported && it.exists }
+
+    /** The switch is disabled when the Specs tab is empty. */
+    val hasSpecs: Boolean
+        get() = specs?.isEmpty() == false
 
     val printsReceipts: Boolean
         get() = includeReceipts && (printableReceiptCount > 0)
@@ -119,6 +125,7 @@ private data class OptionDetails(
     val unitSystem: UnitSystem,
     val includeMods: Boolean,
     val includePartsSpecs: Boolean,
+    val includeSpecs: Boolean,
     val includeRecalls: Boolean,
     val includeFuel: Boolean,
     val includeResaleSummary: Boolean,
@@ -144,6 +151,7 @@ class MaintenanceExportViewModel @Inject constructor(
 
     private val _includeMods = MutableStateFlow(true)
     private val _includePartsSpecs = MutableStateFlow(true)
+    private val _includeSpecs = MutableStateFlow(true)
     private val _includeRecalls = MutableStateFlow(true)
     private val _includeFuel = MutableStateFlow(false)
     private val _includeResaleSummary = MutableStateFlow(false)
@@ -194,6 +202,7 @@ class MaintenanceExportViewModel @Inject constructor(
         _includeFuel,
         _includeResaleSummary,
         _includeReceipts,
+        _includeSpecs,
     ) { array ->
         OptionDetails(
             currency = array[0] as AppCurrency,
@@ -204,6 +213,7 @@ class MaintenanceExportViewModel @Inject constructor(
             includeFuel = array[5] as Boolean,
             includeResaleSummary = array[6] as Boolean,
             includeReceipts = array[7] as Boolean,
+            includeSpecs = array[8] as Boolean,
         )
     }
 
@@ -239,6 +249,7 @@ class MaintenanceExportViewModel @Inject constructor(
             unitSystem = options.unitSystem,
             includeMods = options.includeMods,
             includePartsSpecs = options.includePartsSpecs,
+            includeSpecs = options.includeSpecs,
             includeRecalls = options.includeRecalls,
             includeFuel = options.includeFuel,
             includeResaleSummary = options.includeResaleSummary,
@@ -254,6 +265,10 @@ class MaintenanceExportViewModel @Inject constructor(
 
     fun toggleIncludePartsSpecs(enabled: Boolean) {
         _includePartsSpecs.value = enabled
+    }
+
+    fun toggleIncludeSpecs(enabled: Boolean) {
+        _includeSpecs.value = enabled
     }
 
     fun toggleIncludeRecalls(enabled: Boolean) {

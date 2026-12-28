@@ -336,11 +336,19 @@ class MaintenanceExportViewModelTest {
         assertTrue(viewModel.uiState.value.includeMods)
         assertEquals(725.0, viewModel.uiState.value.totalCareInvestment, 0.01)
 
+        // Specifications are on by default and only offered when the Specs tab has something (#168).
+        assertTrue(viewModel.uiState.value.includeSpecs)
+        assertTrue(viewModel.uiState.value.hasSpecs)
+        assertFalse(viewModel.uiState.value.copy(specs = VehicleSpecs(vehicleId = 1L)).hasSpecs)
+        assertFalse(viewModel.uiState.value.copy(specs = null).hasSpecs)
+        viewModel.toggleIncludeSpecs(false)
+
         assertFalse(viewModel.uiState.value.includeResaleSummary)
         viewModel.toggleIncludeResaleSummary(true)
         viewModel.toggleIncludeMods(false)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.includeResaleSummary)
+        assertFalse(viewModel.uiState.value.includeSpecs)
 
         assertFalse(viewModel.uiState.value.includeMods)
         assertEquals(0.0, viewModel.uiState.value.totalModificationCost, 0.01)

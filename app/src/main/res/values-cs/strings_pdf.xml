@@ -62,6 +62,7 @@
     <string name="pdf_no_summary">Popis není k dispozici.</string>
 
     <!-- Sections and table headers -->
+    <string name="pdf_specs_title">TECHNICKÉ PARAMETRY</string>
     <string name="pdf_parts_title">SPECIFIKACE DÍLŮ A KAPALIN</string>
     <string name="pdf_mods_title">VYLEPŠENÍ A ÚPRAVY VOZIDLA</string>
     <string name="pdf_fuel_title">HISTORIE TANKOVÁNÍ A NABÍJENÍ</string>

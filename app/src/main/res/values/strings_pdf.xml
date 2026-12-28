@@ -58,6 +58,7 @@
     <string name="pdf_no_summary">No summary details provided.</string>
 
     <!-- Sections and table headers -->
+    <string name="pdf_specs_title">SPECIFICATIONS</string>
     <string name="pdf_parts_title">PARTS &amp; FLUID SPECIFICATIONS</string>
     <string name="pdf_mods_title">VEHICLE UPGRADES &amp; MODIFICATIONS</string>
     <string name="pdf_fuel_title">FUEL &amp; CHARGING HISTORY LOG</string>
