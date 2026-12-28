@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Wersja %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Wcześniejsze aktualizacje (%1$s) są w „%2$s”.</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Zużycie w km/l</string>
+    <string name="whats_new_190_fuel_desc">Przy jednostkach metrycznych pokazuj zużycie w km/l zamiast l/100 km.</string>
+    <string name="whats_new_190_receipts_title">Paragony w raporcie</string>
+    <string name="whats_new_190_receipts_desc">Dodaj do PDF z historią serwisową paragony dołączone do wpisów.</string>
+    <string name="whats_new_190_your_title">Własne grupy parametrów</string>
+    <string name="whats_new_190_your_desc">Twórz własne grupy i podgrupy w edycji parametrów.</string>
+    <string name="whats_new_190_specs_title">Parametry w raporcie</string>
+    <string name="whats_new_190_specs_desc">Dodaj całą kartę Parametry do PDF z historią serwisową.</string>
+    <string name="whats_new_190_put_title">Parametry w Twojej kolejności</string>
+    <string name="whats_new_190_put_desc">Przeciągnij parametr za uchwyt lub użyj Przenieś w górę i w dół.</string>
+    <string name="whats_new_190_edit_title">Edycja parametrów w grupach</string>
+    <string name="whats_new_190_edit_desc">Edycja parametrów pokazuje je teraz w tych samych grupach co karta Parametry.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Raport przebiegu</string>
     <string name="whats_new_180_mileage_desc">Kilometry służbowe, medyczne i charytatywne za dowolny okres, do udostępnienia jako CSV lub PDF.</string>

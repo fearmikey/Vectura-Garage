@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">ورژن %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">پچھلی اپڈیٹس (%1$s) “%2$s” میں ہیں۔</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">km/L میں ایندھن کی بچت</string>
+    <string name="whats_new_190_fuel_desc">میٹرک اکائیوں کے ساتھ ایندھن کی بچت L/100 km کے بجائے km/L میں دکھائیں۔</string>
+    <string name="whats_new_190_receipts_title">رپورٹ میں رسیدیں</string>
+    <string name="whats_new_190_receipts_desc">سروس ریکارڈز کے ساتھ لگی رسیدیں سروس ہسٹری PDF میں شامل کریں۔</string>
+    <string name="whats_new_190_your_title">اپنے اسپیک گروپ</string>
+    <string name="whats_new_190_your_desc">اسپیکس میں ترمیم میں اپنے گروپ اور ذیلی گروپ بنائیں۔</string>
+    <string name="whats_new_190_specs_title">رپورٹ میں اسپیکس</string>
+    <string name="whats_new_190_specs_desc">اسپیکس ٹیب کی ہر چیز سروس ہسٹری PDF میں شامل کریں۔</string>
+    <string name="whats_new_190_put_title">اپنی ترتیب میں اسپیکس</string>
+    <string name="whats_new_190_put_desc">کسی اسپیک کو ہینڈل سے گھسیٹیں یا اوپر اور نیچے منتقل کریں استعمال کریں۔</string>
+    <string name="whats_new_190_edit_title">گروپ والا ایڈیٹر</string>
+    <string name="whats_new_190_edit_desc">اسپیکس میں ترمیم اب وہی گروپ دکھاتا ہے جو اسپیکس ٹیب میں ہیں۔</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">مائلیج رپورٹ</string>
     <string name="whats_new_180_mileage_desc">کسی بھی مدت کے کاروباری، طبی اور خیراتی سفر کا فاصلہ CSV یا PDF کے طور پر شیئر کریں۔</string>

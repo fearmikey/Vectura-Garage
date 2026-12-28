@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Verze %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Starší aktualizace (%1$s) najdete pod „%2$s“.</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Spotřeba v km/l</string>
+    <string name="whats_new_190_fuel_desc">S metrickými jednotkami lze spotřebu zobrazit v km/l místo l/100 km.</string>
+    <string name="whats_new_190_receipts_title">Účtenky v přehledu</string>
+    <string name="whats_new_190_receipts_desc">Přidejte do PDF se servisní historií účtenky připojené k servisním záznamům.</string>
+    <string name="whats_new_190_your_title">Vlastní skupiny parametrů</string>
+    <string name="whats_new_190_your_desc">V úpravě parametrů si vytvořte vlastní skupiny a podskupiny.</string>
+    <string name="whats_new_190_specs_title">Parametry v přehledu</string>
+    <string name="whats_new_190_specs_desc">Přidejte do PDF se servisní historií vše z karty Parametry.</string>
+    <string name="whats_new_190_put_title">Parametry ve vašem pořadí</string>
+    <string name="whats_new_190_put_desc">Přetáhněte parametr za úchyt nebo použijte Posunout nahoru a dolů.</string>
+    <string name="whats_new_190_edit_title">Úprava parametrů po skupinách</string>
+    <string name="whats_new_190_edit_desc">Úprava parametrů teď ukazuje parametry ve stejných skupinách jako karta Parametry.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Přehled jízd</string>
     <string name="whats_new_180_mileage_desc">Služební, zdravotní a charitativní kilometry za libovolné období, sdílené jako CSV nebo PDF.</string>

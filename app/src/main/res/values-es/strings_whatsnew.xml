@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Versión %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Las actualizaciones anteriores (%1$s) están en «%2$s».</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Consumo en km/L</string>
+    <string name="whats_new_190_fuel_desc">Con unidades métricas, muestra el consumo en km/L en lugar de L/100 km.</string>
+    <string name="whats_new_190_receipts_title">Recibos en el informe</string>
+    <string name="whats_new_190_receipts_desc">Añade al PDF del historial los recibos adjuntos a tus registros de mantenimiento.</string>
+    <string name="whats_new_190_your_title">Tus propios grupos de datos</string>
+    <string name="whats_new_190_your_desc">Crea tus propios grupos y subgrupos en Editar datos técnicos.</string>
+    <string name="whats_new_190_specs_title">Datos técnicos en el informe</string>
+    <string name="whats_new_190_specs_desc">Añade todo lo de la pestaña Datos técnicos al PDF del historial.</string>
+    <string name="whats_new_190_put_title">Datos en tu orden</string>
+    <string name="whats_new_190_put_desc">Arrastra un dato por su asa o usa Subir y Bajar para ordenarlos a tu gusto.</string>
+    <string name="whats_new_190_edit_title">Editor agrupado</string>
+    <string name="whats_new_190_edit_desc">Editar datos técnicos muestra ahora tus datos en los mismos grupos que la pestaña.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Informe de kilometraje</string>
     <string name="whats_new_180_mileage_desc">Distancia de negocios, médica y benéfica de cualquier periodo, para compartir en CSV o PDF.</string>

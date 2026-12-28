@@ -1,0 +1,5 @@
+• Fuel economy in km/L (metric units)
+• Receipts and specifications in the Service history report
+• Your own spec groups and subgroups, in your own order
+• Edit Specs grouped like the Specs tab
+• Fixed: clear message when the sync address opens a web page instead of the server

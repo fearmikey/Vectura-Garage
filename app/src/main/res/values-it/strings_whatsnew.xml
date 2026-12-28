@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Versione %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Gli aggiornamenti precedenti (%1$s) sono in «%2$s».</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Consumo in km/L</string>
+    <string name="whats_new_190_fuel_desc">Con le unità metriche, mostra il consumo in km/L invece di L/100 km.</string>
+    <string name="whats_new_190_receipts_title">Ricevute nel report</string>
+    <string name="whats_new_190_receipts_desc">Aggiungi al PDF dello storico le ricevute allegate alle manutenzioni.</string>
+    <string name="whats_new_190_your_title">Gruppi di specifiche personali</string>
+    <string name="whats_new_190_your_desc">Crea gruppi e sottogruppi personali in Modifica specifiche.</string>
+    <string name="whats_new_190_specs_title">Specifiche nel report</string>
+    <string name="whats_new_190_specs_desc">Aggiungi tutta la scheda Specifiche al PDF dello storico.</string>
+    <string name="whats_new_190_put_title">Specifiche nel tuo ordine</string>
+    <string name="whats_new_190_put_desc">Trascina una specifica dalla maniglia o usa Sposta su e Sposta giù.</string>
+    <string name="whats_new_190_edit_title">Editor raggruppato</string>
+    <string name="whats_new_190_edit_desc">Modifica specifiche ora mostra le specifiche negli stessi gruppi della scheda.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Report chilometri</string>
     <string name="whats_new_180_mileage_desc">Chilometri di lavoro, medici e di beneficenza per qualsiasi periodo, da condividere in CSV o PDF.</string>

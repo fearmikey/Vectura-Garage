@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">版本 %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">更早的更新（%1$s）请见“%2$s”。</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">以 km/L 显示油耗</string>
+    <string name="whats_new_190_fuel_desc">使用公制单位时，可将油耗显示为 km/L，而不是 L/100 km。</string>
+    <string name="whats_new_190_receipts_title">报告中包含收据</string>
+    <string name="whats_new_190_receipts_desc">将保养记录所附的收据加入保养记录 PDF。</string>
+    <string name="whats_new_190_your_title">自定义参数分组</string>
+    <string name="whats_new_190_your_desc">在“编辑参数”中创建自己的分组和子分组。</string>
+    <string name="whats_new_190_specs_title">报告中包含参数</string>
+    <string name="whats_new_190_specs_desc">将“参数”标签页的全部内容加入保养记录 PDF。</string>
+    <string name="whats_new_190_put_title">按你的顺序排列参数</string>
+    <string name="whats_new_190_put_desc">拖动参数的手柄，或使用“上移”和“下移”调整顺序。</string>
+    <string name="whats_new_190_edit_title">分组的参数编辑器</string>
+    <string name="whats_new_190_edit_desc">“编辑参数”现在按与“参数”标签页相同的分组显示。</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">里程报告</string>
     <string name="whats_new_180_mileage_desc">查看任意时间段的商务、医疗和慈善里程，并以 CSV 或 PDF 分享。</string>

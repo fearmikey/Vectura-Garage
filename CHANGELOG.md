@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-28
+
 ### Added
 
 * **Fuel Economy in km/L:** With Metric units, Settings › User Preferences has a "Fuel Economy" choice: L/100km (as before, the default) or km/L. It applies to the Fuel tab, trend charts, vehicle cards, fleet overview, GPS consumption and the Log fuel widget, and a higher km/L counts as better in the trends. Imperial and UK units keep mpg. The choice syncs with Vectura Garage Server versions that support it; older servers keep syncing everything else (#167).

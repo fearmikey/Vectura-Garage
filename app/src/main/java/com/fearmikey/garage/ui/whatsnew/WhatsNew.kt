@@ -75,6 +75,19 @@ object WhatsNew {
     const val MAX_VERSIONS_SHOWN = 2
 
     val entries: List<WhatsNewEntry> = listOf(
+        // whatsnew:begin 1.9.0
+        WhatsNewEntry(
+            versionName = "1.9.0",
+            items = listOf(
+                WhatsNewItem(Icons.Filled.LocalGasStation, R.string.whats_new_190_fuel_title, R.string.whats_new_190_fuel_desc),
+                WhatsNewItem(Icons.Filled.PictureAsPdf, R.string.whats_new_190_receipts_title, R.string.whats_new_190_receipts_desc),
+                WhatsNewItem(Icons.Filled.Tune, R.string.whats_new_190_your_title, R.string.whats_new_190_your_desc),
+                WhatsNewItem(Icons.Filled.PictureAsPdf, R.string.whats_new_190_specs_title, R.string.whats_new_190_specs_desc),
+                WhatsNewItem(Icons.Filled.Tune, R.string.whats_new_190_put_title, R.string.whats_new_190_put_desc),
+                WhatsNewItem(Icons.Filled.EditNote, R.string.whats_new_190_edit_title, R.string.whats_new_190_edit_desc),
+            ),
+        ),
+        // whatsnew:end 1.9.0
         // whatsnew:begin 1.8.0
         WhatsNewEntry(
             versionName = "1.8.0",

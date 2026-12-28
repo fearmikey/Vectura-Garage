@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Version %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Earlier updates (%1$s) are under “%2$s”.</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Fuel economy in km/L</string>
+    <string name="whats_new_190_fuel_desc">With metric units, show fuel economy as km/L instead of L/100 km.</string>
+    <string name="whats_new_190_receipts_title">Receipts in the report</string>
+    <string name="whats_new_190_receipts_desc">Add the receipts attached to your service records to the Service history PDF.</string>
+    <string name="whats_new_190_your_title">Your own spec groups</string>
+    <string name="whats_new_190_your_desc">Make your own spec groups and subgroups in Edit Specs.</string>
+    <string name="whats_new_190_specs_title">Specs in the report</string>
+    <string name="whats_new_190_specs_desc">Add everything on the Specs tab to the Service history PDF.</string>
+    <string name="whats_new_190_put_title">Specs in your order</string>
+    <string name="whats_new_190_put_desc">Drag a spec by its handle, or use Move up and Move down, to put specs in your order.</string>
+    <string name="whats_new_190_edit_title">Grouped spec editor</string>
+    <string name="whats_new_190_edit_desc">Edit Specs now shows your specs in the same groups as the Specs tab.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Mileage report</string>
     <string name="whats_new_180_mileage_desc">See business, medical and charity miles for any period, and share them as a CSV or PDF.</string>

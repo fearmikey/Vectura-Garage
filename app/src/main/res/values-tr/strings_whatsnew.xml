@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Sürüm %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Önceki güncellemeler (%1$s) “%2$s” altında.</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Yakıt tüketimi km/L</string>
+    <string name="whats_new_190_fuel_desc">Metrik birimlerde tüketimi L/100 km yerine km/L olarak gösterin.</string>
+    <string name="whats_new_190_receipts_title">Raporda fişler</string>
+    <string name="whats_new_190_receipts_desc">Servis kayıtlarınıza ekli fişleri servis geçmişi PDF’ine ekleyin.</string>
+    <string name="whats_new_190_your_title">Kendi özellik gruplarınız</string>
+    <string name="whats_new_190_your_desc">Özellikleri düzenle ekranında kendi grup ve alt gruplarınızı oluşturun.</string>
+    <string name="whats_new_190_specs_title">Raporda özellikler</string>
+    <string name="whats_new_190_specs_desc">Özellikler sekmesindeki her şeyi servis geçmişi PDF’ine ekleyin.</string>
+    <string name="whats_new_190_put_title">Kendi sıranızla özellikler</string>
+    <string name="whats_new_190_put_desc">Bir özelliği tutamacından sürükleyin veya Yukarı taşı ve Aşağı taşı’yı kullanın.</string>
+    <string name="whats_new_190_edit_title">Gruplu özellik düzenleyici</string>
+    <string name="whats_new_190_edit_desc">Özellikleri düzenle artık Özellikler sekmesiyle aynı grupları gösteriyor.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Kilometre raporu</string>
     <string name="whats_new_180_mileage_desc">Herhangi bir dönem için iş, sağlık ve bağış amaçlı mesafeleri CSV veya PDF olarak paylaşın.</string>
