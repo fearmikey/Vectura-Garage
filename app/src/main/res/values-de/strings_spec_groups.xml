@@ -18,4 +18,8 @@
     <string name="spec_move_down">Nach unten</string>
     <string name="spec_move_to_group">In Gruppe verschieben</string>
     <string name="spec_reorder">Zum Sortieren ziehen: %1$s</string>
+    <plurals name="spec_group_filled">
+        <item quantity="one">%d ausgefüllt</item>
+        <item quantity="other">%d ausgefüllt</item>
+    </plurals>
 </resources>

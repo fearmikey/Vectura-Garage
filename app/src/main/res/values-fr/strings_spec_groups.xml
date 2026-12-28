@@ -18,4 +18,9 @@
     <string name="spec_move_down">Descendre</string>
     <string name="spec_move_to_group">Déplacer vers un groupe</string>
     <string name="spec_reorder">Faire glisser pour déplacer %1$s</string>
+    <plurals name="spec_group_filled">
+        <item quantity="one">%d renseignée</item>
+        <item quantity="many">%d renseignées</item>
+        <item quantity="other">%d renseignées</item>
+    </plurals>
 </resources>

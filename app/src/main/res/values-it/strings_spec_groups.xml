@@ -18,4 +18,9 @@
     <string name="spec_move_down">Sposta giù</string>
     <string name="spec_move_to_group">Sposta in un gruppo</string>
     <string name="spec_reorder">Trascina per riordinare %1$s</string>
+    <plurals name="spec_group_filled">
+        <item quantity="one">%d compilata</item>
+        <item quantity="many">%d compilate</item>
+        <item quantity="other">%d compilate</item>
+    </plurals>
 </resources>

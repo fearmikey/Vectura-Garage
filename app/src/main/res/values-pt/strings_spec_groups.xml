@@ -18,4 +18,9 @@
     <string name="spec_move_down">Mover para baixo</string>
     <string name="spec_move_to_group">Mover para um grupo</string>
     <string name="spec_reorder">Arraste para reordenar %1$s</string>
+    <plurals name="spec_group_filled">
+        <item quantity="one">%d preenchida</item>
+        <item quantity="many">%d preenchidas</item>
+        <item quantity="other">%d preenchidas</item>
+    </plurals>
 </resources>

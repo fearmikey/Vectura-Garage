@@ -18,4 +18,10 @@
     <string name="spec_move_down">Przesuń w dół</string>
     <string name="spec_move_to_group">Przenieś do grupy</string>
     <string name="spec_reorder">Przeciągnij, aby zmienić kolejność: %1$s</string>
+    <plurals name="spec_group_filled">
+        <item quantity="one">%d wypełniona</item>
+        <item quantity="few">%d wypełnione</item>
+        <item quantity="many">%d wypełnionych</item>
+        <item quantity="other">%d wypełnionej</item>
+    </plurals>
 </resources>

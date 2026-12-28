@@ -1,6 +1,7 @@
 package com.fearmikey.garage.ui.vehicle
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -9,8 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -25,6 +28,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -58,11 +63,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -80,7 +88,7 @@ import com.fearmikey.garage.ui.components.verticalScrollbar
 import com.fearmikey.garage.ui.util.UnitSystem
 
 /** One editable standard spec field: how to read it from and write it into [VehicleSpecs]. */
-private data class EditableSpecField(
+internal data class EditableSpecField(
     @StringRes val labelRes: Int,
     val get: (VehicleSpecs) -> String?,
     val set: (VehicleSpecs, String) -> VehicleSpecs,
@@ -122,7 +130,7 @@ private val editableSpecFields: Map<String, List<EditableSpecField>> = mapOf(
 )
 
 /** One entry of the editor's list. [key] is unique and stable, so fields keep their focus when rows move. */
-private sealed interface EditorItem {
+internal sealed interface EditorItem {
     val key: String
 
     data class GroupHeader(val group: String) : EditorItem {
@@ -151,12 +159,14 @@ private fun groupItemKey(group: String) = "group:$group"
 private fun subgroupItemKey(group: String, subgroup: String) = "subgroup:$group\n$subgroup"
 private fun specItemKey(id: Long) = "spec:$id"
 
-private fun editorItems(rows: List<SpecRow>): List<EditorItem> {
+/** The editor's list: every group's header, and what is in the groups of [openGroups] (issue #176). */
+internal fun editorItems(rows: List<SpecRow>, openGroups: Set<String>): List<EditorItem> {
     val sections = SpecRows.sections(rows).associateBy { it.group }
     return SpecLayout.groupOrder(rows.map { it.group }).flatMap { group ->
         val blocks = sections[group]?.blocks.orEmpty()
         buildList {
             add(EditorItem.GroupHeader(group))
+            if (group !in openGroups) return@buildList
             editableSpecFields[group].orEmpty().forEach { add(EditorItem.Field(it)) }
             if (group == SpecLayout.MANUFACTURING) return@buildList
             blocks.filter { it.subgroup == null }.flatMap { it.rows }.forEach { add(EditorItem.Spec(it)) }
@@ -170,6 +180,11 @@ private fun editorItems(rows: List<SpecRow>): List<EditorItem> {
         }
     }
 }
+
+/** How many specs of [group] have a value: its standard fields in [fields] and its custom [rows]. */
+internal fun filledSpecCount(group: String, fields: VehicleSpecs, rows: List<SpecRow>): Int =
+    editableSpecFields[group].orEmpty().count { !it.get(fields).isNullOrBlank() } +
+        rows.count { it.group == group && it.spec.value.isNotBlank() }
 
 /** The dialog open over the editor, if any. */
 private sealed interface EditorDialog {
@@ -191,6 +206,7 @@ private fun specGroupTitle(group: String): String =
 /**
  * The Specs editor. It shows the Specs tab's groups in the tab's order, each with its standard fields and custom
  * rows, which can be reordered, moved between groups and put in groups and subgroups of the user's own (issue #168).
+ * Every group starts closed and opens with a tap on its header (issue #176); which ones are open isn't stored.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -213,7 +229,9 @@ internal fun EditSpecsSheet(
     var scrollToKey by remember { mutableStateOf<String?>(null) }
     var showSuggestions by rememberSaveable { mutableStateOf(SpecPresets.expandedByDefault(isMotorcycle, isElectric)) }
 
-    val items = remember(rows) { editorItems(rows) }
+    var openGroups by rememberSaveable { mutableStateOf(emptySet<String>()) }
+
+    val items = remember(rows, openGroups) { editorItems(rows, openGroups) }
     val listState = rememberLazyListState()
     val drag = rememberSpecDragState(listState, block = { SpecRows.block(rows, it) }) { id, target -> rows = SpecRows.reorder(rows, id, target) }
     // A field typed in and cleared again counts as unchanged.
@@ -244,7 +262,17 @@ internal fun EditSpecsSheet(
                 }
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     when (item) {
-                        is EditorItem.GroupHeader -> GroupHeader(item.group, onDialog = { dialog = it })
+                        is EditorItem.GroupHeader -> GroupHeader(
+                            group = item.group,
+                            isOpen = item.group in openGroups,
+                            filledCount = filledSpecCount(item.group, fields, rows),
+                            onToggle = {
+                                // A row being dragged with another finger leaves the list when its group closes.
+                                drag.stop()
+                                openGroups = if (item.group in openGroups) openGroups - item.group else openGroups + item.group
+                            },
+                            onDialog = { dialog = it },
+                        )
                         is EditorItem.Field -> StandardField(item.field, fields, unitSystem, isMotorcycle) { fields = it }
                         is EditorItem.SubgroupHeader -> SubgroupHeader(item.group, item.subgroup, onDialog = { dialog = it })
                         is EditorItem.Spec -> {
@@ -316,9 +344,11 @@ internal fun EditSpecsSheet(
     EditorDialogs(
         dialog = dialog,
         rows = rows,
+        openGroups = openGroups,
         onDialog = { dialog = it },
-        onRows = { changed, scrollTo ->
+        onRows = { changed, open, scrollTo ->
             rows = changed
+            openGroups = open
             scrollToKey = scrollTo
             dialog = null
         },
@@ -364,16 +394,48 @@ private fun EditorIntro(showSuggestions: Boolean, onToggleSuggestions: () -> Uni
     }
 }
 
+/** A group's title and how much of it is filled in. A tap opens or closes the group. */
 @Composable
-private fun GroupHeader(group: String, onDialog: (EditorDialog) -> Unit) {
+private fun GroupHeader(
+    group: String,
+    isOpen: Boolean,
+    filledCount: Int,
+    onToggle: () -> Unit,
+    onDialog: (EditorDialog) -> Unit,
+) {
     val title = specGroupTitle(group)
+    val toggleLabel = stringResource(if (isOpen) R.string.cost_collapse else R.string.cost_expand)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f).padding(vertical = 8.dp).semantics { heading() },
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .weight(1f)
+                .clickable(onClickLabel = toggleLabel, role = Role.Button, onClick = onToggle)
+                // TalkBack says "expanded" or "collapsed" from these.
+                .semantics {
+                    if (isOpen) collapse { onToggle(); true } else expand { onToggle(); true }
+                }
+                .heightIn(min = 48.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    pluralStringResource(R.plurals.spec_group_filled, filledCount, filledCount),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                if (isOpen) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (group != SpecLayout.MANUFACTURING) {
             OverflowMenu(title) { close ->
                 MenuItem(R.string.spec_subgroup_add) { close(); onDialog(EditorDialog.AddSubgroup(group)) }
@@ -382,6 +444,9 @@ private fun GroupHeader(group: String, onDialog: (EditorDialog) -> Unit) {
                     MenuItem(R.string.spec_group_delete) { close(); onDialog(EditorDialog.DeleteGroup(group)) }
                 }
             }
+        } else {
+            // Keeps the arrows of all groups in one column.
+            Spacer(modifier = Modifier.size(48.dp))
         }
     }
 }
@@ -545,8 +610,9 @@ private fun AddSpec(suggestions: List<String>, onAdd: (label: String) -> Unit) {
 private fun EditorDialogs(
     dialog: EditorDialog?,
     rows: List<SpecRow>,
+    openGroups: Set<String>,
     onDialog: (EditorDialog?) -> Unit,
-    onRows: (rows: List<SpecRow>, scrollToKey: String?) -> Unit,
+    onRows: (rows: List<SpecRow>, openGroups: Set<String>, scrollToKey: String?) -> Unit,
     onDiscard: () -> Unit,
 ) {
     val close = { onDialog(null) }
@@ -554,45 +620,49 @@ private fun EditorDialogs(
         null -> Unit
         EditorDialog.AddGroup -> NameDialog(R.string.spec_group_add, taken = SpecRows.groupNames(rows), hint = R.string.spec_group_empty_hint, onDismiss = close) {
             val group = CustomSpecGroup.custom(it)
-            onRows(SpecRows.add(rows, group), groupItemKey(group))
+            onRows(SpecRows.add(rows, group), openGroups + group, groupItemKey(group))
         }
         is EditorDialog.MoveToNewGroup -> NameDialog(R.string.spec_group_add, taken = SpecRows.groupNames(rows), onDismiss = close) {
-            onRows(SpecRows.moveTo(rows, dialog.id, CustomSpecGroup.custom(it), null), null)
+            val group = CustomSpecGroup.custom(it)
+            onRows(SpecRows.moveTo(rows, dialog.id, group, null), openGroups + group, null)
         }
         is EditorDialog.RenameGroup -> NameDialog(
             R.string.spec_group_rename,
             taken = SpecRows.groupNames(rows),
             current = CustomSpecGroup.customName(dialog.group),
             onDismiss = close,
-        ) { onRows(SpecRows.renameGroup(rows, dialog.group, it), null) }
+        ) {
+            val open = if (dialog.group in openGroups) openGroups - dialog.group + CustomSpecGroup.custom(it) else openGroups
+            onRows(SpecRows.renameGroup(rows, dialog.group, it), open, null)
+        }
         is EditorDialog.AddSubgroup -> NameDialog(
             R.string.spec_subgroup_add,
             taken = SpecRows.subgroupNames(rows, dialog.group),
             hint = R.string.spec_group_empty_hint,
             onDismiss = close,
-        ) { onRows(SpecRows.add(rows, dialog.group, it), subgroupItemKey(dialog.group, it)) }
+        ) { onRows(SpecRows.add(rows, dialog.group, it), openGroups + dialog.group, subgroupItemKey(dialog.group, it)) }
         is EditorDialog.RenameSubgroup -> NameDialog(
             R.string.spec_subgroup_rename,
             taken = SpecRows.subgroupNames(rows, dialog.group),
             current = dialog.subgroup,
             onDismiss = close,
-        ) { onRows(SpecRows.renameSubgroup(rows, dialog.group, dialog.subgroup, it), null) }
+        ) { onRows(SpecRows.renameSubgroup(rows, dialog.group, dialog.subgroup, it), openGroups, null) }
         is EditorDialog.DeleteGroup -> ConfirmDeleteDialog(
             title = R.string.spec_group_delete,
             message = stringResource(R.string.spec_group_delete_message, specGroupTitle(dialog.group)),
             onDismiss = close,
-        ) { onRows(SpecRows.deleteGroup(rows, dialog.group), null) }
+        ) { onRows(SpecRows.deleteGroup(rows, dialog.group), openGroups - dialog.group, null) }
         is EditorDialog.DeleteSubgroup -> ConfirmDeleteDialog(
             title = R.string.spec_subgroup_delete,
             message = stringResource(R.string.spec_subgroup_delete_message, dialog.subgroup),
             onDismiss = close,
-        ) { onRows(SpecRows.deleteSubgroup(rows, dialog.group, dialog.subgroup), null) }
+        ) { onRows(SpecRows.deleteSubgroup(rows, dialog.group, dialog.subgroup), openGroups, null) }
         is EditorDialog.Move -> MoveDialog(
             row = dialog.row,
             rows = rows,
             onDismiss = close,
             onNewGroup = { onDialog(EditorDialog.MoveToNewGroup(dialog.row.id)) },
-        ) { group, subgroup -> onRows(SpecRows.moveTo(rows, dialog.row.id, group, subgroup), null) }
+        ) { group, subgroup -> onRows(SpecRows.moveTo(rows, dialog.row.id, group, subgroup), openGroups + group, null) }
         EditorDialog.Discard -> DiscardChangesDialog(onKeepEditing = close, onDiscard = onDiscard)
     }
 }
