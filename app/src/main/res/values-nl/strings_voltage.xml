@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">Uit spanning</string>
+    <string name="voltage_estimated">Geschat</string>
+    <string name="voltage_dialog_title" formatted="false">Accu-% uit spanning</string>
+    <string name="voltage_dialog_hint">Voer de spanning in die je voertuig toont. Springt die tussen twee waarden, voer dan de laagste en de hoogste in; het gemiddelde wordt gebruikt.</string>
+    <string name="voltage_reading">Spanning (V)</string>
+    <string name="voltage_reading_second">Hoogste spanning (V, optioneel)</string>
+    <string name="voltage_result">≈ %1$d%% (geschat)</string>
+    <string name="voltage_result_average">Gemiddelde: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">Onder je tabel, dus het laagste % wordt gebruikt.</string>
+    <string name="voltage_result_above" formatted="false">Boven je tabel, dus het hoogste % wordt gebruikt.</string>
+    <string name="voltage_use">Gebruiken</string>
+    <string name="voltage_table_title">Spanningstabel</string>
+    <string name="voltage_table_edit">Spanningstabel bewerken</string>
+    <string name="voltage_table_hint" formatted="false">Voer het accu-% bij elke spanning in, bijvoorbeeld waar elk streepje op je display begint. Minstens twee rijen. De app berekent de waarden ertussen.</string>
+    <string name="voltage_table_volts">Spanning (V)</string>
+    <string name="voltage_table_percent" formatted="false">Accu-%</string>
+    <string name="voltage_table_add_row">Rij toevoegen</string>
+    <string name="voltage_table_delete_row">Rij %1$d verwijderen</string>
+    <string name="voltage_error_volts">Voer een spanning boven 0 in.</string>
+    <string name="voltage_error_percent">Voer een geheel getal van 0 tot 100 in.</string>
+    <string name="voltage_error_duplicate">Deze spanning staat al in de tabel.</string>
+    <string name="voltage_error_not_rising" formatted="false">Het % moet hoger zijn dan bij de spanning eronder.</string>
+    <string name="voltage_error_too_few">Vul minstens twee rijen in.</string>
+</resources>

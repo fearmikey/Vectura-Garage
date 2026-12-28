@@ -19,6 +19,7 @@ import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.local.entity.TripRecord
 import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.repository.ChargingRepository
 import com.fearmikey.garage.data.repository.FuelRepository
 import com.fearmikey.garage.data.repository.MaintenanceRepository
@@ -81,6 +82,8 @@ data class FuelUiState(
     val gps: GpsFuelSummary = GpsFuelSummary(),
     /** The vehicle's trips in canonical miles (empty while [gpsDistanceEnabled] is off); phase 2 odometer estimates. */
     val tripSpans: List<TripSpan> = emptyList(),
+    /** Battery % by voltage for "From voltage" in the charging form (issue #168); empty until set up. */
+    val batteryVoltageTable: List<VoltagePoint> = emptyList(),
     /** False only for the placeholder state shown before the database has emitted. */
     val isLoaded: Boolean = false,
 )
@@ -90,7 +93,7 @@ class FuelViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val fuelRepository: FuelRepository,
     private val chargingRepository: ChargingRepository,
-    vehicleRepository: VehicleRepository,
+    private val vehicleRepository: VehicleRepository,
     maintenanceRepository: MaintenanceRepository,
     tripRepository: TripRepository,
     private val preferencesRepository: PreferencesRepository,
@@ -160,6 +163,7 @@ class FuelViewModel @Inject constructor(
             batteryHealth = batteryHealth,
             odometerReadings = OdometerReading.fromRecords(maintenanceRecords, fuelRecords, chargingRecords),
             initialMileage = vehicle?.initialMileage,
+            batteryVoltageTable = vehicle?.batteryVoltageTable.orEmpty(),
             fuelTripDistanceMode = fuelTripDistanceMode,
             gpsDistanceEnabled = gpsDistanceEnabled,
             gps = if (gpsDistanceEnabled) {
@@ -224,6 +228,10 @@ class FuelViewModel @Inject constructor(
             WorkScheduler.triggerImmediateReminderCheck(context)
             WorkScheduler.triggerImmediateLubeLoggerSync(context)
         }
+    }
+
+    fun saveBatteryVoltageTable(table: List<VoltagePoint>) {
+        viewModelScope.launch { vehicleRepository.saveBatteryVoltageTable(vehicleId, table) }
     }
 
     fun deleteChargingRecord(record: ChargingRecord) {

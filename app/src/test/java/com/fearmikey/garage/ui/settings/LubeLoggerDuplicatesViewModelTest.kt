@@ -10,6 +10,7 @@ import com.fearmikey.garage.data.local.entity.MaintenanceCategory
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.local.entity.ModificationRecord
 import com.fearmikey.garage.data.local.entity.Vehicle
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.repository.FuelRepository
 import com.fearmikey.garage.data.repository.ImageStorageManager
 import com.fearmikey.garage.data.repository.MaintenanceRepository
@@ -43,6 +44,7 @@ class LubeLoggerDuplicatesViewModelTest {
     }
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         val vehiclesFlow = MutableStateFlow<List<Vehicle>>(emptyList())
         override fun getAllVehicles() = vehiclesFlow
         override fun getVehicleById(vehicleId: Long) = MutableStateFlow(null)

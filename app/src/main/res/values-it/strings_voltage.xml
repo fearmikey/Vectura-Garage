@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">Dalla tensione</string>
+    <string name="voltage_estimated">Stimato</string>
+    <string name="voltage_dialog_title" formatted="false">% batteria dalla tensione</string>
+    <string name="voltage_dialog_hint">Inserisci la tensione mostrata dal veicolo. Se oscilla tra due valori, inserisci il più basso e il più alto: verrà usata la media.</string>
+    <string name="voltage_reading">Tensione (V)</string>
+    <string name="voltage_reading_second">Tensione più alta (V, facoltativa)</string>
+    <string name="voltage_result">≈ %1$d%% (stimato)</string>
+    <string name="voltage_result_average">Media: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">Sotto la tua tabella: viene usata la sua % più bassa.</string>
+    <string name="voltage_result_above" formatted="false">Sopra la tua tabella: viene usata la sua % più alta.</string>
+    <string name="voltage_use">Usa</string>
+    <string name="voltage_table_title">Tabella delle tensioni</string>
+    <string name="voltage_table_edit">Modifica tabella delle tensioni</string>
+    <string name="voltage_table_hint" formatted="false">Inserisci la % della batteria per ogni tensione, ad esempio dove inizia ogni tacca del display. Almeno due righe. L\'app calcola i valori intermedi.</string>
+    <string name="voltage_table_volts">Tensione (V)</string>
+    <string name="voltage_table_percent" formatted="false">% batteria</string>
+    <string name="voltage_table_add_row">Aggiungi riga</string>
+    <string name="voltage_table_delete_row">Elimina riga %1$d</string>
+    <string name="voltage_error_volts">Inserisci una tensione maggiore di 0.</string>
+    <string name="voltage_error_percent">Inserisci un numero intero da 0 a 100.</string>
+    <string name="voltage_error_duplicate">Questa tensione è già nella tabella.</string>
+    <string name="voltage_error_not_rising" formatted="false">La % deve essere maggiore di quella della tensione inferiore.</string>
+    <string name="voltage_error_too_few">Compila almeno due righe.</string>
+</resources>

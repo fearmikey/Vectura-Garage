@@ -12,6 +12,7 @@ import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
 import com.fearmikey.garage.data.local.entity.VehicleType
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.remote.VinDecoderApi
 import com.fearmikey.garage.data.remote.dto.VinDecodeResult
 import kotlinx.coroutines.flow.Flow
@@ -61,6 +62,9 @@ class VehicleRepository @Inject constructor(
     suspend fun getVehicleByIdOnce(vehicleId: Long): Vehicle? = vehicleDao.getVehicleByIdOnce(vehicleId)
 
     suspend fun saveVehicle(vehicle: Vehicle): Long = vehicleDao.upsert(vehicle)
+
+    suspend fun saveBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) =
+        vehicleDao.updateBatteryVoltageTable(vehicleId, table)
 
     suspend fun deleteVehicle(vehicle: Vehicle) = vehicleDao.delete(vehicle)
 

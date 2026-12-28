@@ -83,6 +83,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.fearmikey.garage.R
 import androidx.compose.ui.text.input.ImeAction
@@ -101,6 +103,7 @@ import com.fearmikey.garage.data.fuel.ChargingCalculator
 import com.fearmikey.garage.data.fuel.GpsEconomyEntry
 import com.fearmikey.garage.data.fuel.GpsInterval
 import com.fearmikey.garage.data.local.entity.ChargingRecord
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.local.entity.FuelGrade
 import com.fearmikey.garage.data.local.entity.FuelRecord
 import com.fearmikey.garage.data.local.entity.OdometerSource
@@ -234,6 +237,8 @@ fun FuelScreen(
                 currencySymbol = uiState.currencySymbol,
                 odometerReadings = uiState.odometerReadings,
                 initialMileage = uiState.initialMileage,
+                voltageTable = uiState.batteryVoltageTable,
+                onSaveVoltageTable = viewModel::saveBatteryVoltageTable,
                 onDismiss = { editingChargingRecord = null },
                 onSave = { updated ->
                     viewModel.saveChargingRecord(updated)
@@ -270,6 +275,8 @@ fun FuelScreen(
             currencySymbol = uiState.currencySymbol,
             odometerReadings = uiState.odometerReadings,
             initialMileage = uiState.initialMileage,
+            voltageTable = uiState.batteryVoltageTable,
+            onSaveVoltageTable = viewModel::saveBatteryVoltageTable,
             onDismiss = { showAddChargingSheet = false },
             onSave = { record ->
                 viewModel.saveChargingRecord(record)
@@ -756,6 +763,9 @@ internal fun AddEditChargingRecordSheet(
     odometerReadings: List<OdometerReading> = emptyList(),
     /** The vehicle's initial mileage, checked only while nothing dated has been logged. */
     initialMileage: Double? = null,
+    /** The vehicle's battery % by voltage, for "From voltage" (issue #168); empty until set up. */
+    voltageTable: List<VoltagePoint> = emptyList(),
+    onSaveVoltageTable: (List<VoltagePoint>) -> Unit = {},
 ) {
     var showDiscardDialog by remember { mutableStateOf(false) }
     var isFormDirty: () -> Boolean = { false }
@@ -775,6 +785,10 @@ internal fun AddEditChargingRecordSheet(
     var vendorName by remember { mutableStateOf(initial?.vendor.orEmpty()) }
     var percentStart by remember { mutableStateOf(initial?.batteryPercentStart?.toString() ?: "20") }
     var percentEnd by remember { mutableStateOf(initial?.batteryPercentEnd?.toString() ?: "80") }
+    // "From voltage" (issue #168): only the % is saved; the fields say it's estimated until edited by hand.
+    var startFromVoltage by remember { mutableStateOf(false) }
+    var endFromVoltage by remember { mutableStateOf(false) }
+    var voltageForEnd by remember { mutableStateOf<Boolean?>(null) }
     var totalCost by remember { mutableStateOf(initial?.totalCost.toMoneyInputText()) }
     // Optional helper: typing a price per kWh fills in the total cost (price x kWh), and typing
     // a total updates the price. Only totalCost is stored.
@@ -857,6 +871,25 @@ internal fun AddEditChargingRecordSheet(
         ) {
             DatePicker(state = datePickerState)
         }
+    }
+
+    voltageForEnd?.let { forEnd ->
+        VoltagePercentDialog(
+            fieldLabel = stringResource(if (forEnd) R.string.fuel_battery_end else R.string.fuel_battery_start),
+            table = voltageTable,
+            onSaveTable = onSaveVoltageTable,
+            onUse = { percent ->
+                if (forEnd) {
+                    percentEnd = percent.toString()
+                    endFromVoltage = true
+                } else {
+                    percentStart = percent.toString()
+                    startFromVoltage = true
+                }
+                voltageForEnd = null
+            },
+            onDismiss = { voltageForEnd = null },
+        )
     }
 
     val focusManager = LocalFocusManager.current
@@ -957,20 +990,26 @@ internal fun AddEditChargingRecordSheet(
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
+                BatteryPercentField(
                     value = percentStart,
-                    onValueChange = { percentStart = it.filter(Char::isDigit) },
-                    label = { Text(stringResource(R.string.fuel_battery_start)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                    onValueChange = {
+                        percentStart = it
+                        startFromVoltage = false
+                    },
+                    label = stringResource(R.string.fuel_battery_start),
+                    estimated = startFromVoltage,
+                    onFromVoltage = { voltageForEnd = false },
                     modifier = Modifier.weight(1f),
                 )
-                OutlinedTextField(
+                BatteryPercentField(
                     value = percentEnd,
-                    onValueChange = { percentEnd = it.filter(Char::isDigit) },
-                    label = { Text(stringResource(R.string.fuel_battery_end)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                    onValueChange = {
+                        percentEnd = it
+                        endFromVoltage = false
+                    },
+                    label = stringResource(R.string.fuel_battery_end),
+                    estimated = endFromVoltage,
+                    onFromVoltage = { voltageForEnd = true },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -1121,6 +1160,41 @@ internal fun AddEditChargingRecordSheet(
             ) {
                 Text(stringResource(R.string.fuel_save_charging))
             }
+        }
+    }
+}
+
+/** A battery % field with its "From voltage" button (issue #168). */
+@Composable
+private fun BatteryPercentField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    estimated: Boolean,
+    onFromVoltage: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fromVoltage = stringResource(R.string.voltage_from)
+    Column(modifier = modifier) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = { onValueChange(it.filter(Char::isDigit)) },
+            label = { Text(label) },
+            singleLine = true,
+            supportingText = if (estimated) {
+                { Text(stringResource(R.string.voltage_estimated)) }
+            } else {
+                null
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(
+            onClick = onFromVoltage,
+            // Two of these sit side by side: name the field for screen readers.
+            modifier = Modifier.semantics { contentDescription = "$label: $fromVoltage" },
+        ) {
+            Text(fromVoltage)
         }
     }
 }

@@ -12,6 +12,7 @@ import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.remote.VinDecoderApi
 import com.fearmikey.garage.data.remote.dto.VinDecodeResponse
 import com.fearmikey.garage.data.repository.MaintenanceRepository
@@ -104,6 +105,7 @@ class ObdViewModelTest {
     }
 
     private class FakeVehicleDao(vin: String) : VehicleDao {
+        override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         val vehicle = MutableStateFlow<Vehicle?>(Vehicle(id = VEHICLE_ID, vin = vin, make = "Honda", model = "Accord", year = 2003))
         override fun getAllVehicles(): Flow<List<Vehicle>> = vehicle.map { listOfNotNull(it) }
         override fun getVehicleById(vehicleId: Long): Flow<Vehicle?> = vehicle

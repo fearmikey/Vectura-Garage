@@ -556,4 +556,31 @@ default like the other vehicle data sections and disabled without specs. `SpecRe
 count and the drawing. Values wrap (20 lines at most), a title is never left alone at the bottom of a page, and a group that goes on
 after a page break gets its title again.
 
-Not part of this: battery percentage from voltage (item 5).
+Not part of this: battery percentage from voltage (item 5), added later in D22.
+
+## D22. Battery % from voltage (#168)
+
+Approved by the owner in chat (Dec 27, 2026), option A: item 5 of the issue. D-number taken at PR time; renumber at merge if taken.
+
+**What.** Some EVs, such as the reporter's scooter, show a voltage and a few unevenly spaced bars but no %. "From voltage" beside the
+start and end % of the charging form estimates it from a table the user fills in once per vehicle: the battery % at each voltage. One
+reading, or the lowest and highest of a display that jumps, which are averaged. Linear between rows, the first or last row's %
+outside them, rounded to a whole %. The result goes into the normal field, marked "Estimated" until it's edited by
+hand. `VoltageTable` is the pure calculation and row check, `VoltageDialogs.kt` the two dialogs. Without a table the button opens the
+editor on top of the form, which keeps what was typed.
+
+**Contract** (the same text is in Vectura Garage Server's docs/SYNC-DESIGN.md, "Battery % by voltage").
+`vehicles.batteryVoltageTable`, `TEXT NOT NULL DEFAULT '[]'` (MIGRATION_50_51): a JSON list of `{"volts": number, "percent": whole
+number}`, lowest voltage first. Saved tables have at least two rows, volts above 0 and unique, percent from 0 to 100 rising with the
+voltage. A stored table that breaks these rules counts as not set up. It's on `vehicles` and not in `vehicle_specs`, because not
+every vehicle has a specs row and decoding a VIN can replace it; and not in DataStore, which isn't in the backup ZIP.
+
+**Sync.** An ordinary field, so older servers store it too and a v50 phone's edits never drop it. MIGRATION_50_51 also sets a synced
+phone's cursor to 0: while on v50 it may have pulled a vehicle and ignored its table, and would otherwise never get it and
+overwrite it with an empty one at its next edit. The next sync then reads every record once. The table is written with its own UPDATE,
+and the vehicle form carries over the stored one when it saves. LubeLogger has no matching field, so it isn't sent there.
+
+**Only the % is saved.** The voltage isn't stored with the charge or shown in its history. The app doesn't guess the table from the number
+of bars either, since they aren't evenly spaced.
+
+Rejected: saving the voltages as well (option B), and declining (option C).

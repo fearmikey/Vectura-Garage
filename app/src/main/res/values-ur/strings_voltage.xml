@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">وولٹیج سے</string>
+    <string name="voltage_estimated">اندازاً</string>
+    <string name="voltage_dialog_title" formatted="false">وولٹیج سے بیٹری %</string>
+    <string name="voltage_dialog_hint">وہ وولٹیج درج کریں جو آپ کی گاڑی دکھاتی ہے۔ اگر یہ دو قدروں کے درمیان بدلتا رہے تو سب سے کم اور سب سے زیادہ درج کریں، اوسط استعمال ہوگی۔</string>
+    <string name="voltage_reading">وولٹیج (V)</string>
+    <string name="voltage_reading_second">سب سے زیادہ وولٹیج (V، اختیاری)</string>
+    <string name="voltage_result">≈ %1$d%% (اندازاً)</string>
+    <string name="voltage_result_average">اوسط: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">آپ کے جدول سے کم، اس لیے اس کا سب سے کم % استعمال ہوگا۔</string>
+    <string name="voltage_result_above" formatted="false">آپ کے جدول سے زیادہ، اس لیے اس کا سب سے زیادہ % استعمال ہوگا۔</string>
+    <string name="voltage_use">استعمال کریں</string>
+    <string name="voltage_table_title">وولٹیج کا جدول</string>
+    <string name="voltage_table_edit">وولٹیج کے جدول میں ترمیم کریں</string>
+    <string name="voltage_table_hint" formatted="false">ہر وولٹیج پر بیٹری کا % درج کریں، مثلاً جہاں آپ کے ڈسپلے کی ہر بار شروع ہوتی ہے۔ کم از کم دو قطاریں۔ درمیان کی قدریں ایپ خود نکالتی ہے۔</string>
+    <string name="voltage_table_volts">وولٹیج (V)</string>
+    <string name="voltage_table_percent" formatted="false">بیٹری %</string>
+    <string name="voltage_table_add_row">قطار شامل کریں</string>
+    <string name="voltage_table_delete_row">قطار %1$d حذف کریں</string>
+    <string name="voltage_error_volts">0 سے زیادہ وولٹیج درج کریں۔</string>
+    <string name="voltage_error_percent">0 سے 100 تک پورا عدد درج کریں۔</string>
+    <string name="voltage_error_duplicate">یہ وولٹیج پہلے سے جدول میں ہے۔</string>
+    <string name="voltage_error_not_rising" formatted="false">% اس سے کم وولٹیج والے % سے زیادہ ہونا چاہیے۔</string>
+    <string name="voltage_error_too_few">کم از کم دو قطاریں پُر کریں۔</string>
+</resources>

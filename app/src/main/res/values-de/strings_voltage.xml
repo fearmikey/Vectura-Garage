@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">Aus Spannung</string>
+    <string name="voltage_estimated">Geschätzt</string>
+    <string name="voltage_dialog_title" formatted="false">Akku-% aus Spannung</string>
+    <string name="voltage_dialog_hint">Gib die Spannung ein, die dein Fahrzeug anzeigt. Wenn sie zwischen zwei Werten springt, gib den niedrigsten und den höchsten ein; der Durchschnitt wird verwendet.</string>
+    <string name="voltage_reading">Spannung (V)</string>
+    <string name="voltage_reading_second">Höchste Spannung (V, optional)</string>
+    <string name="voltage_result">≈ %1$d %% (geschätzt)</string>
+    <string name="voltage_result_average">Durchschnitt: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">Unterhalb deiner Tabelle, daher gilt ihr niedrigster %-Wert.</string>
+    <string name="voltage_result_above" formatted="false">Oberhalb deiner Tabelle, daher gilt ihr höchster %-Wert.</string>
+    <string name="voltage_use">Übernehmen</string>
+    <string name="voltage_table_title">Spannungstabelle</string>
+    <string name="voltage_table_edit">Spannungstabelle bearbeiten</string>
+    <string name="voltage_table_hint" formatted="false">Gib den Akkustand in % für jede Spannung ein, zum Beispiel wo jeder Balken deiner Anzeige beginnt. Mindestens zwei Zeilen. Die Werte dazwischen berechnet die App.</string>
+    <string name="voltage_table_volts">Spannung (V)</string>
+    <string name="voltage_table_percent" formatted="false">Akku-%</string>
+    <string name="voltage_table_add_row">Zeile hinzufügen</string>
+    <string name="voltage_table_delete_row">Zeile %1$d löschen</string>
+    <string name="voltage_error_volts">Gib eine Spannung über 0 ein.</string>
+    <string name="voltage_error_percent">Gib eine ganze Zahl von 0 bis 100 ein.</string>
+    <string name="voltage_error_duplicate">Diese Spannung steht schon in der Tabelle.</string>
+    <string name="voltage_error_not_rising" formatted="false">Der %-Wert muss höher sein als bei der nächstniedrigeren Spannung.</string>
+    <string name="voltage_error_too_few">Fülle mindestens zwei Zeilen aus.</string>
+</resources>

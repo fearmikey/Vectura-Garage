@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">按电压计算</string>
+    <string name="voltage_estimated">估算</string>
+    <string name="voltage_dialog_title" formatted="false">根据电压计算电量 %</string>
+    <string name="voltage_dialog_hint">输入车辆显示的电压。如果数值在两个值之间跳动，请输入最低值和最高值，将使用平均值。</string>
+    <string name="voltage_reading">电压 (V)</string>
+    <string name="voltage_reading_second">最高电压（V，可选）</string>
+    <string name="voltage_result">≈ %1$d%%（估算）</string>
+    <string name="voltage_result_average">平均：%1$s V</string>
+    <string name="voltage_result_below" formatted="false">低于表中范围，使用表中最低的 %。</string>
+    <string name="voltage_result_above" formatted="false">高于表中范围，使用表中最高的 %。</string>
+    <string name="voltage_use">使用</string>
+    <string name="voltage_table_title">电压表</string>
+    <string name="voltage_table_edit">编辑电压表</string>
+    <string name="voltage_table_hint" formatted="false">输入每个电压对应的电量 %，例如显示屏上每一格的起点。至少两行。中间的数值由应用计算。</string>
+    <string name="voltage_table_volts">电压 (V)</string>
+    <string name="voltage_table_percent" formatted="false">电量 %</string>
+    <string name="voltage_table_add_row">添加一行</string>
+    <string name="voltage_table_delete_row">删除第 %1$d 行</string>
+    <string name="voltage_error_volts">请输入大于 0 的电压。</string>
+    <string name="voltage_error_percent">请输入 0 到 100 的整数。</string>
+    <string name="voltage_error_duplicate">此电压已在表中。</string>
+    <string name="voltage_error_not_rising" formatted="false">% 必须高于较低电压对应的值。</string>
+    <string name="voltage_error_too_few">请至少填写两行。</string>
+</resources>

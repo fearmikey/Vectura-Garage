@@ -46,6 +46,12 @@ data class Vehicle(
      */
     @ColumnInfo(defaultValue = "")
     val hiddenTabs: String = "",
+    /**
+     * Battery % by voltage, lowest voltage first, for vehicles that only show their voltage (issue #168).
+     * Empty when the user hasn't set one up. See `VoltageTable`.
+     */
+    @ColumnInfo(defaultValue = "[]")
+    val batteryVoltageTable: List<VoltagePoint> = emptyList(),
     /** Sync key shared with Garage Server (see SyncSchema); filled in by database triggers. */
     @ColumnInfo(defaultValue = "")
     val uuid: String = "",

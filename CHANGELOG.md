@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+* **Battery % from Voltage:** For scooters and other EVs that show their voltage but no battery %, the charging form has a "From voltage" button under the start and end %. The first time, you fill in a voltage table for the vehicle: the battery % at each voltage, for example where each bar on the display starts. After that, enter one reading, or the lowest and highest when the display jumps between two values, and the app averages them, estimates the % and fills it in. You can still change it, and only the % is saved with the charge. The table is in backups and syncs to your other phones through Vectura Garage Server (#168, DB v50 → v51).
+
 ## [1.9.0] - 2026-12-28
 
 ### Added

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">Voltajdan</string>
+    <string name="voltage_estimated">Tahmini</string>
+    <string name="voltage_dialog_title" formatted="false">Voltajdan batarya %</string>
+    <string name="voltage_dialog_hint">Aracınızın gösterdiği voltajı girin. İki değer arasında değişiyorsa en düşük ve en yüksek değeri girin; ortalaması kullanılır.</string>
+    <string name="voltage_reading">Voltaj (V)</string>
+    <string name="voltage_reading_second">En yüksek voltaj (V, isteğe bağlı)</string>
+    <string name="voltage_result">≈ %%%1$d (tahmini)</string>
+    <string name="voltage_result_average">Ortalama: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">Tablonuzun altında, bu yüzden en düşük % kullanılır.</string>
+    <string name="voltage_result_above" formatted="false">Tablonuzun üstünde, bu yüzden en yüksek % kullanılır.</string>
+    <string name="voltage_use">Kullan</string>
+    <string name="voltage_table_title">Voltaj tablosu</string>
+    <string name="voltage_table_edit">Voltaj tablosunu düzenle</string>
+    <string name="voltage_table_hint">Her voltajdaki batarya yüzdesini girin, örneğin ekranınızdaki her çubuğun başladığı yer. En az iki satır. Aradaki değerleri uygulama hesaplar.</string>
+    <string name="voltage_table_volts">Voltaj (V)</string>
+    <string name="voltage_table_percent" formatted="false">Batarya %</string>
+    <string name="voltage_table_add_row">Satır ekle</string>
+    <string name="voltage_table_delete_row">%1$d. satırı sil</string>
+    <string name="voltage_error_volts">0\'dan büyük bir voltaj girin.</string>
+    <string name="voltage_error_percent">0 ile 100 arasında bir tam sayı girin.</string>
+    <string name="voltage_error_duplicate">Bu voltaj zaten tabloda var.</string>
+    <string name="voltage_error_not_rising" formatted="false">%, bir alttaki voltajdakinden yüksek olmalı.</string>
+    <string name="voltage_error_too_few">En az iki satır doldurun.</string>
+</resources>
