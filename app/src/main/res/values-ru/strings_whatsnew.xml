@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Версия %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Более ранние обновления (%1$s) — в разделе «%2$s».</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Расход в км/л</string>
+    <string name="whats_new_190_fuel_desc">С метрическими единицами расход можно показывать в км/л вместо л/100 км.</string>
+    <string name="whats_new_190_receipts_title">Чеки в отчёте</string>
+    <string name="whats_new_190_receipts_desc">Добавляйте в PDF с историей обслуживания чеки, прикреплённые к записям.</string>
+    <string name="whats_new_190_your_title">Свои группы характеристик</string>
+    <string name="whats_new_190_your_desc">Создавайте свои группы и подгруппы в редакторе характеристик.</string>
+    <string name="whats_new_190_specs_title">Характеристики в отчёте</string>
+    <string name="whats_new_190_specs_desc">Добавляйте всю вкладку «Характеристики» в PDF с историей обслуживания.</string>
+    <string name="whats_new_190_put_title">Характеристики в вашем порядке</string>
+    <string name="whats_new_190_put_desc">Перетащите характеристику за маркер или используйте «Вверх» и «Вниз».</string>
+    <string name="whats_new_190_edit_title">Редактор по группам</string>
+    <string name="whats_new_190_edit_desc">Редактор характеристик теперь показывает те же группы, что и вкладка.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Отчёт о пробеге</string>
     <string name="whats_new_180_mileage_desc">Рабочие, медицинские и благотворительные поездки за любой период — в CSV или PDF.</string>

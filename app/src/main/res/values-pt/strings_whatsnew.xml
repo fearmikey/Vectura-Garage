@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Versão %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">As atualizações anteriores (%1$s) estão em “%2$s”.</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Consumo em km/L</string>
+    <string name="whats_new_190_fuel_desc">Com unidades métricas, mostre o consumo em km/L em vez de L/100 km.</string>
+    <string name="whats_new_190_receipts_title">Recibos no relatório</string>
+    <string name="whats_new_190_receipts_desc">Adicione ao PDF do histórico os recibos anexados aos registos de manutenção.</string>
+    <string name="whats_new_190_your_title">Os seus grupos de especificações</string>
+    <string name="whats_new_190_your_desc">Crie os seus próprios grupos e subgrupos em Editar especificações.</string>
+    <string name="whats_new_190_specs_title">Especificações no relatório</string>
+    <string name="whats_new_190_specs_desc">Adicione todo o separador Especificações ao PDF do histórico.</string>
+    <string name="whats_new_190_put_title">Especificações pela sua ordem</string>
+    <string name="whats_new_190_put_desc">Arraste uma especificação pela pega ou use Mover para cima e para baixo.</string>
+    <string name="whats_new_190_edit_title">Editor agrupado</string>
+    <string name="whats_new_190_edit_desc">Editar especificações mostra agora os mesmos grupos que o separador.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Relatório de quilometragem</string>
     <string name="whats_new_180_mileage_desc">Distâncias de trabalho, médicas e de caridade de qualquer período, para partilhar em CSV ou PDF.</string>

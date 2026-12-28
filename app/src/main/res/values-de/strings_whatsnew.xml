@@ -11,6 +11,20 @@
     <string name="whats_new_version_header">Version %1$s</string>
     <!-- %1$s: comma-separated older version names not listed; %2$s: the "See all changes" button label. -->
     <string name="whats_new_earlier_versions">Frühere Updates (%1$s) finden Sie unter „%2$s“.</string>
+    <!-- whatsnew:begin 1.9.0 -->
+    <string name="whats_new_190_fuel_title">Verbrauch in km/l</string>
+    <string name="whats_new_190_fuel_desc">Mit metrischen Einheiten den Verbrauch in km/l statt l/100 km anzeigen.</string>
+    <string name="whats_new_190_receipts_title">Belege im Bericht</string>
+    <string name="whats_new_190_receipts_desc">Die Belege deiner Serviceeinträge zum PDF der Servicehistorie hinzufügen.</string>
+    <string name="whats_new_190_your_title">Eigene Datengruppen</string>
+    <string name="whats_new_190_your_desc">In „Daten bearbeiten“ eigene Gruppen und Untergruppen anlegen.</string>
+    <string name="whats_new_190_specs_title">Daten im Bericht</string>
+    <string name="whats_new_190_specs_desc">Alles vom Tab Daten zum PDF der Servicehistorie hinzufügen.</string>
+    <string name="whats_new_190_put_title">Daten in deiner Reihenfolge</string>
+    <string name="whats_new_190_put_desc">Einen Eintrag am Griff ziehen oder mit Nach oben und Nach unten verschieben.</string>
+    <string name="whats_new_190_edit_title">Gruppierter Daten-Editor</string>
+    <string name="whats_new_190_edit_desc">„Daten bearbeiten“ zeigt deine Einträge jetzt in denselben Gruppen wie der Tab Daten.</string>
+    <!-- whatsnew:end 1.9.0 -->
     <!-- whatsnew:begin 1.8.0 -->
     <string name="whats_new_180_mileage_title">Fahrtenbericht</string>
     <string name="whats_new_180_mileage_desc">Geschäftliche, medizinische und gemeinnützige Kilometer für jeden Zeitraum, als CSV oder PDF teilbar.</string>
