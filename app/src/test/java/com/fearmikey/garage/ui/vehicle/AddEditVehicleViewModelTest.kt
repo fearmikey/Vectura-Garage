@@ -10,6 +10,7 @@ import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.remote.VinDecoderApi
 import com.fearmikey.garage.data.remote.dto.VinDecodeResponse
 import com.fearmikey.garage.data.remote.dto.VinDecodeResult
@@ -44,6 +45,7 @@ class AddEditVehicleViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         var savedVehicle: Vehicle? = null
         val vehicleFlow = MutableStateFlow<List<Vehicle>>(
             listOf(
@@ -206,6 +208,33 @@ class AddEditVehicleViewModelTest {
         assertEquals(0.2f, saved?.imageOffsetY)
         assertNull(saved?.imageUri2)
         assertNull(saved?.imageUri3)
+    }
+
+    @Test
+    fun `editing a vehicle keeps its voltage table, also one saved while the form was open`() = runTest {
+        val fakeDao = FakeVehicleDao()
+        val viewModel = AddEditVehicleViewModel(
+            savedStateHandle = SavedStateHandle(mapOf(Destinations.VEHICLE_ID_ARG to 1L)),
+            vehicleRepository = VehicleRepository(
+                vehicleDao = fakeDao,
+                vehicleSpecsDao = FakeVehicleSpecsDao(),
+                vehiclePartsDao = FakeVehiclePartsDao(),
+                vehicleRegistrationDao = FakeVehicleRegistrationDao(),
+                vinDecoderApi = FakeVinDecoderApi(),
+            ),
+            preferencesRepository = FakePreferencesRepository(),
+            imageStorageManager = FakeImageStorageManager(),
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // E.g. a sync brings the table from another phone.
+        val table = listOf(VoltagePoint(46.0, 0), VoltagePoint(56.0, 80))
+        fakeDao.vehicleFlow.value = fakeDao.vehicleFlow.value.map { it.copy(batteryVoltageTable = table) }
+        viewModel.onRemovePhoto(0)
+        viewModel.onSave()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(table, fakeDao.savedVehicle?.batteryVoltageTable)
     }
 
     @Test

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">Z napětí</string>
+    <string name="voltage_estimated">Odhad</string>
+    <string name="voltage_dialog_title" formatted="false">% baterie z napětí</string>
+    <string name="voltage_dialog_hint">Zadejte napětí, které vozidlo ukazuje. Pokud kolísá mezi dvěma hodnotami, zadejte nejnižší a nejvyšší a použije se průměr.</string>
+    <string name="voltage_reading">Napětí (V)</string>
+    <string name="voltage_reading_second">Nejvyšší napětí (V, nepovinné)</string>
+    <string name="voltage_result">≈ %1$d %% (odhad)</string>
+    <string name="voltage_result_average">Průměr: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">Pod rozsahem tabulky, použije se její nejnižší %.</string>
+    <string name="voltage_result_above" formatted="false">Nad rozsahem tabulky, použije se její nejvyšší %.</string>
+    <string name="voltage_use">Použít</string>
+    <string name="voltage_table_title">Tabulka napětí</string>
+    <string name="voltage_table_edit">Upravit tabulku napětí</string>
+    <string name="voltage_table_hint" formatted="false">Zadejte % baterie pro každé napětí, například kde začíná každý dílek na displeji. Alespoň dva řádky. Hodnoty mezi nimi aplikace dopočítá.</string>
+    <string name="voltage_table_volts">Napětí (V)</string>
+    <string name="voltage_table_percent" formatted="false">Baterie %</string>
+    <string name="voltage_table_add_row">Přidat řádek</string>
+    <string name="voltage_table_delete_row">Smazat řádek %1$d</string>
+    <string name="voltage_error_volts">Zadejte napětí větší než 0.</string>
+    <string name="voltage_error_percent">Zadejte celé číslo od 0 do 100.</string>
+    <string name="voltage_error_duplicate">Toto napětí už v tabulce je.</string>
+    <string name="voltage_error_not_rising" formatted="false">% musí být vyšší než u nejbližšího nižšího napětí.</string>
+    <string name="voltage_error_too_few">Vyplňte alespoň dva řádky.</string>
+</resources>

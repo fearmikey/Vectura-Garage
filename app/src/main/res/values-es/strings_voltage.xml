@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">Desde voltaje</string>
+    <string name="voltage_estimated">Estimado</string>
+    <string name="voltage_dialog_title" formatted="false">% de batería según el voltaje</string>
+    <string name="voltage_dialog_hint">Introduce el voltaje que muestra tu vehículo. Si oscila entre dos valores, introduce el más bajo y el más alto y se usará el promedio.</string>
+    <string name="voltage_reading">Voltaje (V)</string>
+    <string name="voltage_reading_second">Voltaje más alto (V, opcional)</string>
+    <string name="voltage_result">≈ %1$d %% (estimado)</string>
+    <string name="voltage_result_average">Promedio: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">Por debajo de tu tabla: se usa su % más bajo.</string>
+    <string name="voltage_result_above" formatted="false">Por encima de tu tabla: se usa su % más alto.</string>
+    <string name="voltage_use">Usar</string>
+    <string name="voltage_table_title">Tabla de voltaje</string>
+    <string name="voltage_table_edit">Editar tabla de voltaje</string>
+    <string name="voltage_table_hint" formatted="false">Introduce el % de batería para cada voltaje, por ejemplo donde empieza cada barra de la pantalla. Al menos dos filas. La app calcula los valores intermedios.</string>
+    <string name="voltage_table_volts">Voltaje (V)</string>
+    <string name="voltage_table_percent" formatted="false">% de batería</string>
+    <string name="voltage_table_add_row">Añadir fila</string>
+    <string name="voltage_table_delete_row">Eliminar fila %1$d</string>
+    <string name="voltage_error_volts">Introduce un voltaje mayor que 0.</string>
+    <string name="voltage_error_percent">Introduce un número entero de 0 a 100.</string>
+    <string name="voltage_error_duplicate">Este voltaje ya está en la tabla.</string>
+    <string name="voltage_error_not_rising" formatted="false">El % debe ser mayor que el del voltaje inferior.</string>
+    <string name="voltage_error_too_few">Completa al menos dos filas.</string>
+</resources>

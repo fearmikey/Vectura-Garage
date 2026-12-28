@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">По напряжению</string>
+    <string name="voltage_estimated">Оценка</string>
+    <string name="voltage_dialog_title" formatted="false">% заряда по напряжению</string>
+    <string name="voltage_dialog_hint">Введите напряжение, которое показывает транспорт. Если оно колеблется между двумя значениями, введите наименьшее и наибольшее: будет взято среднее.</string>
+    <string name="voltage_reading">Напряжение (В)</string>
+    <string name="voltage_reading_second">Наибольшее напряжение (В, необязательно)</string>
+    <string name="voltage_result">≈ %1$d%% (оценка)</string>
+    <string name="voltage_result_average">Среднее: %1$s В</string>
+    <string name="voltage_result_below" formatted="false">Ниже значений таблицы: используется её наименьший %.</string>
+    <string name="voltage_result_above" formatted="false">Выше значений таблицы: используется её наибольший %.</string>
+    <string name="voltage_use">Применить</string>
+    <string name="voltage_table_title">Таблица напряжений</string>
+    <string name="voltage_table_edit">Изменить таблицу напряжений</string>
+    <string name="voltage_table_hint" formatted="false">Введите % заряда для каждого напряжения, например там, где начинается каждое деление на дисплее. Не менее двух строк. Промежуточные значения приложение рассчитает само.</string>
+    <string name="voltage_table_volts">Напряжение (В)</string>
+    <string name="voltage_table_percent" formatted="false">% заряда</string>
+    <string name="voltage_table_add_row">Добавить строку</string>
+    <string name="voltage_table_delete_row">Удалить строку %1$d</string>
+    <string name="voltage_error_volts">Введите напряжение больше 0.</string>
+    <string name="voltage_error_percent">Введите целое число от 0 до 100.</string>
+    <string name="voltage_error_duplicate">Это напряжение уже есть в таблице.</string>
+    <string name="voltage_error_not_rising" formatted="false">% должен быть выше, чем при меньшем напряжении.</string>
+    <string name="voltage_error_too_few">Заполните не менее двух строк.</string>
+</resources>

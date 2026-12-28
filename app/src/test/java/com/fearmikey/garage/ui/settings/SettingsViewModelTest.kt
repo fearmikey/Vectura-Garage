@@ -29,6 +29,7 @@ import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.remote.VinDecoderApi
 import com.fearmikey.garage.data.remote.dto.VinDecodeResponse
 import com.fearmikey.garage.data.repository.AutoBackupManager
@@ -131,6 +132,7 @@ class SettingsViewModelTest {
     }
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         val vehiclesFlow = MutableStateFlow<List<Vehicle>>(emptyList())
         override fun getAllVehicles(): Flow<List<Vehicle>> = vehiclesFlow
         override fun getVehicleById(vehicleId: Long): Flow<Vehicle?> = MutableStateFlow(null)

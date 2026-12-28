@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">Z napięcia</string>
+    <string name="voltage_estimated">Szacunkowo</string>
+    <string name="voltage_dialog_title" formatted="false">% baterii z napięcia</string>
+    <string name="voltage_dialog_hint">Wpisz napięcie pokazywane przez pojazd. Jeśli waha się między dwiema wartościami, wpisz najniższą i najwyższą, a użyta zostanie średnia.</string>
+    <string name="voltage_reading">Napięcie (V)</string>
+    <string name="voltage_reading_second">Najwyższe napięcie (V, opcjonalnie)</string>
+    <string name="voltage_result">≈ %1$d%% (szacunkowo)</string>
+    <string name="voltage_result_average">Średnia: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">Poniżej zakresu tabeli, więc użyto jej najniższego %.</string>
+    <string name="voltage_result_above" formatted="false">Powyżej zakresu tabeli, więc użyto jej najwyższego %.</string>
+    <string name="voltage_use">Użyj</string>
+    <string name="voltage_table_title">Tabela napięć</string>
+    <string name="voltage_table_edit">Edytuj tabelę napięć</string>
+    <string name="voltage_table_hint" formatted="false">Wpisz % baterii dla każdego napięcia, na przykład tam, gdzie zaczyna się każda kreska na wyświetlaczu. Co najmniej dwa wiersze. Wartości pośrednie obliczy aplikacja.</string>
+    <string name="voltage_table_volts">Napięcie (V)</string>
+    <string name="voltage_table_percent" formatted="false">% baterii</string>
+    <string name="voltage_table_add_row">Dodaj wiersz</string>
+    <string name="voltage_table_delete_row">Usuń wiersz %1$d</string>
+    <string name="voltage_error_volts">Wpisz napięcie większe od 0.</string>
+    <string name="voltage_error_percent">Wpisz liczbę całkowitą od 0 do 100.</string>
+    <string name="voltage_error_duplicate">To napięcie jest już w tabeli.</string>
+    <string name="voltage_error_not_rising" formatted="false">% musi być wyższy niż przy niższym napięciu.</string>
+    <string name="voltage_error_too_few">Wypełnij co najmniej dwa wiersze.</string>
+</resources>

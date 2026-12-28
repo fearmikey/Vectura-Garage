@@ -393,6 +393,10 @@ class AddEditVehicleViewModel @Inject constructor(
                     VehicleTab.serializeHidden(VehicleTab.parseHidden(preferencesRepository.defaultHiddenTabs.first()))
                 }
 
+                // Edited from the charging form, not here: carry over what is stored now.
+                val batteryVoltageTable =
+                    if (isEditing) vehicleRepository.getVehicleByIdOnce(vehicleId)?.batteryVoltageTable.orEmpty() else emptyList()
+
                 val newOrUpdatedId = vehicleRepository.saveVehicle(
                     Vehicle(
                         id = if (isEditing) vehicleId else 0,
@@ -413,6 +417,7 @@ class AddEditVehicleViewModel @Inject constructor(
                         imageOffsetY3 = photo3?.offsetY ?: 0f,
                         themeColor = state.themeColor,
                         hiddenTabs = hiddenTabs,
+                        batteryVoltageTable = batteryVoltageTable,
                     ),
                 )
                 val targetVehicleId = if (isEditing) vehicleId else newOrUpdatedId

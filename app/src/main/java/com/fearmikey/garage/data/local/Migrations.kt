@@ -279,11 +279,33 @@ val MIGRATION_49_50: Migration = object : Migration(49, 50) {
     }
 }
 
+/** Statements of [MIGRATION_50_51], kept separate so JVM tests can run them on desktop SQLite. */
+internal val MIGRATION_50_51_STATEMENTS: List<String> = listOf(
+    "ALTER TABLE `vehicles` ADD COLUMN `batteryVoltageTable` TEXT NOT NULL DEFAULT '[]'",
+    "UPDATE `sync_state` SET v = '0' WHERE k = 'cursor'",
+)
+
+/**
+ * vehicles gets `batteryVoltageTable`, the battery % by voltage (issue #168). Existing vehicles (and old
+ * backups) get an empty table. The sync triggers are row-level, so they need no change.
+ *
+ * The sync cursor goes back to the start: while this phone was on v50 it may have pulled a vehicle whose
+ * table another phone had already set, and ignored the column. Without a full pull it would never get that
+ * table, and its next edit of the vehicle would send the empty one. A phone that never synced has no cursor
+ * and stays that way, so this never turns the next sync into a first sync.
+ */
+val MIGRATION_50_51: Migration = object : Migration(50, 51) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_50_51_STATEMENTS.forEach(db::execSQL)
+    }
+}
+
 /** Register these on every [GarageDatabase] builder (app, tests). */
 val ALL_MANUAL_MIGRATIONS: Array<Migration> =
     arrayOf(
         MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44,
         MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50,
+        MIGRATION_50_51,
     )
 
 /**

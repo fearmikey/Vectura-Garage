@@ -10,6 +10,7 @@ import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.remote.VinDecoderApi
 import com.fearmikey.garage.data.remote.dto.VinDecodeResponse
 import com.fearmikey.garage.data.repository.MaintenanceRepository
@@ -96,6 +97,7 @@ class MainViewModelTest {
 
     private fun createFakeVehicleRepository(vehicles: List<Vehicle> = emptyList()): VehicleRepository = VehicleRepository(
         vehicleDao = object : VehicleDao {
+            override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
             override fun getAllVehicles(): Flow<List<Vehicle>> = MutableStateFlow(vehicles)
             override fun getVehicleById(vehicleId: Long): Flow<Vehicle?> = MutableStateFlow(vehicles.find { it.id == vehicleId })
             override suspend fun getVehicleByIdOnce(vehicleId: Long): Vehicle? = vehicles.find { it.id == vehicleId }

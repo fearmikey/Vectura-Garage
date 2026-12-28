@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voltage_from">Selon la tension</string>
+    <string name="voltage_estimated">Estimation</string>
+    <string name="voltage_dialog_title" formatted="false">% de batterie selon la tension</string>
+    <string name="voltage_dialog_hint">Saisissez la tension affichée par votre véhicule. Si elle varie entre deux valeurs, saisissez la plus basse et la plus haute : la moyenne sera utilisée.</string>
+    <string name="voltage_reading">Tension (V)</string>
+    <string name="voltage_reading_second">Tension la plus haute (V, facultatif)</string>
+    <string name="voltage_result">≈ %1$d %% (estimation)</string>
+    <string name="voltage_result_average">Moyenne : %1$s V</string>
+    <string name="voltage_result_below" formatted="false">En dessous de votre tableau : son % le plus bas est utilisé.</string>
+    <string name="voltage_result_above" formatted="false">Au-dessus de votre tableau : son % le plus haut est utilisé.</string>
+    <string name="voltage_use">Utiliser</string>
+    <string name="voltage_table_title">Tableau des tensions</string>
+    <string name="voltage_table_edit">Modifier le tableau des tensions</string>
+    <string name="voltage_table_hint" formatted="false">Saisissez le % de batterie pour chaque tension, par exemple là où commence chaque barre de l\'afficheur. Au moins deux lignes. L\'appli calcule les valeurs intermédiaires.</string>
+    <string name="voltage_table_volts">Tension (V)</string>
+    <string name="voltage_table_percent" formatted="false">% de batterie</string>
+    <string name="voltage_table_add_row">Ajouter une ligne</string>
+    <string name="voltage_table_delete_row">Supprimer la ligne %1$d</string>
+    <string name="voltage_error_volts">Saisissez une tension supérieure à 0.</string>
+    <string name="voltage_error_percent">Saisissez un nombre entier de 0 à 100.</string>
+    <string name="voltage_error_duplicate">Cette tension est déjà dans le tableau.</string>
+    <string name="voltage_error_not_rising" formatted="false">Le % doit être supérieur à celui de la tension inférieure.</string>
+    <string name="voltage_error_too_few">Remplissez au moins deux lignes.</string>
+</resources>

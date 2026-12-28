@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Battery % from voltage in the charging form, and its voltage table (issue #168). -->
+    <string name="voltage_from">From voltage</string>
+    <string name="voltage_estimated">Estimated</string>
+    <string name="voltage_dialog_title" formatted="false">Battery % from voltage</string>
+    <string name="voltage_dialog_hint">Enter the voltage your vehicle shows. If it jumps between two values, enter the lowest and the highest and the average is used.</string>
+    <string name="voltage_reading">Voltage (V)</string>
+    <string name="voltage_reading_second">Highest voltage (V, optional)</string>
+    <string name="voltage_result">≈ %1$d%% (estimated)</string>
+    <string name="voltage_result_average">Average: %1$s V</string>
+    <string name="voltage_result_below" formatted="false">Below your table, so its lowest % is used.</string>
+    <string name="voltage_result_above" formatted="false">Above your table, so its highest % is used.</string>
+    <string name="voltage_use">Use</string>
+    <string name="voltage_table_title">Voltage table</string>
+    <string name="voltage_table_edit">Edit voltage table</string>
+    <string name="voltage_table_hint" formatted="false">Enter the battery % at each voltage, for example where each bar on your display starts. At least two rows. The app works out the values in between.</string>
+    <string name="voltage_table_volts">Voltage (V)</string>
+    <string name="voltage_table_percent" formatted="false">Battery %</string>
+    <string name="voltage_table_add_row">Add row</string>
+    <string name="voltage_table_delete_row">Delete row %1$d</string>
+    <string name="voltage_error_volts">Enter a voltage above 0.</string>
+    <string name="voltage_error_percent">Enter a whole number from 0 to 100.</string>
+    <string name="voltage_error_duplicate">This voltage is already in the table.</string>
+    <string name="voltage_error_not_rising" formatted="false">The % must be higher than at the voltage below it.</string>
+    <string name="voltage_error_too_few">Fill in at least two rows.</string>
+</resources>

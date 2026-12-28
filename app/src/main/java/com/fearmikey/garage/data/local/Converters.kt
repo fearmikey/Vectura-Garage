@@ -14,6 +14,7 @@ import com.fearmikey.garage.data.local.entity.RecurringCostCategory
 import com.fearmikey.garage.data.local.entity.RecurringCostInterval
 import com.fearmikey.garage.data.local.entity.TripCategory
 import com.fearmikey.garage.data.local.entity.VehicleType
+import com.fearmikey.garage.data.local.entity.VoltagePoint
 
 /** Room type converters for enum columns not natively supported. */
 class Converters {
@@ -118,6 +119,16 @@ class Converters {
                     subgroup = it.subgroup?.takeIf { s -> s.isNotBlank() },
                 )
             }
+            .orEmpty()
+
+    @TypeConverter
+    fun fromVoltagePoints(points: List<VoltagePoint>): String = gson.toJson(points.toTypedArray())
+
+    @TypeConverter
+    fun toVoltagePoints(value: String?): List<VoltagePoint> =
+        runCatching { gson.fromJson(value, Array<VoltagePoint>::class.java) }
+            .getOrNull()
+            ?.filterNotNull()
             .orEmpty()
 
     @TypeConverter
