@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">Electrical system</string>
+    <string name="spec_group_add">Add group</string>
+    <string name="spec_group_new">New group…</string>
+    <string name="spec_group_rename">Rename group</string>
+    <string name="spec_group_delete">Delete group</string>
+    <string name="spec_group_delete_message">The specs in “%1$s” move to Other specs. None are deleted.</string>
+    <string name="spec_group_empty_hint">Groups and subgroups without specs aren\'t saved.</string>
+    <string name="spec_subgroup_add">Add subgroup</string>
+    <string name="spec_subgroup_rename">Rename subgroup</string>
+    <string name="spec_subgroup_delete">Delete subgroup</string>
+    <string name="spec_subgroup_delete_message">The specs in “%1$s” stay in their group. None are deleted.</string>
+    <string name="spec_name_taken">This name is already in use.</string>
+    <string name="spec_options">Options for %1$s</string>
+    <string name="spec_move_up">Move up</string>
+    <string name="spec_move_down">Move down</string>
+    <string name="spec_move_to_group">Move to group</string>
+    <string name="spec_reorder">Drag to reorder %1$s</string>
+</resources>

@@ -13,13 +13,12 @@ import java.util.Locale
 /**
  * Grouped quick-add suggestions for the Specs editor (issue #116). Tapping one adds a
  * [CustomSpec] row with the label filled in, an empty value and the preset's [SpecPresetGroup.groupKey]
- * (issue #134), so the row shows under the matching Specs tab section. The row stores the label text
+ * (issue #134); they are offered inside that group of the editor. The row stores the label text
  * as shown when it was added, exactly like a manually typed custom row. A preset counts as added when
  * a row carries its label in any app language, so switching the app language doesn't offer the same
  * spec again.
  */
 data class SpecPresetGroup(
-    @StringRes val titleRes: Int,
     /** The [CustomSpecGroup] key rows added from this group get. */
     val groupKey: String,
     @StringRes val labelRes: List<Int>,
@@ -29,7 +28,6 @@ object SpecPresets {
 
     val groups: List<SpecPresetGroup> = listOf(
         SpecPresetGroup(
-            R.string.spec_preset_group_motor,
             CustomSpecGroup.ENGINE,
             listOf(
                 R.string.spec_preset_motor_count,
@@ -42,7 +40,6 @@ object SpecPresets {
             ),
         ),
         SpecPresetGroup(
-            R.string.spec_preset_group_wheels,
             CustomSpecGroup.WHEELS,
             listOf(
                 R.string.spec_preset_tire_type,
@@ -54,7 +51,6 @@ object SpecPresets {
             ),
         ),
         SpecPresetGroup(
-            R.string.spec_preset_group_battery,
             CustomSpecGroup.BATTERY,
             listOf(
                 R.string.spec_preset_nominal_voltage,
@@ -65,7 +61,6 @@ object SpecPresets {
             ),
         ),
         SpecPresetGroup(
-            R.string.spec_preset_group_other,
             CustomSpecGroup.OTHER,
             listOf(
                 R.string.spec_preset_dimensions,
@@ -120,18 +115,6 @@ object SpecPresets {
 
     private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
 
-    /** Preset labels not yet present among [existing] rows (trimmed, case-insensitive match). */
-    fun missing(labels: List<String>, existing: List<CustomSpec>): List<String> {
-        val have = existing.mapTo(HashSet()) { key(it.label) }
-        return labels.filter { key(it) !in have }
-    }
-
-    /**
-     * Appends an empty-valued row for [label] in [group] unless a row with that label already exists.
-     */
-    fun add(existing: List<CustomSpec>, label: String, group: String? = null): List<CustomSpec> =
-        if (missing(listOf(label), existing).isEmpty()) existing else existing + CustomSpec(label = label.trim(), group = group)
-
     /** The [CustomSpecGroup] key of the preset group that offers [labelRes], or null. */
     fun groupOf(@StringRes labelRes: Int): String? = groups.firstOrNull { labelRes in it.labelRes }?.groupKey
 
@@ -150,7 +133,7 @@ object SpecPresets {
     }
 
     /**
-     * The section [spec] shows under: its own [CustomSpec.group] when that's a known key; otherwise the
+     * The section [spec] shows under: its own [CustomSpec.group] when that's a known key or a user-made group; otherwise the
      * group of the preset whose label (in any app language) it carries; otherwise [CustomSpecGroup.OTHER].
      */
     fun effectiveGroup(spec: CustomSpec, groupByLabel: Map<String, String>): String =

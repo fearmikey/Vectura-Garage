@@ -6,10 +6,8 @@
     <string name="spec_presets_show">Показать подсказки</string>
     <string name="spec_presets_hide">Скрыть подсказки</string>
     <string name="spec_preset_add">Добавить: %1$s</string>
-    <string name="spec_preset_group_motor">Мотор и трансмиссия</string>
     <string name="spec_preset_group_wheels">Шины, тормоза и подвеска</string>
     <string name="spec_preset_group_battery">Батарея</string>
-    <string name="spec_preset_group_other">Прочее</string>
     <string name="spec_preset_motor_count">Количество моторов</string>
     <string name="spec_preset_nominal_power">Номинальная мощность (Вт)</string>
     <string name="spec_preset_peak_power">Пиковая мощность (Вт)</string>

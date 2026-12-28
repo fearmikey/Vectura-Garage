@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Specs editor groups, subgroups and row order (issue #168). -->
+    <string name="spec_group_electrical">Elektrisch systeem</string>
+    <string name="spec_group_add">Groep toevoegen</string>
+    <string name="spec_group_new">Nieuwe groep…</string>
+    <string name="spec_group_rename">Groep hernoemen</string>
+    <string name="spec_group_delete">Groep verwijderen</string>
+    <string name="spec_group_delete_message">De specificaties in ‘%1$s’ gaan naar Overige specificaties. Er wordt niets verwijderd.</string>
+    <string name="spec_group_empty_hint">Groepen en subgroepen zonder specificaties worden niet opgeslagen.</string>
+    <string name="spec_subgroup_add">Subgroep toevoegen</string>
+    <string name="spec_subgroup_rename">Subgroep hernoemen</string>
+    <string name="spec_subgroup_delete">Subgroep verwijderen</string>
+    <string name="spec_subgroup_delete_message">De specificaties in ‘%1$s’ blijven in hun groep. Er wordt niets verwijderd.</string>
+    <string name="spec_name_taken">Deze naam is al in gebruik.</string>
+    <string name="spec_options">Opties voor %1$s</string>
+    <string name="spec_move_up">Omhoog</string>
+    <string name="spec_move_down">Omlaag</string>
+    <string name="spec_move_to_group">Naar groep verplaatsen</string>
+    <string name="spec_reorder">Sleep om %1$s te verplaatsen</string>
+</resources>

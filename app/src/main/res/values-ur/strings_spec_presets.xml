@@ -6,10 +6,8 @@
     <string name="spec_presets_show">تجاویز دکھائیں</string>
     <string name="spec_presets_hide">تجاویز چھپائیں</string>
     <string name="spec_preset_add">%1$s شامل کریں</string>
-    <string name="spec_preset_group_motor">موٹر اور ڈرائیو ٹرین</string>
     <string name="spec_preset_group_wheels">ٹائر، بریک اور سسپنشن</string>
     <string name="spec_preset_group_battery">بیٹری</string>
-    <string name="spec_preset_group_other">دیگر</string>
     <string name="spec_preset_motor_count">موٹروں کی تعداد</string>
     <string name="spec_preset_nominal_power">معمول کی طاقت (W)</string>
     <string name="spec_preset_peak_power">زیادہ سے زیادہ طاقت (W)</string>

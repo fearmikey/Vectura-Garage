@@ -520,3 +520,35 @@ the report is drawn again with the images at half resolution (logged as a warnin
 fails if that fallback is ever used, so run it on each new Android version. No new dependency, permission or schema change.
 
 Rejected: several receipts per page (small print gets unreadable) and a checkbox per receipt (more UI than the request needs).
+
+## D21. Spec groups, subgroups and row order (#168)
+
+Approved by the owner in chat (Dec 27, 2026), option B: issue items 1-4. Extends the groups of #134. D-number taken at PR
+time; renumber at merge if taken.
+
+**Contract** (the same text is in Vectura Garage Server's docs/SYNC-DESIGN.md, "Spec groups"). Everything stays in the
+`customSpecs` JSON, a list of `{"label", "value", "group"?, "subgroup"?}`: no Room schema change.
+
+* `group` is a fixed, untranslated key (`engine`, `wheels`, `battery`, `electrical`, `weights`, `body`, `other`) or
+  `custom:<name>` for a group the user made, so a group named "engine" is `custom:engine` and never the fixed one. Missing or
+  unknown: the group of the preset with that label, else "Other specs". An unknown key is kept, not rewritten.
+* `subgroup` is the user's text, left out when empty. The same label may appear in several subgroups.
+* The list order is the row order. Fixed groups come in the order above (Manufacturing, which has standard fields only, after
+  Body), then user-made groups by first appearance, then Other. In a group, rows without a subgroup come first, then subgroups
+  by first appearance.
+
+**A group exists only through its rows.** An empty group isn't stored, so "Add group" starts it with an empty spec, and the
+dialog says that empty groups aren't saved. Rejected: a stored list of groups, which would need a new column and a server schema.
+
+**Editing.** `SpecLayout` decides the order for the tab and the editor; `SpecRows` has the edits as pure functions. A row's group is
+worked out once when the editor opens, so typing a preset's name doesn't move the row away mid-word. Saving without a change
+keeps the stored list as it was; saving a change gives rows without a group the one they are shown in, because the server doesn't
+know the presets. Deleting a group moves its rows to Other, with their subgroups; deleting a subgroup leaves its
+rows in the group. Dragging stays within a group or subgroup; "Move to group" does the rest. The editor asks before discarding
+changes, because a swipe that misses a drag handle would otherwise throw the sorting away.
+
+**Older versions** don't fail on the new values and show such rows under Other. An older app (up to 1.8.0) keeps `group` but drops
+`subgroup` from all of a vehicle's rows when its specs are saved there. An older server (up to 1.4.2) keeps both on the rows it
+doesn't touch and drops `subgroup` from a row whose value is changed there.
+
+Not part of this: battery percentage from voltage (item 5).

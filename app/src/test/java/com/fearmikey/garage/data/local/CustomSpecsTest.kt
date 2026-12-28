@@ -70,4 +70,15 @@ class CustomSpecsTest {
         )
         assertEquals(listOf(CustomSpec("Range", "40", "battery"), CustomSpec("Chain", "520", null)), normalized.customSpecs)
     }
+
+    @Test
+    fun customSpecs_subgroupRoundTripsAndIsOmittedWhenBlank() {
+        val specs = listOf(CustomSpec("Gear 1", "25", "engine", "Locked"), CustomSpec("Dash", "LCD", "custom:Painel"))
+        val json = converters.fromCustomSpecs(specs)
+        assertEquals("""[{"label":"Gear 1","value":"25","group":"engine","subgroup":"Locked"},{"label":"Dash","value":"LCD","group":"custom:Painel"}]""", json)
+        assertEquals(specs, converters.toCustomSpecs(json))
+        assertEquals(listOf(CustomSpec("A", "1")), converters.toCustomSpecs("""[{"label":"A","value":"1","subgroup":" ","later":true}]"""))
+        val normalized = VehicleSpecsViewModel.normalize(VehicleSpecs(vehicleId = 1, customSpecs = listOf(CustomSpec("A", "1", "body", " Locked "), CustomSpec("B", "2", "body", " "))))
+        assertEquals(listOf(CustomSpec("A", "1", "body", "Locked"), CustomSpec("B", "2", "body")), normalized.customSpecs)
+    }
 }
