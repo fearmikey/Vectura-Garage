@@ -8,6 +8,10 @@
 
 * **Specs Groups Open and Close in the Editor:** In Edit Specs every group now starts closed and shows how many of its specs are filled in, so you can go straight to the one you want to change. Tap a header to open or close it; several can be open at once. Closing a group keeps what you typed, and Save includes closed groups (#176).
 
+### Fixed
+
+* **EV Efficiency When You Charge to Different Levels:** Efficiency and cost per distance on the Charging tab now use the battery % from one charge's end to the next charge's start, instead of counting everything the next charge added. A big charge after a short drive no longer shows thousands of Wh/mi. Drives the percentages can't explain, for example when a charge wasn't logged, are left out. Your charging records and costs don't change (#179).
+
 ## [1.9.0] - 2026-12-28
 
 ### Added

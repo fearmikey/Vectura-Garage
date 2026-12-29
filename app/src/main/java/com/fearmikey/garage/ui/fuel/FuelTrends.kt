@@ -249,8 +249,8 @@ fun buildChargingTrend(
             TrendPoint(
                 id = e.record.id,
                 date = e.record.date,
-                value = e.record.totalCost / distanceInDisplayUnits(e.milesDriven, unitSystem),
-                detail = "${money(currency, e.record.totalCost)} · ${UnitConverter.formatDistance(e.milesDriven, unitSystem)}",
+                value = e.costUsed / distanceInDisplayUnits(e.milesDriven, unitSystem),
+                detail = "${money(currency, e.costUsed)} · ${UnitConverter.formatDistance(e.milesDriven, unitSystem)}",
             )
         }
         finalizeSeries(
@@ -260,7 +260,7 @@ fun buildChargingTrend(
             average = { pts ->
                 val segs = pts.mapNotNull { byId[it.id] }
                 val distance = segs.sumOf { distanceInDisplayUnits(it.milesDriven, unitSystem) }
-                if (distance > 0.0) segs.sumOf { it.record.totalCost } / distance else null
+                if (distance > 0.0) segs.sumOf { it.costUsed } / distance else null
             },
             higherIsBetter = false,
             formatValue = { formatMoneyPerUnit(it, currency, unitSystem.distanceUnit) },

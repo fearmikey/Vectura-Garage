@@ -74,6 +74,83 @@ class ChargingCalculatorTest {
         assertEquals(137.86, avgMpge!!, 0.1)
     }
 
+    private fun session(id: Long, miles: Double, start: Int, end: Int, kwh: Double, cost: Double = 0.0, date: Long = id * 1000) =
+        ChargingRecord(
+            id = id,
+            vehicleId = 1,
+            date = date,
+            mileage = miles,
+            kwhAdded = kwh,
+            batteryPercentStart = start,
+            batteryPercentEnd = end,
+            totalCost = cost,
+        )
+
+    @Test
+    fun `charging to different levels counts only the energy the drive used`() {
+        // The sessions reported in issue #179 (used to give 116 and 4,116 Wh/mi).
+        val entries = ChargingCalculator.entriesFor(
+            listOf(
+                session(1, 14_837.0, 45, 79, 20.49),
+                session(2, 14_881.0, 37, 47, 5.11),
+                session(3, 14_886.0, 43, 76, 20.58),
+            ),
+        )
+
+        assertEquals(2, entries.size)
+        // 79% -> 37% = 42% used, at 5.11 kWh per 10%.
+        assertEquals(21.462, entries[0].kwhUsed, 1e-6)
+        assertEquals(487.8, entries[0].whPerMi, 0.1)
+        // 47% -> 43% = 4% used, at 20.58 kWh per 33%.
+        assertEquals(2.4945, entries[1].kwhUsed, 1e-4)
+        assertEquals(498.9, entries[1].whPerMi, 0.1)
+        assertEquals(488.9, ChargingCalculator.averageWhPerMi(entries)!!, 0.1)
+    }
+
+    @Test
+    fun `costUsed is the part of the session cost that covers the drive`() {
+        val entry = ChargingCalculator.entriesFor(
+            listOf(session(1, 1_000.0, 20, 50, 18.0, cost = 3.0), session(2, 1_050.0, 30, 80, 30.0, cost = 6.0)),
+        ).single()
+
+        assertEquals(12.0, entry.kwhUsed, 1e-9)
+        assertEquals(2.4, entry.costUsed, 1e-9)
+    }
+
+    @Test
+    fun `drives the percentages can't explain are left out`() {
+        val entries = ChargingCalculator.entriesFor(
+            listOf(
+                session(1, 1_000.0, 20, 60, 24.0),
+                // Starts above the last end %: a charge in between wasn't logged.
+                session(2, 1_100.0, 70, 90, 12.0),
+                // Too short a drive to move the %.
+                session(3, 1_101.0, 90, 95, 3.0),
+                // No % gained.
+                session(4, 1_150.0, 80, 80, 1.0),
+                session(5, 1_200.0, 60, 80, 12.0),
+            ),
+        )
+
+        assertEquals(listOf(5L), entries.map { it.record.id })
+        assertEquals(12.0, entries.single().kwhUsed, 1e-9)
+    }
+
+    @Test
+    fun `sessions at the same odometer reading are taken in date order`() {
+        // Newest first, as the database returns them.
+        val entries = ChargingCalculator.entriesFor(
+            listOf(
+                session(3, 1_100.0, 40, 60, 12.0),
+                session(2, 1_000.0, 50, 80, 18.0),
+                session(1, 1_000.0, 20, 50, 18.0),
+            ),
+        )
+
+        // 80% -> 40%, not 50% -> 40%.
+        assertEquals(24.0, entries.single().kwhUsed, 1e-9)
+    }
+
     @Test
     fun `computeBatteryHealth calculates degradation trend correctly`() {
         val records = listOf(
