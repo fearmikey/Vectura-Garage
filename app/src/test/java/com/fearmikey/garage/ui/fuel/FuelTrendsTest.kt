@@ -165,4 +165,25 @@ class FuelTrendsTest {
         assertEquals(5, price.points.size)
         assertEquals(0.2, price.points.first().value, 1e-9)
     }
+
+    @Test
+    fun `charging cost per distance counts only the energy the drive used`() {
+        fun session(id: Long, miles: Double, start: Int, end: Int, kwh: Double, cost: Double) = ChargingRecord(
+            id = id,
+            vehicleId = 1,
+            date = now - (10 - id) * day,
+            mileage = miles,
+            kwhAdded = kwh,
+            batteryPercentStart = start,
+            batteryPercentEnd = end,
+            totalCost = cost,
+        )
+        val charging = listOf(session(1, 1_000.0, 20, 50, 18.0, 3.0), session(2, 1_050.0, 30, 80, 30.0, 6.0))
+        val entries = ChargingCalculator.entriesFor(charging)
+        val s = buildChargingTrend(ChargingTrendMetric.COST_PER_DISTANCE, TrendRange.ALL, entries, charging, UnitSystem.IMPERIAL, "$", now)
+
+        // 20 of the 50% gained covers the drive: $2.40 of $6.00 over 50 mi.
+        assertEquals(0.048, s.points.single().value, 1e-9)
+        assertEquals(0.048, s.average!!, 1e-9)
+    }
 }

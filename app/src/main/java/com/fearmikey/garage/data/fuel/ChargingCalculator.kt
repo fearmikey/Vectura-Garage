@@ -4,11 +4,19 @@ import com.fearmikey.garage.data.local.entity.ChargerVendorType
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.ui.util.UnitConverter
 
+/**
+ * The drive between two charging sessions, anchored on the session ([record]) that ended it.
+ * [kwhUsed] is an estimate of the charger energy that drive took (see [ChargingCalculator.entriesFor]),
+ * not the energy the session added.
+ */
 data class ChargingEfficiencyEntry(
     val record: ChargingRecord,
     val milesDriven: Double,
     val kwhUsed: Double,
 ) {
+    /** The share of the session's cost that covers [kwhUsed], at the session's own price per kWh. */
+    val costUsed: Double get() = if (record.kwhAdded > 0.0) record.totalCost * kwhUsed / record.kwhAdded else 0.0
+
     /** Efficiency in Watt-hours per mile. */
     val whPerMi: Double get() = (kwhUsed * 1000.0) / milesDriven
 
@@ -38,10 +46,22 @@ object ChargingCalculator {
     const val KWH_PER_GALLON_GASOLINE = 33.7
 
     /**
-     * Computes efficiency segment entries between consecutive charging sessions (sorted by mileage).
+     * One entry per drive between two consecutive charging sessions, in odometer order.
+     *
+     * EVs are rarely charged back to the same level, so the energy a session added isn't what the
+     * drive before it used (issue #179). The drive used the battery % between the previous session's
+     * end and this session's start. This session shows what one battery % costs at the charger (kWh
+     * added / % gained), so energy used = % used x kWh per %. No battery capacity is needed, and
+     * charging losses stay included as in the logged kWh. When the battery went back to exactly the
+     * previous end %, this equals the kWh added.
+     *
+     * A drive is left out when the percentages can't tell what it used: the session doesn't gain any
+     * %, or it starts at or above the previous end % (a charge in between was never logged, or the
+     * drive was too short to move the whole-number %).
      */
     fun entriesFor(records: List<ChargingRecord>): List<ChargingEfficiencyEntry> {
-        val sorted = records.sortedBy { it.mileage }
+        // Sessions at the same odometer reading go by date, so the last one's end % starts the next drive.
+        val sorted = records.sortedWith(compareBy({ it.mileage }, { it.date }, { it.id }))
         if (sorted.size < 2) return emptyList()
 
         val entries = mutableListOf<ChargingEfficiencyEntry>()
@@ -49,9 +69,10 @@ object ChargingCalculator {
             val prev = sorted[i - 1]
             val curr = sorted[i]
             val milesDriven = curr.mileage - prev.mileage
-            val kwhUsed = curr.kwhAdded
-            if ((milesDriven > 0) && (kwhUsed > 0.0)) {
-                entries.add(ChargingEfficiencyEntry(curr, milesDriven, kwhUsed))
+            val percentUsed = prev.batteryPercentEnd - curr.batteryPercentStart
+            val percentGained = curr.batteryPercentEnd - curr.batteryPercentStart
+            if ((milesDriven > 0) && (curr.kwhAdded > 0.0) && (percentUsed > 0) && (percentGained > 0)) {
+                entries.add(ChargingEfficiencyEntry(curr, milesDriven, curr.kwhAdded * percentUsed / percentGained))
             }
         }
         return entries
