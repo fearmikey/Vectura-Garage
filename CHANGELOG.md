@@ -11,6 +11,7 @@
 ### Fixed
 
 * **EV Efficiency When You Charge to Different Levels:** Efficiency and cost per distance on the Charging tab now use the battery % from one charge's end to the next charge's start, instead of counting everything the next charge added. A big charge after a short drive no longer shows thousands of Wh/mi. Drives the percentages can't explain, for example when a charge wasn't logged, are left out. Your charging records and costs don't change (#179).
+* **Rotating the Phone While Editing Specs:** Turning the phone to landscape closed Edit Specs, and turning it back reopened it without your unsaved changes. The editor now stays open and keeps what you typed, also when Android closes the app in the background while you look something up.
 
 ## [1.9.0] - 2026-12-28
 
