@@ -4,6 +4,10 @@
 
 * **Battery % from Voltage:** For scooters and other EVs that show their voltage but no battery %, the charging form has a "From voltage" button under the start and end %. The first time, you fill in a voltage table for the vehicle: the battery % at each voltage, for example where each bar on the display starts. After that, enter one reading, or the lowest and highest when the display jumps between two values, and the app averages them, estimates the % and fills it in. You can still change it, and only the % is saved with the charge. The table is in backups and syncs to your other phones through Vectura Garage Server (#168, DB v50 → v51).
 
+### Changed
+
+* **Specs Groups Open and Close in the Editor:** In Edit Specs every group now starts closed and shows how many of its specs are filled in, so you can go straight to the one you want to change. Tap a header to open or close it; several can be open at once. Closing a group keeps what you typed, and Save includes closed groups (#176).
+
 ## [1.9.0] - 2026-12-28
 
 ### Added

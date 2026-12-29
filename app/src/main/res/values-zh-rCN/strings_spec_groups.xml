@@ -18,4 +18,7 @@
     <string name="spec_move_down">下移</string>
     <string name="spec_move_to_group">移到分组</string>
     <string name="spec_reorder">拖动以调整 %1$s 的顺序</string>
+    <plurals name="spec_group_filled">
+        <item quantity="other">已填 %d 项</item>
+    </plurals>
 </resources>

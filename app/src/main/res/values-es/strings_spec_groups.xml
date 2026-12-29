@@ -18,4 +18,9 @@
     <string name="spec_move_down">Bajar</string>
     <string name="spec_move_to_group">Mover a un grupo</string>
     <string name="spec_reorder">Arrastra para reordenar %1$s</string>
+    <plurals name="spec_group_filled">
+        <item quantity="one">%d completada</item>
+        <item quantity="many">%d completadas</item>
+        <item quantity="other">%d completadas</item>
+    </plurals>
 </resources>

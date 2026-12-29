@@ -547,6 +547,11 @@ know the presets. Deleting a group moves its rows to Other, with their subgroups
 rows in the group. Dragging stays within a group or subgroup; "Move to group" does the rest. The editor asks before discarding
 changes, because a swipe that misses a drag handle would otherwise throw the sorting away.
 
+**Groups open and close in the editor (#176).** Approved by the owner in chat (Dec 28, 2026), option A. Every group starts closed
+each time the editor opens and shows how many specs have a value. Which groups are open isn't stored. Adding a group or
+subgroup, or moving a spec, opens the target group. Rejected: starting open and remembering the closed ones, and closing
+groups on the read-only Specs tab too.
+
 **Older versions** don't fail on the new values and show such rows under Other. An older app (up to 1.8.0) keeps `group` but drops
 `subgroup` from all of a vehicle's rows when its specs are saved there. An older server (up to 1.4.2) keeps both on the rows it
 doesn't touch and drops `subgroup` from a row whose value is changed there.
