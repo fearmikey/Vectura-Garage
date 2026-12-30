@@ -34,7 +34,10 @@
 <text x="263" y="282" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0" >1</text>
 <rect x="287" y="244" width="38" height="52" rx="5" fill="#05070F" stroke="#38406B"/>
 <text x="306" y="282" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0" >1</text>
-<text x="338" y="280" font-family="'Segoe UI','Helvetica Neue',Helvetica,Arial,'Noto Sans',sans-serif" font-size="20" font-weight="600" fill="#8D97C9" text-anchor="start" letter-spacing="0" >mi</text>
+<g aria-label="mi" stroke="#C9D2FF" stroke-width="4" fill="none" stroke-linecap="round">
+<path d="M342,284 V265 M342,272 C342,262 355,262 355,272 V284 M355,272 C355,262 368,262 368,272 V284 M380,284 V265"/>
+<circle cx="380" cy="254" r="3.4" fill="#C9D2FF" stroke="none"/>
+</g>
 <circle cx="960.0" cy="176.0" r="152" fill="#0B0F22" stroke="#262D55" stroke-width="2"/>
 <path d="M849.1,240.0 A128,128 0 1 1 1070.9,240.0" stroke="#1D2447" stroke-width="16" fill="none" stroke-linecap="round"/>
 <path d="M849.1,240.0 A128,128 0 0 1 1070.9,112.0" stroke="url(#arc)" stroke-width="16" fill="none" stroke-linecap="round"/>
