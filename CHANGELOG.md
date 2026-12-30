@@ -11,6 +11,7 @@
 ### Fixed
 
 * **EV Efficiency When You Charge to Different Levels:** Efficiency and cost per distance on the Charging tab now use the battery % from one charge's end to the next charge's start, instead of counting everything the next charge added. A big charge after a short drive no longer shows thousands of Wh/mi. Drives the percentages can't explain, for example when a charge wasn't logged, are left out. Your charging records and costs don't change (#179).
+* **"Local Network Access Is Off" Although Nearby Devices Is Allowed:** On Android 17, if you allowed Bluetooth for an OBD2 adapter before updating to 1.8.0 or later, Android showed Nearby devices as allowed but kept local network access off, so background sync couldn't reach a server at home and the notification led to a setting that was already on. The app now turns it on the next time you open it, without a prompt, and in this case the notification opens the app instead of Android settings.
 
 ## [1.9.0] - 2026-12-28
 

@@ -77,10 +77,10 @@ object GarageSyncScheduler {
         }
     }
 
-    /** A sync soon (app start); keeps an already queued one. */
-    fun syncSoon(context: Context) {
+    /** A sync soon (app start); by default keeps an already queued one. */
+    fun syncSoon(context: Context, policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP) {
         val request = OneTimeWorkRequestBuilder<GarageSyncWorker>().setConstraints(constraints).build()
-        WorkManager.getInstance(context).enqueueUniqueWork(GarageSyncWorker.ONE_TIME_WORK_NAME, ExistingWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniqueWork(GarageSyncWorker.ONE_TIME_WORK_NAME, policy, request)
     }
 
     /** Seconds between the last edit and the sync it triggers. */
