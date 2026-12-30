@@ -30,6 +30,14 @@ interface VehicleDao {
     @Query("UPDATE vehicles SET batteryVoltageTable = :table WHERE id = :vehicleId")
     suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>)
 
+    /** Turns the second tank on and names the tanks that have no fuel yet; a chosen fuel stays. */
+    @Query(
+        "UPDATE vehicles SET hasSecondTank = 1, " +
+            "tank1Fuel = CASE WHEN tank1Fuel = '' THEN :tank1Fuel ELSE tank1Fuel END, " +
+            "tank2Fuel = CASE WHEN tank2Fuel = '' THEN :tank2Fuel ELSE tank2Fuel END WHERE id = :vehicleId",
+    )
+    suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String)
+
     @Delete
     suspend fun delete(vehicle: Vehicle)
 }

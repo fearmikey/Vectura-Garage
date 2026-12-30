@@ -105,6 +105,9 @@ import com.fearmikey.garage.data.fuel.GpsInterval
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.local.entity.FuelGrade
+import com.fearmikey.garage.data.local.entity.FuelTank
+import com.fearmikey.garage.data.fuel.TankEconomy
+import com.fearmikey.garage.data.fuel.TankStats
 import com.fearmikey.garage.data.local.entity.FuelRecord
 import com.fearmikey.garage.data.local.entity.OdometerSource
 import com.fearmikey.garage.service.TripTrackingService
@@ -134,7 +137,9 @@ import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.formatMoney
 import com.fearmikey.garage.ui.util.formatMoneyPerUnit
 import com.fearmikey.garage.ui.util.saveIfChanged
+import com.fearmikey.garage.ui.util.TankFuels
 import com.fearmikey.garage.ui.util.UnitSystem
+import com.fearmikey.garage.ui.util.tankLabel
 import com.fearmikey.garage.ui.util.fromUtcDatePickerMillis
 import com.fearmikey.garage.ui.util.parseToDoubleOrNull
 import com.fearmikey.garage.ui.util.toMoneyInputText
@@ -220,6 +225,7 @@ fun FuelScreen(
                 tripDistanceMode = uiState.fuelTripDistanceMode,
                 onTripDistanceModeChange = viewModel::setFuelTripDistanceMode,
                 gpsOdometer = { date -> viewModel.gpsOdometerState(uiState, date, record.id, tripRecording) },
+                tankFuels = uiState.tankFuels.takeIf { uiState.hasSecondTank },
                 onDismiss = { editingFuelRecord = null },
                 onSave = { updated ->
                     viewModel.saveRecord(updated)
@@ -252,6 +258,11 @@ fun FuelScreen(
         AddEditFuelRecordSheet(
             // Most people buy the same grade every time, so pre-select the last one used.
             defaultFuelGrade = uiState.records.maxByOrNull { it.date }?.fuelGrade,
+            tankFuels = uiState.tankFuels.takeIf { uiState.hasSecondTank },
+            defaultTank = TankEconomy.lastUsedTank(uiState.records),
+            defaultGradeForTank = { tank ->
+                uiState.records.filter { FuelTank.of(it.tank) == tank }.maxByOrNull { it.date }?.fuelGrade
+            },
             unitSystem = uiState.unitSystem,
             currencySymbol = uiState.currencySymbol,
             odometerReadings = uiState.odometerReadings,
@@ -431,6 +442,10 @@ private fun FuelContent(
                                 totalSpent = uiState.totalSpent,
                                 economyUnit = uiState.economyUnit,
                                 currencySymbol = uiState.currencySymbol,
+                                tankStats = uiState.tankStats,
+                                tankFuels = uiState.tankFuels,
+                                fuelCostPerMile = uiState.fuelCostPerMile,
+                                unitSystem = uiState.unitSystem,
                             )
                         }
                         if (uiState.records.size >= 2) {
@@ -442,10 +457,13 @@ private fun FuelContent(
                                     economyUnit = uiState.economyUnit,
                                     currencySymbol = uiState.currencySymbol,
                                     onEditRecord = onEditFuelRecord,
+                                    tankFuels = uiState.tankFuels.takeIf { uiState.hasSecondTank },
                                 )
                             }
                         }
                         items(uiState.records, key = { it.id }) { record ->
+                            // Best and worst are colored within a tank, never across two fuels.
+                            val tankStats = uiState.tankStats.firstOrNull { it.tank == FuelTank.of(record.tank) }
                             FuelRecordRow(
                                 record = record,
                                 segmentMpg = uiState.mpgByRecordId[record.id],
@@ -456,8 +474,9 @@ private fun FuelContent(
                                 unitSystem = uiState.unitSystem,
                                 economyUnit = uiState.economyUnit,
                                 currencySymbol = uiState.currencySymbol,
-                                bestMpg = uiState.bestMpg,
-                                worstMpg = uiState.worstMpg,
+                                bestMpg = tankStats?.bestMpg ?: uiState.bestMpg,
+                                worstMpg = tankStats?.worstMpg ?: uiState.worstMpg,
+                                tankName = if (uiState.hasSecondTank) tankLabel(record.tank, uiState.tankFuels) else null,
                                 onEdit = { onEditFuelRecord(record) },
                                 onDelete = { onDeleteRecord(record) },
                             )
@@ -1238,6 +1257,12 @@ private fun FuelSummaryCard(
     economyUnit: FuelEconomyUnit,
     modifier: Modifier = Modifier,
     currencySymbol: String = "$",
+    /** Per-tank figures of a vehicle with a second tank; empty for one tank (discussion #185). */
+    tankStats: List<TankStats> = emptyList(),
+    tankFuels: TankFuels = TankFuels(),
+    /** Cost of both fuels per mile, shown with [tankStats]. */
+    fuelCostPerMile: Double? = null,
+    unitSystem: UnitSystem = UnitSystem.IMPERIAL,
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -1249,38 +1274,52 @@ private fun FuelSummaryCard(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                val (bestBg, bestFg) = bestMpgColors()
-                val (avgBg, avgFg) = averageMpgColors()
-                val (worstBg, worstFg) = worstMpgColors()
-
-                MpgStatBox(
-                    label = stringResource(R.string.fuel_best),
-                    value = UnitConverter.formatFuelEconomy(bestMpg, economyUnit),
-                    containerColor = bestBg,
-                    contentColor = bestFg,
-                    modifier = Modifier.weight(1f),
-                )
-                MpgStatBox(
-                    label = stringResource(R.string.fuel_average),
-                    value = UnitConverter.formatFuelEconomy(averageMpg, economyUnit),
-                    containerColor = avgBg,
-                    contentColor = avgFg,
-                    modifier = Modifier.weight(1f),
-                )
-                MpgStatBox(
-                    label = stringResource(R.string.fuel_worst),
-                    value = UnitConverter.formatFuelEconomy(worstMpg, economyUnit),
-                    containerColor = worstBg,
-                    contentColor = worstFg,
-                    modifier = Modifier.weight(1f),
+            if (tankStats.isEmpty()) {
+                EconomyStats(bestMpg = bestMpg, averageMpg = averageMpg, worstMpg = worstMpg, economyUnit = economyUnit)
+            } else {
+                tankStats.forEachIndexed { index, stats ->
+                    Text(
+                        text = tankLabel(stats.tank, tankFuels),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = if (index == 0) 0.dp else 12.dp, bottom = 4.dp),
+                    )
+                    EconomyStats(
+                        bestMpg = stats.bestMpg,
+                        averageMpg = stats.averageMpg,
+                        worstMpg = stats.worstMpg,
+                        economyUnit = economyUnit,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.fuel_tank_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+
+            fuelCostPerMile?.let { perMile ->
+                val perUnit = if (unitSystem == UnitSystem.METRIC) perMile / UnitConverter.KM_PER_MILE else perMile
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.fuel_cost_both),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    )
+                    Text(
+                        text = formatMoneyPerUnit(perUnit, currencySymbol, unitSystem.distanceUnit),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1299,6 +1338,40 @@ private fun FuelSummaryCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun EconomyStats(bestMpg: Double?, averageMpg: Double?, worstMpg: Double?, economyUnit: FuelEconomyUnit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        val (bestBg, bestFg) = bestMpgColors()
+        val (avgBg, avgFg) = averageMpgColors()
+        val (worstBg, worstFg) = worstMpgColors()
+
+        MpgStatBox(
+            label = stringResource(R.string.fuel_best),
+            value = UnitConverter.formatFuelEconomy(bestMpg, economyUnit),
+            containerColor = bestBg,
+            contentColor = bestFg,
+            modifier = Modifier.weight(1f),
+        )
+        MpgStatBox(
+            label = stringResource(R.string.fuel_average),
+            value = UnitConverter.formatFuelEconomy(averageMpg, economyUnit),
+            containerColor = avgBg,
+            contentColor = avgFg,
+            modifier = Modifier.weight(1f),
+        )
+        MpgStatBox(
+            label = stringResource(R.string.fuel_worst),
+            value = UnitConverter.formatFuelEconomy(worstMpg, economyUnit),
+            containerColor = worstBg,
+            contentColor = worstFg,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -1352,6 +1425,8 @@ private fun FuelRecordRow(
     onMarkMissed: () -> Unit = {},
     gpsInterval: GpsInterval? = null,
     gpsEconomy: GpsEconomyEntry? = null,
+    /** The tank that was filled, on a vehicle with two. */
+    tankName: String? = null,
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -1404,7 +1479,11 @@ private fun FuelRecordRow(
                         UnitConverter.formatVolume(record.gallons, unitSystem),
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    fuelGradeLabel(record.fuelGrade)?.let { grade ->
+                    tankName?.let { name ->
+                        AssistChip(onClick = {}, enabled = false, label = { ChipLabel(name) })
+                    }
+                    // "LPG" twice says nothing: a grade that repeats the tank's name is left out.
+                    fuelGradeLabel(record.fuelGrade)?.takeUnless { it.equals(tankName, ignoreCase = true) }?.let { grade ->
                         AssistChip(onClick = {}, enabled = false, label = { ChipLabel(grade) })
                     }
                     if (!record.isFullTank) {
@@ -1534,6 +1613,12 @@ internal fun AddEditFuelRecordSheet(
     onTripDistanceModeChange: (Boolean) -> Unit = {},
     /** Issue #113 phase 2: estimating a blank odometer from trips, for the sheet's date. */
     gpsOdometer: (date: Long) -> GpsOdometerState = { GpsOdometerState() },
+    /** The fuels of a vehicle with two tanks (discussion #185); null hides the tank choice. */
+    tankFuels: TankFuels? = null,
+    /** Tank pre-selected for a new fill-up: the one filled last. */
+    defaultTank: Int = FuelTank.MAIN,
+    /** Grade last used in a tank, to pre-select when a new fill-up switches to it. */
+    defaultGradeForTank: (tank: Int) -> String? = { null },
 ) {
     var showDiscardDialog by remember { mutableStateOf(false) }
     var isFormDirty: () -> Boolean = { false }
@@ -1568,14 +1653,22 @@ internal fun AddEditFuelRecordSheet(
     var isFullTank by remember { mutableStateOf(initial?.isFullTank ?: true) }
     var missedFuelUp by remember { mutableStateOf(initial?.missedFuelUp ?: false) }
     var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
-    val startGrade = if (initial != null) initial.fuelGrade else defaultFuelGrade
+    // Stays as stored until another tank is tapped, and while the vehicle has one tank.
+    var tank by remember {
+        mutableIntStateOf(initial?.tank ?: if (tankFuels != null) defaultTank else FuelTank.UNSET)
+    }
+    val startGrade = when {
+        initial != null -> initial.fuelGrade
+        tankFuels != null -> defaultGradeForTank(defaultTank)
+        else -> defaultFuelGrade
+    }
     var selectedGrade by remember { mutableStateOf(FuelGrade.fromStored(startGrade)) }
     var isCustomGrade by remember { mutableStateOf(!startGrade.isNullOrBlank() && (FuelGrade.fromStored(startGrade) == null)) }
     var customGrade by remember { mutableStateOf(if (FuelGrade.fromStored(startGrade) == null) startGrade.orEmpty() else "") }
     var date by remember { mutableLongStateOf(initial?.date ?: System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    val formFields = listOf(mileage, tripDistance, gallons, totalCost, isFullTank, missedFuelUp, notes, selectedGrade, isCustomGrade, customGrade, date)
+    val formFields = listOf(mileage, tripDistance, gallons, totalCost, isFullTank, missedFuelUp, notes, selectedGrade, isCustomGrade, customGrade, date, tank)
     val openedWith = remember { formFields }
     isFormDirty = { formFields != openedWith }
     if (showDiscardDialog) {
@@ -1857,6 +1950,28 @@ internal fun AddEditFuelRecordSheet(
                 )
             }
 
+            if (tankFuels != null) {
+                Text(stringResource(R.string.fuel_tank_title), style = MaterialTheme.typography.labelMedium)
+                TankPicker(
+                    selected = FuelTank.of(tank),
+                    fuels = tankFuels,
+                    onSelect = { picked ->
+                        val previousGrade = defaultGradeForTank(FuelTank.of(tank))
+                        val enteredGrade = if (isCustomGrade) customGrade.ifBlank { null } else selectedGrade?.name
+                        // A new fill-up follows the tank's last grade, unless one was picked already.
+                        if ((initial == null) && (picked != FuelTank.of(tank)) &&
+                            (enteredGrade == (FuelGrade.fromStored(previousGrade)?.name ?: previousGrade))
+                        ) {
+                            val grade = defaultGradeForTank(picked)
+                            selectedGrade = FuelGrade.fromStored(grade)
+                            isCustomGrade = !grade.isNullOrBlank() && (selectedGrade == null)
+                            customGrade = if (isCustomGrade) grade.orEmpty() else ""
+                        }
+                        tank = picked
+                    },
+                )
+            }
+
             Text(stringResource(R.string.fuel_grade_title), style = MaterialTheme.typography.labelMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FuelGrade.entries.forEach { grade ->
@@ -1987,6 +2102,7 @@ internal fun AddEditFuelRecordSheet(
                         },
                         notes = notes.trim(),
                         odometerSource = odometerSource,
+                        tank = tank,
                     ),
                 )
             }

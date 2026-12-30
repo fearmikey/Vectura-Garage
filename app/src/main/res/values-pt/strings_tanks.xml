@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Segundo tanque de combustível</string>
+    <string name="vehicle_second_tank_hint">Para carros com dois combustíveis, como gasolina e GLP. Cada tanque tem o seu próprio consumo.</string>
+    <string name="vehicle_tank1_fuel">Combustível do tanque principal</string>
+    <string name="vehicle_tank2_fuel">Combustível do segundo tanque</string>
+    <string name="tank_main">Tanque principal</string>
+    <string name="tank_second">Segundo tanque</string>
+    <string name="tank_fuel_gasoline">Gasolina</string>
+    <string name="tank_fuel_lpg">GLP</string>
+    <string name="tank_fuel_cng">GNV</string>
+    <string name="fuel_tank_title">Tanque</string>
+    <string name="fuel_tank_note">O app não sabe com qual combustível você estava dirigindo. Se você usa os dois entre abastecimentos, o consumo de cada tanque parece melhor do que é.</string>
+    <string name="fuel_cost_both">Custo de combustível, dois tanques</string>
+    <string name="import_preview_tanks">Abastecimentos existentes que recebem o tanque: %1$d</string>
+    <string name="import_preview_second_tank">O arquivo tem dois tanques, então o segundo tanque do veículo será ativado.</string>
+    <string name="import_done_tanks">Abastecimentos existentes que receberam o tanque: %1$d.</string>
+</resources>

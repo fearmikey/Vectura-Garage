@@ -45,6 +45,7 @@ class AddEditVehicleViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String) {}
         override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         var savedVehicle: Vehicle? = null
         val vehicleFlow = MutableStateFlow<List<Vehicle>>(
@@ -173,6 +174,41 @@ class AddEditVehicleViewModelTest {
         assertEquals(0.1f, photos[0].offsetY)
         assertEquals("img2.jpg", photos[1].filename)
         assertEquals(0.2f, photos[1].offsetY)
+    }
+
+    @Test
+    fun `turning the second tank off keeps its fuels`() = runTest {
+        val fakeDao = FakeVehicleDao()
+        val vehicleRepository = VehicleRepository(
+            vehicleDao = fakeDao,
+            vehicleSpecsDao = FakeVehicleSpecsDao(),
+            vehiclePartsDao = FakeVehiclePartsDao(),
+            vehicleRegistrationDao = FakeVehicleRegistrationDao(),
+            vinDecoderApi = FakeVinDecoderApi(),
+        )
+
+        val viewModel = AddEditVehicleViewModel(
+            savedStateHandle = SavedStateHandle(mapOf(Destinations.VEHICLE_ID_ARG to 1L)),
+            vehicleRepository = vehicleRepository,
+            preferencesRepository = FakePreferencesRepository(),
+            imageStorageManager = FakeImageStorageManager(),
+        )
+
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.onFuelTypeChanged("Gasoline")
+        viewModel.onSecondTankChanged(true)
+        viewModel.onTank2FuelChanged("LPG")
+        viewModel.onSave()
+        testDispatcher.scheduler.advanceUntilIdle()
+        val on = fakeDao.savedVehicle!!
+        assertEquals(listOf(true, "GASOLINE", "LPG"), listOf(on.hasSecondTank, on.tank1Fuel, on.tank2Fuel))
+
+        viewModel.onSecondTankChanged(false)
+        viewModel.onSave()
+        testDispatcher.scheduler.advanceUntilIdle()
+        val off = fakeDao.savedVehicle!!
+        assertEquals(listOf(false, "GASOLINE", "LPG"), listOf(off.hasSecondTank, off.tank1Fuel, off.tank2Fuel))
     }
 
     @Test

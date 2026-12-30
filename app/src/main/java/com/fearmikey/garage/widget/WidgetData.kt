@@ -4,6 +4,7 @@ import com.fearmikey.garage.ui.util.formatMoney
 import android.content.Context
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.fuel.FuelEconomyCalculator
+import com.fearmikey.garage.data.fuel.TankEconomy
 import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.repository.ChargingRepository
 import com.fearmikey.garage.data.repository.CustomMaintenanceRuleRepository
@@ -17,6 +18,8 @@ import com.fearmikey.garage.data.schedule.toMaintenanceRule
 import com.fearmikey.garage.ui.util.AppCurrency
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
+import com.fearmikey.garage.ui.util.tankFuels
+import com.fearmikey.garage.ui.util.tankLabel
 import com.fearmikey.garage.ui.util.localizedTaskName
 import com.fearmikey.garage.ui.util.toDisplayDate
 import dagger.hilt.EntryPoint
@@ -58,6 +61,8 @@ internal data class FuelSummary(
     /** "Jan 5, 2026 · $45.20" for the newest fill-up or charge; null when nothing is logged. */
     val lastFillUp: String?,
     val lastIsCharge: Boolean,
+    /** Name of the tank [lastEconomy] belongs to, on a vehicle with two. */
+    val lastTankName: String? = null,
 )
 
 internal data class WidgetSnapshot(
@@ -166,7 +171,15 @@ internal class WidgetDataLoader(private val context: Context) {
         val currency = AppCurrency.fromCode(prefs.currencyCode.first())
         val fuelRecords = entryPoint.fuelRepository().getRecordsForVehicle(vehicle.id).first()
         val charges = entryPoint.chargingRepository().getRecordsForVehicle(vehicle.id).first()
-        val entries = FuelEconomyCalculator.entriesFor(fuelRecords)
+        val entries = FuelEconomyCalculator.entriesFor(fuelRecords, vehicle.hasSecondTank)
+        // Two tanks (discussion #185): the headline is the tank filled last, named, and the averages
+        // are listed per tank instead of mixed into one.
+        val tankStats = if (vehicle.hasSecondTank) TankEconomy.stats(entries) else emptyList()
+        val lastTank = TankEconomy.lastUsedTank(fuelRecords)
+        val lastEntry = if (vehicle.hasSecondTank) tankStats.first { it.tank == lastTank }.entries.lastOrNull() else entries.lastOrNull()
+        val tankAverages = tankStats.filter { it.entries.size > 1 }.mapNotNull { stats ->
+            stats.averageMpg?.let { "${context.tankLabel(stats.tank, vehicle.tankFuels)} ${UnitConverter.formatFuelEconomy(it, economyUnit)}" }
+        }
 
         val lastFuel = fuelRecords.maxByOrNull { it.date }
         val lastCharge = charges.maxByOrNull { it.date }
@@ -177,10 +190,15 @@ internal class WidgetDataLoader(private val context: Context) {
             lastFuel?.let { activityLine(it.date, it.totalCost, currency) }
         }
         return FuelSummary(
-            lastEconomy = entries.lastOrNull()?.mpg?.let { UnitConverter.formatFuelEconomy(it, economyUnit) },
-            averageEconomy = FuelEconomyCalculator.averageMpg(entries)
-                ?.takeIf { entries.size > 1 }
-                ?.let { UnitConverter.formatFuelEconomy(it, economyUnit) },
+            lastEconomy = lastEntry?.mpg?.let { UnitConverter.formatFuelEconomy(it, economyUnit) },
+            averageEconomy = if (vehicle.hasSecondTank) {
+                tankAverages.joinToString(" · ").ifEmpty { null }
+            } else {
+                FuelEconomyCalculator.averageMpg(entries)
+                    ?.takeIf { entries.size > 1 }
+                    ?.let { UnitConverter.formatFuelEconomy(it, economyUnit) }
+            },
+            lastTankName = if (vehicle.hasSecondTank && (lastEntry != null)) context.tankLabel(lastTank, vehicle.tankFuels) else null,
             lastFillUp = lastFillUp,
             lastIsCharge = lastIsCharge,
         )

@@ -124,7 +124,9 @@ fun DataImportScreen(
             }
             if (state.importedFuel != null) {
                 item {
-                    Message(stringResource(R.string.import_done, state.importedFuel ?: 0, state.importedMaintenance ?: 0), isError = false)
+                    val done = stringResource(R.string.import_done, state.importedFuel ?: 0, state.importedMaintenance ?: 0)
+                    val tanks = state.filledInTanks.takeIf { it > 0 }?.let { stringResource(R.string.import_done_tanks, it) }
+                    Message(listOfNotNull(done, tanks).joinToString("\n"), isError = false)
                 }
             }
 
@@ -272,6 +274,10 @@ private fun Preview(state: DataImportUiState) {
             if (plan.otherCostCount > 0) Text(stringResource(R.string.import_preview_other_costs, plan.otherCostCount))
         }
         if (plan.duplicateCount > 0) Text(stringResource(R.string.import_preview_duplicates, plan.duplicateCount))
+        if (plan.tankUpdates.isNotEmpty()) Text(stringResource(R.string.import_preview_tanks, plan.tankUpdates.size))
+        if (plan.secondTank != null) {
+            Text(stringResource(R.string.import_preview_second_tank), style = MaterialTheme.typography.bodySmall)
+        }
         if (plan.skippedCount > 0) Text(stringResource(R.string.import_preview_skipped, plan.skippedCount))
         val dates = plan.fuelRecords.map { it.date } + plan.maintenanceRecords.map { it.date }
         if (dates.isNotEmpty()) {

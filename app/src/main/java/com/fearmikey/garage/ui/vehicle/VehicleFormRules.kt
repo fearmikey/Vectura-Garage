@@ -1,5 +1,6 @@
 package com.fearmikey.garage.ui.vehicle
 
+import com.fearmikey.garage.data.local.entity.TankFuel
 import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
 import com.fearmikey.garage.util.VinValidator
@@ -9,6 +10,17 @@ import com.fearmikey.garage.util.VinValidator
  * saved after the VIN changed, and the non-blocking checks shown before saving.
  */
 internal object VehicleFormRules {
+
+    /** The [TankFuel] name to start the main tank with, from the form's fuel type; empty when unclear. */
+    fun tankFuelFor(fuelType: String): String = when (fuelType.trim().lowercase()) {
+        "gasoline" -> TankFuel.GASOLINE.name
+        "diesel" -> TankFuel.DIESEL.name
+        "flex fuel (e85)" -> TankFuel.E85.name
+        "compressed natural gas (cng)" -> TankFuel.CNG.name
+        "liquefied petroleum gas (lpg)" -> TankFuel.LPG.name
+        else -> ""
+    }
+
 
     /**
      * Whether a successful decode of [decodedVin] replaces values that came from another VIN, i.e.

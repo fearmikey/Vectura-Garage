@@ -47,6 +47,7 @@ class MaintenanceSuggestionsViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String) {}
         override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         val vehicleFlow = MutableStateFlow<Vehicle?>(
             Vehicle(

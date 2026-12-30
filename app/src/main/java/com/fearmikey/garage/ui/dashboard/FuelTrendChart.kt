@@ -40,6 +40,8 @@ fun FuelTrendChart(
     modifier: Modifier = Modifier,
     unitSystem: UnitSystem = UnitSystem.IMPERIAL,
     chartHeight: Dp = 56.dp,
+    /** The tank the entries belong to, added to the title for a vehicle with two. */
+    tankName: String? = null,
 ) {
     if (entries.size < 2) return
 
@@ -67,7 +69,7 @@ fun FuelTrendChart(
         },
     ) {
         TrendHeadline(
-            title = stringResource(R.string.dash_fuel_trend),
+            title = listOfNotNull(stringResource(R.string.dash_fuel_trend), tankName).joinToString(" · "),
             latestText = latestText,
             delta = series.deltaFromPrevious,
             higherIsBetter = series.higherIsBetter,

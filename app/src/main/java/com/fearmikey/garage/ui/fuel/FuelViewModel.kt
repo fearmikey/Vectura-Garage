@@ -12,6 +12,8 @@ import com.fearmikey.garage.data.fuel.FuelEconomyEntry
 import com.fearmikey.garage.data.fuel.GpsDistanceCalculator
 import com.fearmikey.garage.data.fuel.OdometerBase
 import com.fearmikey.garage.data.fuel.GpsFuelSummary
+import com.fearmikey.garage.data.fuel.TankEconomy
+import com.fearmikey.garage.data.fuel.TankStats
 import com.fearmikey.garage.data.fuel.TripSpan
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.FuelRecord
@@ -30,7 +32,9 @@ import com.fearmikey.garage.notification.WorkScheduler
 import com.fearmikey.garage.ui.navigation.Destinations
 import com.fearmikey.garage.ui.util.AppCurrency
 import com.fearmikey.garage.ui.util.FuelEconomyUnit
+import com.fearmikey.garage.ui.util.TankFuels
 import com.fearmikey.garage.ui.util.UnitSystem
+import com.fearmikey.garage.ui.util.tankFuels
 import com.fearmikey.garage.widget.WidgetRefresher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -56,6 +60,15 @@ data class FuelUiState(
     val bestMpg: Double? = null,
     val worstMpg: Double? = null,
     val totalSpent: Double = 0.0,
+    /**
+     * Discussion #185: the vehicle has a second tank. The figures are then per tank in [tankStats] and
+     * [averageMpg], [bestMpg] and [worstMpg] stay null, since two fuels have no common economy.
+     */
+    val hasSecondTank: Boolean = false,
+    val tankFuels: TankFuels = TankFuels(),
+    val tankStats: List<TankStats> = emptyList(),
+    /** Cost of both fuels per mile; only for a vehicle with a second tank. */
+    val fuelCostPerMile: Double? = null,
     val unitSystem: UnitSystem = UnitSystem.IMPERIAL,
     val economyUnit: FuelEconomyUnit = FuelEconomyUnit.MPG_US,
     val currencySymbol: String = "$",
@@ -136,19 +149,25 @@ class FuelViewModel @Inject constructor(
         val isEvOrPhev = (specs?.isEvOrPhev() == true) || isVehicleEvByDetails(vehicle, specs)
         val isPureEv = vehicle?.isPureEv(specs) == true
 
-        val fuelEntries = FuelEconomyCalculator.entriesFor(fuelRecords)
+        val hasSecondTank = vehicle?.hasSecondTank == true
+        val fuelEntries = FuelEconomyCalculator.entriesFor(fuelRecords, hasSecondTank)
         val chargingEntries = ChargingCalculator.entriesFor(chargingRecords)
         val batteryHealth = ChargingCalculator.computeBatteryHealth(chargingRecords)
 
         FuelUiState(
             records = fuelRecords,
             mpgByRecordId = fuelEntries.associateBy({ it.record.id }) { it.mpg },
-            likelyMissedIds = FuelEconomyCalculator.likelyMissedRecordIds(fuelEntries),
+            // With two fuels a high figure usually means driving on the other one, not a missing fill-up.
+            likelyMissedIds = if (hasSecondTank) emptySet() else FuelEconomyCalculator.likelyMissedRecordIds(fuelEntries),
             fuelEntries = fuelEntries,
-            averageMpg = FuelEconomyCalculator.averageMpg(fuelEntries),
-            bestMpg = FuelEconomyCalculator.bestMpg(fuelEntries),
-            worstMpg = FuelEconomyCalculator.worstMpg(fuelEntries),
+            averageMpg = FuelEconomyCalculator.averageMpg(fuelEntries).takeUnless { hasSecondTank },
+            bestMpg = FuelEconomyCalculator.bestMpg(fuelEntries).takeUnless { hasSecondTank },
+            worstMpg = FuelEconomyCalculator.worstMpg(fuelEntries).takeUnless { hasSecondTank },
             totalSpent = fuelRecords.sumOf { it.totalCost },
+            hasSecondTank = hasSecondTank,
+            tankFuels = vehicle?.tankFuels ?: TankFuels(),
+            tankStats = if (hasSecondTank) TankEconomy.stats(fuelEntries) else emptyList(),
+            fuelCostPerMile = if (hasSecondTank) TankEconomy.costPerMile(fuelRecords) else null,
             unitSystem = unitSystem,
             economyUnit = array[10] as FuelEconomyUnit,
             currencySymbol = currency.symbol,
@@ -167,7 +186,7 @@ class FuelViewModel @Inject constructor(
             fuelTripDistanceMode = fuelTripDistanceMode,
             gpsDistanceEnabled = gpsDistanceEnabled,
             gps = if (gpsDistanceEnabled) {
-                GpsDistanceCalculator.summarize(fuelRecords, tripSpans, ZoneId.systemDefault())
+                GpsDistanceCalculator.summarize(fuelRecords, tripSpans, ZoneId.systemDefault(), hasSecondTank)
             } else {
                 GpsFuelSummary()
             },

@@ -1,6 +1,7 @@
 package com.fearmikey.garage.data.importer
 
 import com.fearmikey.garage.data.local.entity.FuelRecord
+import com.fearmikey.garage.data.local.entity.FuelTank
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.ui.util.UnitConverter
 import java.time.Instant
@@ -25,8 +26,17 @@ data class ImportPlan(
     /** Cost rows left out because they are not maintenance and [ImportOptions.includeOtherCosts] is off. */
     val otherCostCount: Int,
     val skippedCount: Int,
+    /**
+     * Tank per id of fill-ups already in Garage that had none recorded and that the file names. Only
+     * the tank is written; a tank that is already recorded, by hand or by an import, never changes.
+     */
+    val tankUpdates: Map<Long, Int> = emptyMap(),
+    /** The file's vehicle when it has a second tank and the target vehicle doesn't: turns it on. */
+    val secondTank: SourceVehicle? = null,
 ) {
-    val isEmpty: Boolean get() = fuelRecords.isEmpty() && maintenanceRecords.isEmpty()
+    /** Nothing would change: no new records, no tank to fill in and no second tank to turn on. */
+    val isEmpty: Boolean get() = fuelRecords.isEmpty() && maintenanceRecords.isEmpty() &&
+        tankUpdates.isEmpty() && (secondTank == null)
 }
 
 /**
@@ -54,6 +64,8 @@ object ImportPlanner {
         existingFuel: List<FuelRecord>,
         existingMaintenance: List<MaintenanceRecord>,
         zone: ZoneId = ZoneId.systemDefault(),
+        /** The vehicle to import into already has its second tank turned on. */
+        targetHasSecondTank: Boolean = false,
     ): ImportPlan {
         fun millis(date: LocalDate) = date.atStartOfDay(zone).toInstant().toEpochMilli()
         fun day(millis: Long) = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
@@ -61,13 +73,25 @@ object ImportPlanner {
         var duplicates = 0
         val fuelSeen = existingFuel.toMutableList()
         val newFuel = mutableListOf<FuelRecord>()
+        val tankUpdates = mutableMapOf<Long, Int>()
+        // Tank of the file row each seen fill-up was matched to, by index in fuelSeen.
+        val claimed = mutableMapOf<Int, Int>()
         for (row in parsed.fuel) {
             val miles = toMiles(row.odometer, options.distanceUnit)
             val gallons = toUsGallons(row.quantity, options.volumeUnit)
-            val isDuplicate = fuelSeen.any {
-                day(it.date) == row.date && abs(it.mileage - miles) < 1.0 && abs(it.gallons - gallons) < 0.02
-            }
-            if (isDuplicate) {
+            // One stop can fill both tanks with the same amount: a fill-up already matched to the
+            // file's other tank is not this one.
+            val match = fuelSeen.indices.filter { i ->
+                val it = fuelSeen[i]
+                day(it.date) == row.date && abs(it.mileage - miles) < 1.0 && abs(it.gallons - gallons) < 0.02 &&
+                    (claimed[i] ?: row.tank) == row.tank
+            }.let { matches -> matches.firstOrNull { fuelSeen[it].tank == row.tank } ?: matches.firstOrNull() }
+            if (match != null) {
+                claimed[match] = row.tank
+                val existing = fuelSeen[match]
+                if ((existing.id != 0L) && (existing.tank == FuelTank.UNSET) && (row.tank != FuelTank.UNSET)) {
+                    tankUpdates[existing.id] = row.tank
+                }
                 duplicates++
                 continue
             }
@@ -81,8 +105,10 @@ object ImportPlanner {
                 isFullTank = row.isFullTank,
                 fuelGrade = row.fuelGrade,
                 notes = row.notes,
+                tank = row.tank,
             )
             newFuel += record
+            claimed[fuelSeen.size] = row.tank
             fuelSeen += record
         }
 
@@ -120,6 +146,8 @@ object ImportPlanner {
             duplicateCount = duplicates,
             otherCostCount = otherCosts,
             skippedCount = parsed.skipped.size,
+            tankUpdates = tankUpdates,
+            secondTank = parsed.vehicle?.takeIf { it.hasSecondTank && !targetHasSecondTank },
         )
     }
 }

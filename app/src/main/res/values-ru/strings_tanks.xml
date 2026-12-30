@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Второй топливный бак</string>
+    <string name="vehicle_second_tank_hint">Для машин на двух видах топлива, например на бензине и газе (LPG). Расход считается отдельно для каждого бака.</string>
+    <string name="vehicle_tank1_fuel">Топливо в основном баке</string>
+    <string name="vehicle_tank2_fuel">Топливо во втором баке</string>
+    <string name="tank_main">Основной бак</string>
+    <string name="tank_second">Второй бак</string>
+    <string name="tank_fuel_gasoline">Бензин</string>
+    <string name="tank_fuel_lpg">LPG</string>
+    <string name="tank_fuel_cng">CNG</string>
+    <string name="fuel_tank_title">Бак</string>
+    <string name="fuel_tank_note">Приложение не знает, на каком топливе вы ехали. Если между заправками вы используете оба, расход каждого бака выглядит лучше, чем на самом деле.</string>
+    <string name="fuel_cost_both">Стоимость топлива, оба бака</string>
+    <string name="import_preview_tanks">Существующие заправки, для которых будет указан бак: %1$d</string>
+    <string name="import_preview_second_tank">В файле два топливных бака, поэтому у автомобиля будет включён второй бак.</string>
+    <string name="import_done_tanks">Существующие заправки, для которых указан бак: %1$d.</string>
+</resources>

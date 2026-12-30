@@ -53,6 +53,8 @@ import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.SampleData
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
+import com.fearmikey.garage.ui.util.tankFuels
+import com.fearmikey.garage.ui.util.tankLabel
 import java.io.File
 
 import androidx.compose.foundation.pager.HorizontalPager
@@ -76,6 +78,9 @@ fun VehicleCard(
     imageFiles: List<Pair<File, Float>> = emptyList(),
     unitSystem: UnitSystem = UnitSystem.IMPERIAL,
     avgMpg: Double? = null,
+    /** Average mpg per tank for a vehicle with a second tank; [fuelEntries] are then [chartTank]'s. */
+    tankAverages: List<Pair<Int, Double>> = emptyList(),
+    chartTank: Int? = null,
     fuelEntries: List<FuelEconomyEntry> = emptyList(),
     overdueReminderCount: Int = 0,
     upcomingReminderCount: Int = 0,
@@ -227,6 +232,16 @@ fun VehicleCard(
                         )
                     }
 
+                    tankAverages.forEach { (tank, mpg) ->
+                        StatChip(
+                            text = "${tankLabel(tank, vehicle.tankFuels)} ${UnitConverter.formatFuelEconomy(mpg, economyUnit)}",
+                            icon = Icons.Outlined.LocalGasStation,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            onClick = onOpenFuel,
+                        )
+                    }
+
                     if (overdueReminderCount > 0) {
                         StatChip(
                             text = stringResource(R.string.fleet_overdue_count, overdueReminderCount),
@@ -250,6 +265,7 @@ fun VehicleCard(
                     Spacer(modifier = Modifier.height(12.dp))
                     FuelTrendChart(
                         entries = fuelEntries,
+                        tankName = chartTank?.let { tankLabel(it, vehicle.tankFuels) },
                         unitSystem = unitSystem,
                         economyUnit = economyUnit,
                         modifier = Modifier

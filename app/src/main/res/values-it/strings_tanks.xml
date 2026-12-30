@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Secondo serbatoio</string>
+    <string name="vehicle_second_tank_hint">Per le auto con due carburanti, ad esempio benzina e GPL. Ogni serbatoio ha i propri consumi.</string>
+    <string name="vehicle_tank1_fuel">Carburante nel serbatoio principale</string>
+    <string name="vehicle_tank2_fuel">Carburante nel secondo serbatoio</string>
+    <string name="tank_main">Serbatoio principale</string>
+    <string name="tank_second">Secondo serbatoio</string>
+    <string name="tank_fuel_gasoline">Benzina</string>
+    <string name="tank_fuel_lpg">GPL</string>
+    <string name="tank_fuel_cng">Metano</string>
+    <string name="fuel_tank_title">Serbatoio</string>
+    <string name="fuel_tank_note">L\'app non può sapere con quale carburante stavi guidando. Se li usi entrambi tra un rifornimento e l\'altro, i consumi di ogni serbatoio sembrano migliori di quanto siano.</string>
+    <string name="fuel_cost_both">Costo carburante, entrambi i serbatoi</string>
+    <string name="import_preview_tanks">Rifornimenti esistenti a cui verrà aggiunto il serbatoio: %1$d</string>
+    <string name="import_preview_second_tank">Il file contiene due serbatoi, quindi il secondo serbatoio del veicolo verrà attivato.</string>
+    <string name="import_done_tanks">Rifornimenti esistenti con serbatoio aggiunto: %1$d.</string>
+</resources>

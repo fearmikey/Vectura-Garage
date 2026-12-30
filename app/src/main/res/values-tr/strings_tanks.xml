@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">İkinci yakıt deposu</string>
+    <string name="vehicle_second_tank_hint">Benzin ve LPG gibi iki yakıtla çalışan araçlar için. Her deponun yakıt tüketimi ayrı hesaplanır.</string>
+    <string name="vehicle_tank1_fuel">Ana depodaki yakıt</string>
+    <string name="vehicle_tank2_fuel">İkinci depodaki yakıt</string>
+    <string name="tank_main">Ana depo</string>
+    <string name="tank_second">İkinci depo</string>
+    <string name="tank_fuel_gasoline">Benzin</string>
+    <string name="tank_fuel_lpg">LPG</string>
+    <string name="tank_fuel_cng">CNG</string>
+    <string name="fuel_tank_title">Depo</string>
+    <string name="fuel_tank_note">Uygulama hangi yakıtla sürdüğünüzü bilemez. Dolumlar arasında ikisini de kullanırsanız her deponun tüketimi olduğundan iyi görünür.</string>
+    <string name="fuel_cost_both">Yakıt maliyeti, iki depo</string>
+    <string name="import_preview_tanks">Deposu eklenecek mevcut yakıt alımı: %1$d</string>
+    <string name="import_preview_second_tank">Dosyada iki yakıt deposu var, bu yüzden aracın ikinci deposu açılacak.</string>
+    <string name="import_done_tanks">Deposu eklenen mevcut yakıt alımı: %1$d.</string>
+</resources>

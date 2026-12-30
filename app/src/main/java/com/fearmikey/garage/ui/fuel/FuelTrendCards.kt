@@ -32,17 +32,21 @@ import androidx.compose.ui.unit.dp
 import com.fearmikey.garage.data.fuel.ChargingEfficiencyEntry
 import com.fearmikey.garage.data.fuel.FuelEconomyCalculator
 import com.fearmikey.garage.data.fuel.FuelEconomyEntry
+import com.fearmikey.garage.data.fuel.TankEconomy
 import com.fearmikey.garage.data.local.entity.ChargerSpeed
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.FuelRecord
+import com.fearmikey.garage.data.local.entity.FuelTank
 import com.fearmikey.garage.ui.components.TrendChart
 import com.fearmikey.garage.ui.components.TrendFooter
 import com.fearmikey.garage.ui.components.TrendHeadline
 import com.fearmikey.garage.ui.theme.GarageTheme
 import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.SampleData
+import com.fearmikey.garage.ui.util.TankFuels
 import com.fearmikey.garage.ui.util.UnitSystem
 import com.fearmikey.garage.ui.util.label
+import com.fearmikey.garage.ui.util.tankLabel
 
 @Composable
 private fun FuelTrendMetric.label(unitSystem: UnitSystem): String = when (this) {
@@ -58,6 +62,23 @@ private fun ChargingTrendMetric.label(unitSystem: UnitSystem): String = when (th
     ChargingTrendMetric.PRICE_PER_KWH -> stringResource(R.string.trend_metric_price_per, "kWh")
 }
 
+/** Main tank / second tank choice, named by their fuels (discussion #185). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TankPicker(selected: Int, fuels: TankFuels, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
+        FuelTank.ALL.forEachIndexed { index, tank ->
+            SegmentedButton(
+                selected = tank == selected,
+                onClick = { onSelect(tank) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = FuelTank.ALL.size),
+            ) {
+                Text(tankLabel(tank, fuels), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
 /** Interactive fuel trend card: metric + range selectors, tooltip, tap-to-edit. */
 @Composable
 internal fun FuelTrendCard(
@@ -68,25 +89,45 @@ internal fun FuelTrendCard(
     currencySymbol: String,
     onEditRecord: (FuelRecord) -> Unit,
     modifier: Modifier = Modifier,
+    /** The fuels of a vehicle with two tanks, which are charted one at a time; null for one tank. */
+    tankFuels: TankFuels? = null,
 ) {
-    var metric by rememberSaveable { mutableStateOf(FuelTrendMetric.ECONOMY) }
+    var pickedMetric by rememberSaveable { mutableStateOf(FuelTrendMetric.ECONOMY) }
     var range by rememberSaveable { mutableStateOf(TrendRange.LAST_10) }
-    val series = remember(metric, range, entries, records, unitSystem, economyUnit, currencySymbol) {
-        buildFuelTrend(metric, range, entries, records, unitSystem, economyUnit, currencySymbol)
+    var pickedTank by rememberSaveable { mutableStateOf<Int?>(null) }
+    val tank = if (tankFuels == null) null else pickedTank ?: remember(records) { TankEconomy.lastUsedTank(records) }
+    // One tank's cost per mile would leave out the other fuel; the summary card has the cost of both.
+    val metrics = FuelTrendMetric.entries.filter { (tank == null) || (it != FuelTrendMetric.COST_PER_DISTANCE) }
+    val metric = pickedMetric.takeIf { it in metrics } ?: FuelTrendMetric.ECONOMY
+    val series = remember(metric, range, tank, entries, records, unitSystem, economyUnit, currencySymbol) {
+        buildFuelTrend(
+            metric,
+            range,
+            if (tank == null) entries else entries.filter { FuelTank.of(it.record.tank) == tank },
+            if (tank == null) records else records.filter { FuelTank.of(it.tank) == tank },
+            unitSystem,
+            economyUnit,
+            currencySymbol,
+        )
     }
     val recordsById = remember(records) { records.associateBy { it.id } }
 
     TrendCard(
         title = stringResource(R.string.trend_fuel_title),
-        metricLabels = FuelTrendMetric.entries.map { it.label(unitSystem) },
-        selectedMetricIndex = metric.ordinal,
-        onMetricSelected = { metric = FuelTrendMetric.entries[it] },
+        metricLabels = metrics.map { it.label(unitSystem) },
+        selectedMetricIndex = metrics.indexOf(metric),
+        onMetricSelected = { pickedMetric = metrics[it] },
         range = range,
         onRangeSelected = { range = it },
         series = series,
         rollingLabel = stringResource(R.string.trend_rolling_fuel),
         onPointClick = { id -> recordsById[id]?.let(onEditRecord) },
         modifier = modifier,
+        header = {
+            if ((tank != null) && (tankFuels != null)) {
+                TankPicker(selected = tank, fuels = tankFuels, onSelect = { pickedTank = it }, modifier = Modifier.padding(bottom = 8.dp))
+            }
+        },
     )
 }
 
@@ -139,6 +180,7 @@ private fun TrendCard(
     rollingLabel: String,
     onPointClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -152,6 +194,8 @@ private fun TrendCard(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
+
+            header()
 
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 metricLabels.forEachIndexed { index, label ->

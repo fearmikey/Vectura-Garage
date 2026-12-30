@@ -71,6 +71,7 @@ class CostOfOwnershipViewModelTest {
         val recordsFlow = MutableStateFlow<List<FuelRecord>>(emptyList())
         override fun getRecordsForVehicle(vehicleId: Long): Flow<List<FuelRecord>> = recordsFlow
         override suspend fun upsert(record: FuelRecord): Long = 1L
+        override suspend fun fillInTank(id: Long, tank: Int) {}
         override suspend fun update(record: FuelRecord) {}
         override suspend fun delete(record: FuelRecord) {}
     }

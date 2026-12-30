@@ -97,6 +97,7 @@ class MainViewModelTest {
 
     private fun createFakeVehicleRepository(vehicles: List<Vehicle> = emptyList()): VehicleRepository = VehicleRepository(
         vehicleDao = object : VehicleDao {
+            override suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String) {}
             override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
             override fun getAllVehicles(): Flow<List<Vehicle>> = MutableStateFlow(vehicles)
             override fun getVehicleById(vehicleId: Long): Flow<Vehicle?> = MutableStateFlow(vehicles.find { it.id == vehicleId })

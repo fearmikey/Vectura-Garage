@@ -1,5 +1,7 @@
 package com.fearmikey.garage.data.importer
 
+import com.fearmikey.garage.data.local.entity.FuelTank
+
 /**
  * Detects which app produced an export and parses it into [ParsedImport].
  *
@@ -201,8 +203,20 @@ object FuelioImporter {
         val vehicleHeader = vehicleRows.firstOrNull()?.second.orEmpty()
         val vehicleRow = vehicleRows.getOrNull(1)?.second
         fun vehicleField(name: String) = vehicleHeader.indexOf(name).takeIf { it >= 0 }?.let { vehicleRow?.getOrNull(it) }.orEmpty()
+        val log = sections["Log"].orEmpty()
+        val logHeader = log.firstOrNull()?.second.orEmpty()
+        // "TankNumber" is 1 or 2 on every row, also for vehicles with one tank, so it only counts when
+        // the vehicle has two ("TankCount") or a row uses the second.
+        val tankCol = logHeader.indexOfFirst { it.trim().equals("TankNumber", ignoreCase = true) }.takeIf { it >= 0 }
+        fun tankOf(row: List<String>): Int? = tankCol?.let { row.getOrNull(it) }?.trim()?.toIntOrNull()
+        val hasSecondTank = (vehicleField("TankCount").toIntOrNull() ?: 1) >= 2 ||
+            log.drop(1).any { (_, row) -> tankOf(row) == FuelTank.SECOND }
+
         val vehicle = vehicleRow?.let {
             SourceVehicle(
+                hasSecondTank = hasSecondTank,
+                tank1Fuel = if (hasSecondTank) ImportValues.fuelioTankFuel(vehicleField("Tank1Type").toIntOrNull()) else "",
+                tank2Fuel = if (hasSecondTank) ImportValues.fuelioTankFuel(vehicleField("Tank2Type").toIntOrNull()) else "",
                 name = vehicleField("Name"),
                 make = vehicleField("Make"),
                 model = vehicleField("Model"),
@@ -211,8 +225,6 @@ object FuelioImporter {
             )
         }
 
-        val log = sections["Log"].orEmpty()
-        val logHeader = log.firstOrNull()?.second.orEmpty()
         val odoHeader = logHeader.getOrElse(1) { "" }.lowercase()
         val fuelHeader = logHeader.getOrElse(2) { "" }.lowercase()
         val distanceUnit = when {
@@ -247,6 +259,7 @@ object FuelioImporter {
                 totalCost = ImportValues.parseNumber(row.getOrNull(4)) ?: 0.0,
                 isFullTank = ImportValues.parseFlag(row.getOrNull(3)) != false,
                 notes = logNotesCol?.let { row.getOrNull(it) }.orEmpty().trim(),
+                tank = tankOf(row)?.takeIf { hasSecondTank && (it in FuelTank.ALL) } ?: FuelTank.UNSET,
             )
         }
 
