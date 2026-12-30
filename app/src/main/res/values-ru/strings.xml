@@ -351,7 +351,6 @@
     <string name="license_notes_placeholder">Категория B, особые отметки…</string>
     <string name="license_front_photo">Лицевая сторона</string>
     <string name="license_back_photo">Оборотная сторона</string>
-    <string name="license_save">Сохранить права</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">Записей о расходах пока нет.\nДобавьте записи об обслуживании или заправках для отслеживания стоимости владения.</string>
@@ -389,7 +388,6 @@
     <string name="fuel_est_range_soc">Оц. запас хода при 100%% SoC (%1$s)</string>
     <string name="fuel_est_range_end">Оц. запас хода в конце зарядки</string>
     <string name="fuel_auto_calculate">Авторасчет</string>
-    <string name="fuel_save_charging">Сохранить сессию зарядки</string>
     <string name="fuel_delete_fillup_title">Удалить заправку?</string>
     <string name="fuel_delete_fillup_named">Удалить заправку от %1$s (%2$s)?</string>
     <string name="fuel_fillup_deleted_snackbar">Заправка от %1$s удалена</string>
@@ -481,8 +479,6 @@
     <string name="specs_plant_city">Город завода</string>
     <string name="specs_plant_state">Регион завода</string>
     <string name="specs_plant_country">Страна завода</string>
-    <string name="specs_save">Сохранить</string>
-    <string name="specs_cancel">Отмена</string>
     <string name="specs_edit_hint">Оставьте поле пустым, чтобы скрыть его.</string>
     <string name="specs_group_engine">Двигатель и Трансмиссия</string>
     <string name="specs_group_weights">Масса и Буксировка</string>
@@ -542,7 +538,6 @@
     <string name="mods_cost_label">Стоимость (Необязательно)</string>
     <string name="mods_part_number_label">Номер детали</string>
     <string name="mods_url_label">Ссылка на товар / URL (Необязательно)</string>
-    <string name="mods_save_btn">Сохранить доработку</string>
     <string name="mods_delete_btn">Удалить доработку</string>
     <string name="mods_delete_confirm_title">Удалить доработку?</string>
     <string name="mods_delete_confirm_msg">Вы уверены, что хотите удалить \'%1$s\'? Это действие нельзя отменить.</string>

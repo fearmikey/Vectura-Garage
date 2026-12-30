@@ -2,6 +2,7 @@
 
 package com.fearmikey.garage.ui.vehicle
 
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.moneyPrefix
 import com.fearmikey.garage.ui.components.moneySuffix
 import com.fearmikey.garage.ui.util.formatMoney
@@ -19,16 +20,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.CalendarToday
@@ -59,16 +56,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import com.fearmikey.garage.ui.components.DiscardChangesDialog
-import com.fearmikey.garage.ui.components.DiscardGuardBackHandler
-import com.fearmikey.garage.ui.components.discardGuardSheetProperties
-import com.fearmikey.garage.ui.components.rememberDiscardGuardedSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -250,13 +242,6 @@ internal fun AddEditCustomDocumentSheet(
     onSave: (document: CustomDocument, pickedFiles: List<Uri>, removedAttachments: List<MaintenanceAttachment>) -> Unit,
     onDelete: (CustomDocument) -> Unit,
 ) {
-    var showDiscardDialog by remember { mutableStateOf(false) }
-    var isFormDirty: () -> Boolean = { false }
-    // Back, a scrim tap or a swipe down with unsaved edits asks first instead of discarding (A10).
-    val sheetState = rememberDiscardGuardedSheetState(
-        isDirty = { isFormDirty() },
-        onDismissBlocked = { showDiscardDialog = true },
-    )
     var title by remember { mutableStateOf(initial?.title.orEmpty()) }
     var referenceNumber by remember { mutableStateOf(initial?.referenceNumber.orEmpty()) }
     var expiration by remember { mutableStateOf(initial?.expiration) }
@@ -274,16 +259,7 @@ internal fun AddEditCustomDocumentSheet(
 
     val formFields = listOf(title, referenceNumber, expiration, cost, notes, category, date)
     val openedWith = remember { formFields }
-    isFormDirty = { (formFields != openedWith) || pickedFiles.isNotEmpty() || removedAttachments.isNotEmpty() }
-    if (showDiscardDialog) {
-        DiscardChangesDialog(
-            onKeepEditing = { showDiscardDialog = false },
-            onDiscard = {
-                showDiscardDialog = false
-                onDismiss()
-            },
-        )
-    }
+    val isDirty = (formFields != openedWith) || pickedFiles.isNotEmpty() || removedAttachments.isNotEmpty()
 
     val attachmentPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments(),
@@ -291,199 +267,180 @@ internal fun AddEditCustomDocumentSheet(
         if (uris.isNotEmpty()) pickedFiles = (pickedFiles + uris).distinct()
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        properties = discardGuardSheetProperties(isFormDirty()),
+    val save = {
+        val document = (initial ?: CustomDocument(vehicleId = 0L, title = "")).copy(
+            title = title.trim(),
+            referenceNumber = referenceNumber.trim().ifBlank { null },
+            expiration = expiration,
+            cost = cost.parseToDoubleOrNull(),
+            notes = notes.trim().ifBlank { null },
+            category = category,
+            date = date,
+            attachments = keptAttachments,
+        )
+        onSave(document, pickedFiles, removedAttachments)
+    }
+
+    FormScreen(
+        title = stringResource(if (initial == null) R.string.custom_doc_add_title else R.string.custom_doc_edit_title),
+        isDirty = isDirty,
+        onDismiss = onDismiss,
+        onSave = save,
+        saveEnabled = title.isNotBlank(),
     ) {
-        DiscardGuardBackHandler(isFormDirty()) { showDiscardDialog = true }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .navigationBarsPadding()
-                .imePadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+
+        OutlinedTextField(
+            value = title,
+            onValueChange = { title = it },
+            label = { Text(stringResource(R.string.custom_doc_name_label)) },
+            placeholder = { Text(stringResource(R.string.custom_doc_name_placeholder)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        ExposedDropdownMenuBox(
+            expanded = categoryMenuExpanded,
+            onExpandedChange = { categoryMenuExpanded = it },
         ) {
-            Text(
-                text = stringResource(if (initial == null) R.string.custom_doc_add_title else R.string.custom_doc_edit_title),
-                style = MaterialTheme.typography.titleLarge,
-            )
-
             OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text(stringResource(R.string.custom_doc_name_label)) },
-                placeholder = { Text(stringResource(R.string.custom_doc_name_placeholder)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                modifier = Modifier.fillMaxWidth(),
+                value = category.label(),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.custom_doc_category_label)) },
+                leadingIcon = { Icon(category.icon(), contentDescription = null) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth(),
             )
-
-            ExposedDropdownMenuBox(
+            ExposedDropdownMenu(
                 expanded = categoryMenuExpanded,
-                onExpandedChange = { categoryMenuExpanded = it },
+                onDismissRequest = { categoryMenuExpanded = false },
             ) {
-                OutlinedTextField(
-                    value = category.label(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.custom_doc_category_label)) },
-                    leadingIcon = { Icon(category.icon(), contentDescription = null) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
-                    modifier = Modifier
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                        .fillMaxWidth(),
-                )
-                ExposedDropdownMenu(
-                    expanded = categoryMenuExpanded,
-                    onDismissRequest = { categoryMenuExpanded = false },
-                ) {
-                    CustomDocumentCategory.entries.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(option.label()) },
-                            leadingIcon = { Icon(option.icon(), contentDescription = null) },
-                            onClick = {
-                                category = option
-                                categoryMenuExpanded = false
-                            },
-                        )
+                CustomDocumentCategory.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option.label()) },
+                        leadingIcon = { Icon(option.icon(), contentDescription = null) },
+                        onClick = {
+                            category = option
+                            categoryMenuExpanded = false
+                        },
+                    )
+                }
+            }
+        }
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                value = date?.toDisplayDate().orEmpty(),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.custom_doc_date_optional)) },
+                trailingIcon = {
+                    Row {
+                        if (date != null) {
+                            IconButton(onClick = { date = null }) {
+                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.custom_doc_clear_date))
+                            }
+                        }
+                        IconButton(onClick = { showDocumentDatePicker = true }) {
+                            Icon(Icons.Default.Event, contentDescription = stringResource(R.string.custom_doc_select_date))
+                        }
                     }
-                }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (date == null) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { showDocumentDatePicker = true },
+                )
             }
+        }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = date?.toDisplayDate().orEmpty(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.custom_doc_date_optional)) },
-                    trailingIcon = {
-                        Row {
-                            if (date != null) {
-                                IconButton(onClick = { date = null }) {
-                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.custom_doc_clear_date))
-                                }
-                            }
-                            IconButton(onClick = { showDocumentDatePicker = true }) {
-                                Icon(Icons.Default.Event, contentDescription = stringResource(R.string.custom_doc_select_date))
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                value = expiration?.toDisplayDate().orEmpty(),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.custom_doc_expiration_optional)) },
+                trailingIcon = {
+                    Row {
+                        if (expiration != null) {
+                            IconButton(onClick = { expiration = null }) {
+                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.custom_doc_clear_expiration))
                             }
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (date == null) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clickable { showDocumentDatePicker = true },
-                    )
-                }
-            }
-
-            OutlinedTextField(
-                value = referenceNumber,
-                onValueChange = { referenceNumber = it },
-                label = { Text(stringResource(R.string.custom_doc_reference_label)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = expiration?.toDisplayDate().orEmpty(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.custom_doc_expiration_optional)) },
-                    trailingIcon = {
-                        Row {
-                            if (expiration != null) {
-                                IconButton(onClick = { expiration = null }) {
-                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.custom_doc_clear_expiration))
-                                }
-                            }
-                            IconButton(onClick = { showDatePicker = true }) {
-                                Icon(Icons.Default.CalendarToday, contentDescription = stringResource(R.string.doc_select_expiration_date))
-                            }
+                        IconButton(onClick = { showDatePicker = true }) {
+                            Icon(Icons.Default.CalendarToday, contentDescription = stringResource(R.string.doc_select_expiration_date))
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (expiration == null) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { showDatePicker = true },
                 )
-                if (expiration == null) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clickable { showDatePicker = true },
-                    )
-                }
             }
+        }
 
-            OutlinedTextField(
-                value = cost,
-                onValueChange = { value -> cost = value.filter { it.isDigit() || it == '.' || it == ',' } },
-                label = { Text(stringResource(R.string.common_cost_optional)) },
-                prefix = moneyPrefix(currencySymbol),
-                suffix = moneySuffix(currencySymbol),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        OutlinedTextField(
+            value = referenceNumber,
+            onValueChange = { referenceNumber = it },
+            label = { Text(stringResource(R.string.custom_doc_reference_label)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        OutlinedTextField(
+            value = cost,
+            onValueChange = { value -> cost = value.filter { it.isDigit() || it == '.' || it == ',' } },
+            label = { Text(stringResource(R.string.common_cost_optional)) },
+            prefix = moneyPrefix(currencySymbol),
+            suffix = moneySuffix(currencySymbol),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text(stringResource(R.string.common_notes)) },
+            placeholder = { Text(stringResource(R.string.custom_doc_notes_placeholder)) },
+            maxLines = 4,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        MaintenanceAttachmentsEditor(
+            kept = keptAttachments,
+            picked = pickedFiles,
+            fileProvider = attachmentFileProvider,
+            onPickFiles = { attachmentPicker.launch(ATTACHMENT_PICKER_TYPES) },
+            onRemoveKept = { attachment ->
+                keptAttachments = keptAttachments - attachment
+                removedAttachments = removedAttachments + attachment
+            },
+            onRemovePicked = { uri -> pickedFiles = pickedFiles - uri },
+            forDocuments = true,
+        )
+
+        if (initial != null) {
+            OutlinedButton(
+                onClick = { showDeleteConfirm = true },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text(stringResource(R.string.common_notes)) },
-                placeholder = { Text(stringResource(R.string.custom_doc_notes_placeholder)) },
-                minLines = 2,
-                maxLines = 4,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            MaintenanceAttachmentsEditor(
-                kept = keptAttachments,
-                picked = pickedFiles,
-                fileProvider = attachmentFileProvider,
-                onPickFiles = { attachmentPicker.launch(ATTACHMENT_PICKER_TYPES) },
-                onRemoveKept = { attachment ->
-                    keptAttachments = keptAttachments - attachment
-                    removedAttachments = removedAttachments + attachment
-                },
-                onRemovePicked = { uri -> pickedFiles = pickedFiles - uri },
-                forDocuments = true,
-            )
-
-            Button(
-                onClick = {
-                    val document = (initial ?: CustomDocument(vehicleId = 0L, title = "")).copy(
-                        title = title.trim(),
-                        referenceNumber = referenceNumber.trim().ifBlank { null },
-                        expiration = expiration,
-                        cost = cost.parseToDoubleOrNull(),
-                        notes = notes.trim().ifBlank { null },
-                        category = category,
-                        date = date,
-                        attachments = keptAttachments,
-                    )
-                    onSave(document, pickedFiles, removedAttachments)
-                },
-                enabled = title.isNotBlank(),
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.custom_doc_save)) }
-
-            if (initial != null) {
-                OutlinedButton(
-                    onClick = { showDeleteConfirm = true },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.custom_doc_delete))
-                }
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.custom_doc_delete))
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 

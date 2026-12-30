@@ -43,6 +43,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.fearmikey.garage.ui.components.FabListBottomPadding
+import com.fearmikey.garage.ui.components.FormLabel
+import com.fearmikey.garage.ui.components.FormPair
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.verticalScrollbar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -86,7 +89,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -682,7 +684,6 @@ private fun AddEditModSheet(
     onSave: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val multiplePhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 6),
@@ -704,318 +705,278 @@ private fun AddEditModSheet(
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+    val formFields = with(uiState) { listOf(title, category, description, date, cost, productUrl, partNumber, photos) }
+    val openedWith = remember { formFields }
+
+    FormScreen(
+        title = stringResource(if (uiState.editingModId != null) R.string.mods_edit_title else R.string.mods_add_title),
+        isDirty = formFields != openedWith,
+        onDismiss = onDismiss,
+        onSave = onSave,
+        saveEnabled = uiState.title.isNotBlank() && !uiState.isSaving,
+        saveLabel = stringResource(if (uiState.isSaving) R.string.doc_saving_btn else R.string.common_save),
     ) {
-        val addEditScrollState = rememberScrollState()
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(addEditScrollState)
-                .verticalScrollbar(addEditScrollState)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                text = stringResource(if (uiState.editingModId != null) R.string.mods_edit_title else R.string.mods_add_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
 
-            // Photo picker / preview area
-            if (uiState.photos.isNotEmpty()) {
-                Column {
-                    val pagerState = rememberPagerState(pageCount = { uiState.photos.size })
-                    val currentPage = pagerState.currentPage.coerceIn(0, (uiState.photos.size - 1).coerceAtLeast(0))
+        // Photo picker / preview area
+        if (uiState.photos.isNotEmpty()) {
+            Column {
+                val pagerState = rememberPagerState(pageCount = { uiState.photos.size })
+                val currentPage = pagerState.currentPage.coerceIn(0, (uiState.photos.size - 1).coerceAtLeast(0))
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(16f / 9f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        HorizontalPager(
-                            state = pagerState,
-                            modifier = Modifier.fillMaxSize(),
-                        ) { page ->
-                            val photoItem = uiState.photos[page]
-                            if (photoItem.file?.exists() == true) {
-                                AsyncImage(
-                                    model = photoItem.file,
-                                    contentDescription = stringResource(R.string.mods_photo_cd, page + 1),
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
-                        }
-
-                        if (uiState.photos.size > 1) {
-                            Row(
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(bottom = 8.dp)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f),
-                                        shape = CircleShape,
-                                    )
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                repeat(uiState.photos.size) { iteration ->
-                                    val color = if (pagerState.currentPage == iteration) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .background(color, shape = CircleShape)
-                                    )
-                                }
-                            }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { page ->
+                        val photoItem = uiState.photos[page]
+                        if (photoItem.file?.exists() == true) {
+                            AsyncImage(
+                                model = photoItem.file,
+                                contentDescription = stringResource(R.string.mods_photo_cd, page + 1),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
                         }
                     }
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            if (uiState.photos.size > 1) {
-                                stringResource(R.string.mods_photo_position, currentPage + 1, uiState.photos.size)
-                            } else {
-                                stringResource(R.string.mods_photo_single)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (uiState.photos.size < 6) {
-                                IconButton(
-                                    onClick = {
-                                        multiplePhotoPickerLauncher.launch(
-                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                                        )
-                                    },
-                                ) {
-                                    Icon(
-                                        Icons.Default.AddAPhoto,
-                                        contentDescription = stringResource(R.string.vehicle_add_photo),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
+                    if (uiState.photos.size > 1) {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 8.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f),
+                                    shape = CircleShape,
+                                )
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            repeat(uiState.photos.size) { iteration ->
+                                val color = if (pagerState.currentPage == iteration) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                 }
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .background(color, shape = CircleShape)
+                                )
                             }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (uiState.photos.size > 1) {
+                            stringResource(R.string.mods_photo_position, currentPage + 1, uiState.photos.size)
+                        } else {
+                            stringResource(R.string.mods_photo_single)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (uiState.photos.size < 6) {
                             IconButton(
                                 onClick = {
-                                    replacingIndex = currentPage
-                                    singlePhotoPickerLauncher.launch(
+                                    multiplePhotoPickerLauncher.launch(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                                     )
                                 },
                             ) {
                                 Icon(
-                                    Icons.Default.Edit,
-                                    contentDescription = stringResource(R.string.vehicle_change_photo),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(
-                                onClick = { onRemovePhoto(currentPage) },
-                            ) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    contentDescription = stringResource(R.string.vehicle_remove_photo),
-                                    tint = MaterialTheme.colorScheme.error,
+                                    Icons.Default.AddAPhoto,
+                                    contentDescription = stringResource(R.string.vehicle_add_photo),
+                                    tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
                         }
-                    }
-                }
-            } else {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable {
-                            multiplePhotoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                            )
-                        },
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AddAPhoto,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(32.dp),
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.mods_add_photos),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = uiState.title,
-                onValueChange = onTitleChanged,
-                label = { Text(stringResource(R.string.mods_title_label)) },
-                placeholder = { Text(stringResource(R.string.mods_title_placeholder)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            var categoryExpanded by remember { mutableStateOf(false) }
-            ExposedDropdownMenuBox(
-                expanded = categoryExpanded,
-                onExpandedChange = { categoryExpanded = it },
-            ) {
-                OutlinedTextField(
-                    value = uiState.category.label(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.mods_category_label)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = uiState.category.icon(),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                )
-
-                ExposedDropdownMenu(
-                    expanded = categoryExpanded,
-                    onDismissRequest = { categoryExpanded = false },
-                ) {
-                    ModificationCategory.entries.forEach { category ->
-                        DropdownMenuItem(
-                            text = { Text(category.label()) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = category.icon(),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
+                        IconButton(
+                            onClick = {
+                                replacingIndex = currentPage
+                                singlePhotoPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                                 )
                             },
-                            onClick = {
-                                onCategoryChanged(category)
-                                categoryExpanded = false
-                            },
-                        )
+                        ) {
+                            Icon(
+                                Icons.Default.Edit,
+                                contentDescription = stringResource(R.string.vehicle_change_photo),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(
+                            onClick = { onRemovePhoto(currentPage) },
+                        ) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.vehicle_remove_photo),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
                 }
             }
-
-            OutlinedTextField(
-                value = uiState.description,
-                onValueChange = onDescriptionChanged,
-                label = { Text(stringResource(R.string.mods_desc_label)) },
-                placeholder = { Text(stringResource(R.string.mods_desc_placeholder)) },
-                minLines = 3,
-                maxLines = 5,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        } else {
+            OutlinedButton(
+                onClick = {
+                    multiplePhotoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
-            )
+            ) {
+                Icon(Icons.Default.AddAPhoto, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.mods_add_photos))
+            }
+        }
 
+        OutlinedTextField(
+            value = uiState.title,
+            onValueChange = onTitleChanged,
+            label = { Text(stringResource(R.string.mods_title_label)) },
+            placeholder = { Text(stringResource(R.string.mods_title_placeholder)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        var categoryExpanded by remember { mutableStateOf(false) }
+        ExposedDropdownMenuBox(
+            expanded = categoryExpanded,
+            onExpandedChange = { categoryExpanded = it },
+        ) {
             OutlinedTextField(
-                value = uiState.date.toDisplayDate(),
+                value = uiState.category.label(),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text(stringResource(R.string.mods_date_label)) },
-                trailingIcon = {
-                    IconButton(onClick = { showDatePickerDialog = true }) {
-                        Icon(Icons.Default.CalendarToday, contentDescription = stringResource(R.string.doc_select_date))
-                    }
+                label = { Text(stringResource(R.string.mods_category_label)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = uiState.category.icon(),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { showDatePickerDialog = true },
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             )
 
+            ExposedDropdownMenu(
+                expanded = categoryExpanded,
+                onDismissRequest = { categoryExpanded = false },
+            ) {
+                ModificationCategory.entries.forEach { category ->
+                    DropdownMenuItem(
+                        text = { Text(category.label()) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = category.icon(),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
+                        onClick = {
+                            onCategoryChanged(category)
+                            categoryExpanded = false
+                        },
+                    )
+                }
+            }
+        }
+
+        OutlinedTextField(
+            value = uiState.description,
+            onValueChange = onDescriptionChanged,
+            label = { Text(stringResource(R.string.mods_desc_label)) },
+            placeholder = { Text(stringResource(R.string.mods_desc_placeholder)) },
+            minLines = 2,
+            maxLines = 5,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        FormPair {
+            Box(modifier = Modifier.weight(1.15f)) {
+                OutlinedTextField(
+                    value = uiState.date.toDisplayDate(),
+                    onValueChange = {},
+                    readOnly = true,
+                    singleLine = true,
+                    label = { FormLabel(stringResource(R.string.mods_date_label)) },
+                    trailingIcon = {
+                        IconButton(onClick = { showDatePickerDialog = true }) {
+                            Icon(Icons.Default.CalendarToday, contentDescription = stringResource(R.string.doc_select_date))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Box(modifier = Modifier.matchParentSize().clickable { showDatePickerDialog = true })
+            }
             OutlinedTextField(
                 value = uiState.cost,
                 onValueChange = onCostChanged,
-                label = { Text(stringResource(R.string.mods_cost_label)) },
+                label = { FormLabel(stringResource(R.string.mods_cost_label)) },
                 prefix = moneyPrefix(uiState.currencySymbol),
                 suffix = moneySuffix(uiState.currencySymbol),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
+        }
 
-            OutlinedTextField(
-                value = uiState.partNumber,
-                onValueChange = onPartNumberChanged,
-                label = { Text(stringResource(R.string.mods_part_number_label)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                modifier = Modifier.fillMaxWidth(),
-            )
+        OutlinedTextField(
+            value = uiState.partNumber,
+            onValueChange = onPartNumberChanged,
+            label = { Text(stringResource(R.string.mods_part_number_label)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+            modifier = Modifier.fillMaxWidth(),
+        )
 
-            OutlinedTextField(
-                value = uiState.productUrl,
-                onValueChange = onProductUrlChanged,
-                label = { Text(stringResource(R.string.mods_url_label)) },
-                placeholder = { Text(stringResource(R.string.mods_url_placeholder)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Uri,
-                    capitalization = KeyboardCapitalization.None,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
+        OutlinedTextField(
+            value = uiState.productUrl,
+            onValueChange = onProductUrlChanged,
+            label = { Text(stringResource(R.string.mods_url_label)) },
+            placeholder = { Text(stringResource(R.string.mods_url_placeholder)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Uri,
+                capitalization = KeyboardCapitalization.None,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = onSave,
-                enabled = uiState.title.isNotBlank() && !uiState.isSaving,
+        if (uiState.editingModId != null) {
+            OutlinedButton(
+                onClick = { showDeleteConfirmDialog = true },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(if (uiState.isSaving) stringResource(R.string.doc_saving_btn) else stringResource(R.string.mods_save_btn))
+                Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.mods_delete_btn))
             }
-
-            if (uiState.editingModId != null) {
-                OutlinedButton(
-                    onClick = { showDeleteConfirmDialog = true },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.mods_delete_btn))
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 

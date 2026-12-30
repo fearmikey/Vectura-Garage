@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">Adjuntar certificado</string>
     <string name="insp_history">Historial</string>
     <string name="insp_history_empty">Aquí aparecen las inspecciones anteriores. Cada una está también en la cronología.</string>
-    <string name="insp_save">Guardar inspección</string>
     <string name="insp_task_locked">Los registros de inspección conservan esta tarea para seguir en el historial de inspecciones de Documentos.</string>
     <plurals name="insp_every_years">
         <item quantity="one">Cada %1$d año</item>

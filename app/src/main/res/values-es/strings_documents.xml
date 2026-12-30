@@ -104,7 +104,6 @@
     <string name="custom_doc_notes_placeholder">Proveedor, cobertura, teléfono…</string>
     <string name="custom_doc_replace_attachment">Reemplazar foto / PDF</string>
     <string name="custom_doc_attach">Adjuntar foto / PDF</string>
-    <string name="custom_doc_save">Guardar documento</string>
     <string name="custom_doc_delete">Eliminar documento</string>
     <string name="custom_doc_delete_title">¿Eliminar %1$s?</string>
     <string name="custom_doc_delete_message">Este documento y su archivo adjunto se eliminarán de forma permanente.</string>
@@ -125,7 +124,6 @@
     <string name="recurring_cost_end_before_start">El último pago no puede ser anterior al primero.</string>
     <string name="recurring_cost_clear_end">Borrar último pago</string>
     <string name="recurring_cost_select_date">Seleccionar fecha</string>
-    <string name="recurring_cost_save">Guardar gasto recurrente</string>
     <string name="recurring_cost_delete">Eliminar gasto recurrente</string>
     <string name="recurring_cost_delete_message">Dejará de contarse en el coste de propiedad.</string>
     <string name="recurring_cost_amount">Importe</string>

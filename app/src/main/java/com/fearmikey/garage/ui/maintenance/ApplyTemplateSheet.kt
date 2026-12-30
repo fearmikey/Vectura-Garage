@@ -4,16 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import com.fearmikey.garage.ui.components.FormScreenFrame
 import com.fearmikey.garage.ui.components.verticalScrollbar
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -21,11 +20,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,7 +56,6 @@ fun ApplyTemplateSheet(
     onApplyTemplate: (MaintenanceTemplate) -> Unit,
     vehicleType: VehicleType = VehicleType.CAR,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val templates = remember(vehicleType) {
         MaintenanceScheduleTemplates.templatesFor(vehicleType).ifEmpty { MaintenanceScheduleTemplates.templates }
     }
@@ -67,28 +63,17 @@ fun ApplyTemplateSheet(
     val selectedTemplate = templates.getOrElse(selectedTemplateIndex) { templates.first() }
     val selectedTitle = templateTitleRes(selectedTemplate.id)?.let { stringResource(it) } ?: selectedTemplate.title
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+    FormScreenFrame(
+        title = stringResource(R.string.template_title),
+        isDirty = false,
+        onDismiss = onDismiss,
+        onSave = null,
     ) {
         Column(
             modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
-                .navigationBarsPadding()
-                .imePadding(),
+                .fillMaxSize()
+                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
         ) {
-            Text(
-                text = stringResource(R.string.template_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.template_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-            )
 
             SecondaryScrollableTabRow(
                 selectedTabIndex = selectedTemplateIndex,
@@ -122,11 +107,16 @@ fun ApplyTemplateSheet(
             val scrollState = rememberScrollState()
             Column(
                 modifier = Modifier
-                    .weight(1f, fill = false)
+                    .weight(1f)
                     .verticalScroll(scrollState)
                     .verticalScrollbar(scrollState),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                Text(
+                    text = stringResource(R.string.template_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     text = templateDescriptionRes(selectedTemplate.id)?.let { stringResource(it) } ?: selectedTemplate.description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -187,7 +177,7 @@ fun ApplyTemplateSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Button(
                 onClick = {

@@ -108,7 +108,6 @@
     <string name="custom_doc_notes_placeholder">服务商、保障范围、电话号码…</string>
     <string name="custom_doc_replace_attachment">替换照片 / PDF</string>
     <string name="custom_doc_attach">附加照片 / PDF</string>
-    <string name="custom_doc_save">保存证件</string>
     <string name="custom_doc_delete">删除证件</string>
     <string name="custom_doc_delete_title">删除%1$s？</string>
     <string name="custom_doc_delete_message">此证件及其附件将被永久删除。</string>
@@ -129,7 +128,6 @@
     <string name="recurring_cost_end_before_start">最后一次付款不能早于首次付款。</string>
     <string name="recurring_cost_clear_end">清除最后一次付款</string>
     <string name="recurring_cost_select_date">选择日期</string>
-    <string name="recurring_cost_save">保存定期费用</string>
     <string name="recurring_cost_delete">删除定期费用</string>
     <string name="recurring_cost_delete_message">它将不再计入拥有成本。</string>
     <string name="recurring_cost_amount">金额</string>

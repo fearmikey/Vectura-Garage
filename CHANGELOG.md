@@ -7,6 +7,8 @@
 
 ### Changed
 
+* **Add and Edit Forms Open Full Screen:** The forms had grown so long that Save was off the screen on smaller phones or with large text. Maintenance, fuel, charging, expense, modification, schedule rule, recurring cost, document, inspection, driver's license and Edit Specs forms now fill the screen, with Close and Save always at the top. Short fields such as date and mileage share a row, and stack when the screen is narrow or the text is large. Schedule presets open full screen too (#189).
+* **A Question Before Losing Changes:** Closing the modification, schedule rule, recurring cost or driver's license form with unsaved changes now asks first, as the other forms already did (#189). <!-- whatsnew: skip -->
 * **Specs Groups Open and Close in the Editor:** In Edit Specs every group now starts closed and shows how many of its specs are filled in, so you can go straight to the one you want to change. Tap a header to open or close it; several can be open at once. Closing a group keeps what you typed, and Save includes closed groups (#176).
 
 ### Fixed

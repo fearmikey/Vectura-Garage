@@ -1,5 +1,6 @@
 package com.fearmikey.garage.ui.vehicle
 
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.moneyPrefix
 import com.fearmikey.garage.ui.components.moneySuffix
 import com.fearmikey.garage.ui.util.formatMoney
@@ -14,16 +15,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.AccountBalance
@@ -48,7 +45,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -57,7 +53,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -200,7 +195,6 @@ internal fun AddEditRecurringCostSheet(
     onSave: (RecurringCost) -> Unit,
     onDelete: (RecurringCost) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var name by remember { mutableStateOf(initial?.name.orEmpty()) }
     var category by remember { mutableStateOf(initial?.category ?: RecurringCostCategory.INSURANCE) }
     var amount by remember { mutableStateOf(initial?.amount?.let { "%.2f".format(it) }.orEmpty()) }
@@ -215,131 +209,119 @@ internal fun AddEditRecurringCostSheet(
     val endBeforeStart = (startDate != null) && (endDate != null) && (endDate!! < startDate!!)
     val canSave = name.isNotBlank() && (parsedAmount != null) && (parsedAmount > 0.0) && (startDate != null) && !endBeforeStart
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .navigationBarsPadding()
-                .imePadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = stringResource(if (initial == null) R.string.recurring_cost_add_title else R.string.recurring_cost_edit_title),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                text = stringResource(R.string.recurring_cost_counted_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    val formFields = listOf(name, category, amount, interval, startDate, endDate, notes)
+    val openedWith = remember { formFields }
+    val save = save@{
+        val start = startDate ?: return@save
+        val value = parsedAmount ?: return@save
+        val cost = (initial ?: RecurringCost(vehicleId = 0L, name = "", amount = 0.0, startDate = start)).copy(
+            name = name.trim(),
+            category = category,
+            amount = value,
+            interval = interval,
+            startDate = start,
+            endDate = endDate,
+            notes = notes.trim().ifBlank { null },
+        )
+        onSave(cost)
+    }
 
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(stringResource(R.string.recurring_cost_name_label)) },
-                placeholder = { Text(stringResource(R.string.recurring_cost_name_placeholder)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
-            )
+    FormScreen(
+        title = stringResource(if (initial == null) R.string.recurring_cost_add_title else R.string.recurring_cost_edit_title),
+        isDirty = formFields != openedWith,
+        onDismiss = onDismiss,
+        onSave = save,
+        saveEnabled = canSave,
+    ) {
+        Text(
+            text = stringResource(R.string.recurring_cost_counted_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
-            Text(
-                text = stringResource(R.string.recurring_cost_category_label),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RecurringCostCategory.entries.forEach { option ->
-                    FilterChip(
-                        selected = category == option,
-                        onClick = { category = option },
-                        label = { Text(option.label()) },
-                    )
-                }
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text(stringResource(R.string.recurring_cost_name_label)) },
+            placeholder = { Text(stringResource(R.string.recurring_cost_name_placeholder)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Text(
+            text = stringResource(R.string.recurring_cost_category_label),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RecurringCostCategory.entries.forEach { option ->
+                FilterChip(
+                    selected = category == option,
+                    onClick = { category = option },
+                    label = { Text(option.label()) },
+                )
             }
+        }
 
-            OutlinedTextField(
-                value = amount,
-                onValueChange = { value -> amount = value.filter { it.isDigit() || it == '.' || it == ',' } },
-                label = { Text(stringResource(R.string.recurring_cost_amount_label)) },
-                prefix = moneyPrefix(currencySymbol),
-                suffix = moneySuffix(currencySymbol),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-            )
+        OutlinedTextField(
+            value = amount,
+            onValueChange = { value -> amount = value.filter { it.isDigit() || it == '.' || it == ',' } },
+            label = { Text(stringResource(R.string.recurring_cost_amount_label)) },
+            prefix = moneyPrefix(currencySymbol),
+            suffix = moneySuffix(currencySymbol),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth(),
+        )
 
-            Text(
-                text = stringResource(R.string.recurring_cost_interval_label),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                val options = RecurringCostInterval.entries
-                options.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = interval == option,
-                        onClick = { interval = option },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                    ) { Text(option.label()) }
-                }
+        Text(
+            text = stringResource(R.string.recurring_cost_interval_label),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            val options = RecurringCostInterval.entries
+            options.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = interval == option,
+                    onClick = { interval = option },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                ) { Text(option.label()) }
             }
+        }
 
-            RecurringDateField(
-                value = startDate,
-                label = stringResource(R.string.recurring_cost_start_label),
-                onPick = { datePickerFor = PickerTarget.START },
-                onClear = null,
-            )
-            RecurringDateField(
-                value = endDate,
-                label = stringResource(R.string.recurring_cost_end_optional),
-                onPick = { datePickerFor = PickerTarget.END },
-                onClear = { endDate = null },
-                error = if (endBeforeStart) stringResource(R.string.recurring_cost_end_before_start) else null,
-            )
+        RecurringDateField(
+            value = startDate,
+            label = stringResource(R.string.recurring_cost_start_label),
+            onPick = { datePickerFor = PickerTarget.START },
+            onClear = null,
+        )
+        RecurringDateField(
+            value = endDate,
+            label = stringResource(R.string.recurring_cost_end_optional),
+            onPick = { datePickerFor = PickerTarget.END },
+            onClear = { endDate = null },
+            error = if (endBeforeStart) stringResource(R.string.recurring_cost_end_before_start) else null,
+        )
 
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text(stringResource(R.string.common_notes)) },
-                minLines = 2,
-                maxLines = 4,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text(stringResource(R.string.common_notes)) },
+            maxLines = 4,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        if (initial != null) {
+            OutlinedButton(
+                onClick = { showDeleteConfirm = true },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth(),
-            )
-
-            Button(
-                onClick = {
-                    val start = startDate ?: return@Button
-                    val value = parsedAmount ?: return@Button
-                    val cost = (initial ?: RecurringCost(vehicleId = 0L, name = "", amount = 0.0, startDate = start)).copy(
-                        name = name.trim(),
-                        category = category,
-                        amount = value,
-                        interval = interval,
-                        startDate = start,
-                        endDate = endDate,
-                        notes = notes.trim().ifBlank { null },
-                    )
-                    onSave(cost)
-                },
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.recurring_cost_save)) }
-
-            if (initial != null) {
-                OutlinedButton(
-                    onClick = { showDeleteConfirm = true },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.recurring_cost_delete))
-                }
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.recurring_cost_delete))
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 

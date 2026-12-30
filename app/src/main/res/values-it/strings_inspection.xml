@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">Allega certificato</string>
     <string name="insp_history">Storico</string>
     <string name="insp_history_empty">Qui compaiono le revisioni precedenti. Ognuna è anche nella cronologia.</string>
-    <string name="insp_save">Salva revisione</string>
     <string name="insp_task_locked">I record di revisione mantengono questa attività, così restano nello storico delle revisioni in Documenti.</string>
     <plurals name="insp_every_years">
         <item quantity="one">Ogni %1$d anno</item>

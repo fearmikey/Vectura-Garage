@@ -108,7 +108,6 @@
     <string name="custom_doc_notes_placeholder">Provider, coverage, phone number…</string>
     <string name="custom_doc_replace_attachment">Replace Photo / PDF</string>
     <string name="custom_doc_attach">Attach Photo / PDF</string>
-    <string name="custom_doc_save">Save Document</string>
     <string name="custom_doc_delete">Delete Document</string>
     <string name="custom_doc_delete_title">Delete %1$s?</string>
     <string name="custom_doc_delete_message">This document and its attachment will be permanently removed.</string>
@@ -129,7 +128,6 @@
     <string name="recurring_cost_end_before_start">The last payment can\'t be before the first one.</string>
     <string name="recurring_cost_clear_end">Clear last payment</string>
     <string name="recurring_cost_select_date">Select date</string>
-    <string name="recurring_cost_save">Save Recurring Cost</string>
     <string name="recurring_cost_delete">Delete Recurring Cost</string>
     <string name="recurring_cost_delete_message">It will no longer be counted in Cost of Ownership.</string>
     <string name="recurring_cost_amount">Amount</string>

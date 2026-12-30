@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">Joindre le procès-verbal</string>
     <string name="insp_history">Historique</string>
     <string name="insp_history_empty">Les contrôles précédents s\'affichent ici. Chacun figure aussi dans la chronologie.</string>
-    <string name="insp_save">Enregistrer le contrôle</string>
     <string name="insp_task_locked">Les contrôles gardent cette tâche pour rester dans l\'historique des contrôles des Documents.</string>
     <plurals name="insp_every_years">
         <item quantity="one">Tous les %1$d an</item>

@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">Přiložit protokol</string>
     <string name="insp_history">Historie</string>
     <string name="insp_history_empty">Zde se zobrazí dřívější kontroly. Každá je také na časové ose.</string>
-    <string name="insp_save">Uložit kontrolu</string>
     <string name="insp_task_locked">Záznamy kontrol si tento úkon ponechají, aby zůstaly v historii kontrol v Dokladech.</string>
     <plurals name="insp_every_years">
         <item quantity="one">Každý %1$d rok</item>

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +30,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -149,43 +149,21 @@ internal fun MaintenanceAttachmentsEditor(
     forDocuments: Boolean = false,
 ) {
     val context = LocalContext.current
+    // Nothing attached yet: the button says it all, so no heading.
+    if (kept.isEmpty() && picked.isEmpty()) {
+        OutlinedButton(onClick = onPickFiles, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.AutoMirrored.Filled.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(if (forDocuments) R.string.custom_doc_attach else R.string.maint_attach_receipt))
+        }
+        return
+    }
+
     Text(
         stringResource(if (forDocuments) R.string.custom_doc_attachments else R.string.maint_receipt_invoice),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
     )
-
-    if (kept.isEmpty() && picked.isEmpty()) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(72.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onPickFiles),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = RoundedCornerShape(12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(if (forDocuments) R.string.custom_doc_attach else R.string.maint_attach_receipt),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        return
-    }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         kept.forEach { attachment ->
