@@ -1,6 +1,7 @@
 package com.fearmikey.garage.data.fuel
 
 import com.fearmikey.garage.data.local.entity.FuelRecord
+import com.fearmikey.garage.data.local.entity.FuelTank
 
 /**
  * A single full-tank-to-full-tank fuel economy data point, anchored on the
@@ -73,6 +74,20 @@ object FuelEconomyCalculator {
         return all.filterIndexed { i, entry ->
             !isOdometerGap(entry.milesDriven, miles.filterIndexed { j, _ -> j != i })
         }
+    }
+
+    /**
+     * [entriesFor] for a vehicle that may have a second tank. Without one this is exactly
+     * [entriesFor], whatever tanks are stored. With one, each tank has its own chain (a gasoline
+     * fill-up never ends or feeds an LPG segment), oldest first across both; see [TankEconomy].
+     */
+    fun entriesFor(records: List<FuelRecord>, hasSecondTank: Boolean): List<FuelEconomyEntry> {
+        if (!hasSecondTank) return entriesFor(records)
+        val gaps = TankEconomy.odometerGaps(records)
+        return records.groupBy { FuelTank.of(it.tank) }.values
+            .flatMap(::segmentsFor)
+            .filterNot { e -> gaps.any { (from, to) -> (e.record.mileage > from) && ((e.start?.mileage ?: 0.0) < to) } }
+            .sortedBy { it.record.mileage }
     }
 
     private fun segmentsFor(records: List<FuelRecord>): List<FuelEconomyEntry> {

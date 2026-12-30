@@ -105,6 +105,7 @@ class ObdViewModelTest {
     }
 
     private class FakeVehicleDao(vin: String) : VehicleDao {
+        override suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String) {}
         override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         val vehicle = MutableStateFlow<Vehicle?>(Vehicle(id = VEHICLE_ID, vin = vin, make = "Honda", model = "Accord", year = 2003))
         override fun getAllVehicles(): Flow<List<Vehicle>> = vehicle.map { listOfNotNull(it) }

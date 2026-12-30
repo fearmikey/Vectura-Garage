@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Drugi zbiornik paliwa</string>
+    <string name="vehicle_second_tank_hint">Dla aut na dwa paliwa, na przykład benzynę i LPG. Każdy zbiornik ma własne spalanie.</string>
+    <string name="vehicle_tank1_fuel">Paliwo w głównym zbiorniku</string>
+    <string name="vehicle_tank2_fuel">Paliwo w drugim zbiorniku</string>
+    <string name="tank_main">Główny zbiornik</string>
+    <string name="tank_second">Drugi zbiornik</string>
+    <string name="tank_fuel_gasoline">Benzyna</string>
+    <string name="tank_fuel_lpg">LPG</string>
+    <string name="tank_fuel_cng">CNG</string>
+    <string name="fuel_tank_title">Zbiornik</string>
+    <string name="fuel_tank_note">Aplikacja nie wie, na którym paliwie jedziesz. Jeśli między tankowaniami używasz obu, spalanie każdego zbiornika wygląda lepiej niż w rzeczywistości.</string>
+    <string name="fuel_cost_both">Koszt paliwa, oba zbiorniki</string>
+    <string name="import_preview_tanks">Istniejące tankowania, do których zostanie dodany zbiornik: %1$d</string>
+    <string name="import_preview_second_tank">Plik zawiera dwa zbiorniki paliwa, więc drugi zbiornik pojazdu zostanie włączony.</string>
+    <string name="import_done_tanks">Istniejące tankowania z dodanym zbiornikiem: %1$d.</string>
+</resources>

@@ -44,6 +44,7 @@ class LubeLoggerDuplicatesViewModelTest {
     }
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String) {}
         override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         val vehiclesFlow = MutableStateFlow<List<Vehicle>>(emptyList())
         override fun getAllVehicles() = vehiclesFlow
@@ -58,6 +59,7 @@ class LubeLoggerDuplicatesViewModelTest {
         val recordsFlow = MutableStateFlow<List<FuelRecord>>(emptyList())
         override fun getRecordsForVehicle(vehicleId: Long) = recordsFlow
         override suspend fun upsert(record: FuelRecord) = 1L
+        override suspend fun fillInTank(id: Long, tank: Int) {}
         override suspend fun update(record: FuelRecord) {}
         override suspend fun delete(record: FuelRecord) {
             recordsFlow.value = recordsFlow.value.filter { it.id != record.id }

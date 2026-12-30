@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Deuxième réservoir de carburant</string>
+    <string name="vehicle_second_tank_hint">Pour les voitures à deux carburants, par exemple essence et GPL. Chaque réservoir a sa propre consommation.</string>
+    <string name="vehicle_tank1_fuel">Carburant du réservoir principal</string>
+    <string name="vehicle_tank2_fuel">Carburant du deuxième réservoir</string>
+    <string name="tank_main">Réservoir principal</string>
+    <string name="tank_second">Deuxième réservoir</string>
+    <string name="tank_fuel_gasoline">Essence</string>
+    <string name="tank_fuel_lpg">GPL</string>
+    <string name="tank_fuel_cng">GNV</string>
+    <string name="fuel_tank_title">Réservoir</string>
+    <string name="fuel_tank_note">L\'application ne peut pas savoir avec quel carburant vous rouliez. Si vous utilisez les deux entre deux pleins, la consommation de chaque réservoir paraît meilleure qu\'elle ne l\'est.</string>
+    <string name="fuel_cost_both">Coût du carburant, deux réservoirs</string>
+    <string name="import_preview_tanks">Pleins existants dont le réservoir sera renseigné : %1$d</string>
+    <string name="import_preview_second_tank">Le fichier contient deux réservoirs : le deuxième réservoir du véhicule sera activé.</string>
+    <string name="import_done_tanks">Pleins existants dont le réservoir a été renseigné : %1$d.</string>
+</resources>

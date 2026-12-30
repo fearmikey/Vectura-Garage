@@ -300,12 +300,33 @@ val MIGRATION_50_51: Migration = object : Migration(50, 51) {
     }
 }
 
+/** Statements of [MIGRATION_51_52], kept separate so JVM tests can run them on desktop SQLite. */
+internal val MIGRATION_51_52_STATEMENTS: List<String> = listOf(
+    "ALTER TABLE `vehicles` ADD COLUMN `hasSecondTank` INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE `vehicles` ADD COLUMN `tank1Fuel` TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE `vehicles` ADD COLUMN `tank2Fuel` TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE `fuel_records` ADD COLUMN `tank` INTEGER NOT NULL DEFAULT 0",
+    "UPDATE `sync_state` SET v = '0' WHERE k = 'cursor'",
+)
+
+/**
+ * A second fuel tank (discussion #185): vehicles get `hasSecondTank` and a fuel per tank, fuel_records
+ * get `tank` (0 = not recorded, which counts as the main tank). Existing vehicles (and old backups) stay
+ * single-tank. The sync triggers are row-level, so they need no change. The sync cursor goes back to
+ * the start for the same reason as in [MIGRATION_50_51].
+ */
+val MIGRATION_51_52: Migration = object : Migration(51, 52) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_51_52_STATEMENTS.forEach(db::execSQL)
+    }
+}
+
 /** Register these on every [GarageDatabase] builder (app, tests). */
 val ALL_MANUAL_MIGRATIONS: Array<Migration> =
     arrayOf(
         MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44,
         MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50,
-        MIGRATION_50_51,
+        MIGRATION_50_51, MIGRATION_51_52,
     )
 
 /**

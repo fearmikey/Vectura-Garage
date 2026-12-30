@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fearmikey.garage.data.fuel.FuelEconomyCalculator
 import com.fearmikey.garage.data.fuel.FuelEconomyEntry
+import com.fearmikey.garage.data.fuel.TankEconomy
 import com.fearmikey.garage.data.local.CloudBackupPreferencesManager
 import com.fearmikey.garage.data.local.entity.CustomDocument
 import com.fearmikey.garage.data.local.entity.CustomMaintenanceRule
@@ -58,7 +59,12 @@ data class VehicleListItem(
     val latestMileage: Double?,
     val imageFile: File? = null,
     val imageFiles: List<Pair<File, Float>> = emptyList(),
+    /** Null for a vehicle with a second tank, whose averages are in [tankAverages]. */
     val avgMpg: Double? = null,
+    /** Discussion #185: average mpg per tank that has one, for vehicles with a second tank. */
+    val tankAverages: List<Pair<Int, Double>> = emptyList(),
+    /** The tank [fuelEntries] belong to (the last one filled) on a vehicle with a second tank. */
+    val chartTank: Int? = null,
     val overdueReminderCount: Int = 0,
     val upcomingReminderCount: Int = 0,
     val fuelEntries: List<FuelEconomyEntry> = emptyList(),
@@ -182,8 +188,13 @@ class DashboardViewModel @Inject constructor(
                             val upcomingWindowDays = flows[7] as? Int ?: 10
                             val customDocuments = (flows[8] as? List<*>)?.filterIsInstance<CustomDocument>() ?: emptyList()
 
-                            val fuelEntries = FuelEconomyCalculator.entriesFor(fuelRecords)
-                            val avgMpg = FuelEconomyCalculator.averageMpg(fuelEntries)
+                            val allFuelEntries = FuelEconomyCalculator.entriesFor(fuelRecords, vehicle.hasSecondTank)
+                            // Two fuels have no common economy: the card lists each tank's average
+                            // and charts the tank filled last.
+                            val tankStats = if (vehicle.hasSecondTank) TankEconomy.stats(allFuelEntries) else emptyList()
+                            val chartTank = if (vehicle.hasSecondTank) TankEconomy.lastUsedTank(fuelRecords) else null
+                            val fuelEntries = if (chartTank == null) allFuelEntries else tankStats.first { it.tank == chartTank }.entries
+                            val avgMpg = FuelEconomyCalculator.averageMpg(fuelEntries).takeUnless { vehicle.hasSecondTank }
 
                             val suggestions = MaintenanceScheduleEngine.suggestionsFor(
                                 vehicle = vehicle,
@@ -218,6 +229,8 @@ class DashboardViewModel @Inject constructor(
                                 imageFile = imageFiles.firstOrNull()?.first,
                                 imageFiles = imageFiles,
                                 avgMpg = avgMpg,
+                                tankAverages = tankStats.mapNotNull { stats -> stats.averageMpg?.let { stats.tank to it } },
+                                chartTank = chartTank,
                                 overdueReminderCount = overdueCount,
                                 upcomingReminderCount = upcomingCount,
                                 fuelEntries = fuelEntries,
@@ -234,7 +247,9 @@ class DashboardViewModel @Inject constructor(
             if (items.isEmpty()) {
                 FleetSummary()
             } else {
-                val allEntries = items.flatMap { it.fuelEntries }
+                // A tank's miles include those driven on the other fuel, so two-tank vehicles would
+                // skew the fleet average.
+                val allEntries = items.filterNot { it.vehicle.hasSecondTank }.flatMap { it.fuelEntries }
                 FleetSummary(
                     totalVehicles = items.size,
                     fleetAvgMpg = FuelEconomyCalculator.averageMpg(allEntries),

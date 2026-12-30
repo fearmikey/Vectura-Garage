@@ -80,8 +80,46 @@ data class FuelRecord(
      */
     @ColumnInfo(defaultValue = "MANUAL")
     val odometerSource: OdometerSource = OdometerSource.MANUAL,
+    /**
+     * The tank that was filled on a vehicle with a second tank (discussion #185, schema v52):
+     * [FuelTank.MAIN] or [FuelTank.SECOND], or [FuelTank.UNSET] when nobody said, which counts as the
+     * main tank. Kept as stored while [Vehicle.hasSecondTank] is off. Read it with [FuelTank.of].
+     */
+    @ColumnInfo(defaultValue = "0")
+    val tank: Int = FuelTank.UNSET,
 ) {
     val isOdometerEstimated: Boolean get() = odometerSource == OdometerSource.GPS_ESTIMATE
+}
+
+/** Values of [FuelRecord.tank]; synced as these numbers, so they must not change. */
+object FuelTank {
+    /** Not recorded: fill-ups from before v52 and of vehicles with one tank. Counts as [MAIN]. */
+    const val UNSET = 0
+    const val MAIN = 1
+    const val SECOND = 2
+
+    /** Both tanks, in display order. */
+    val ALL: List<Int> = listOf(MAIN, SECOND)
+
+    /** The tank a stored value stands for: anything but [SECOND] is the main tank. */
+    fun of(stored: Int): Int = if (stored == SECOND) SECOND else MAIN
+}
+
+/**
+ * Preset fuels for naming a tank ([Vehicle.tank1Fuel], [Vehicle.tank2Fuel]). Stored by [name], which
+ * must stay stable; other stored text is shown as it is. Labels: `ui/util/TankLabels.kt`.
+ */
+enum class TankFuel {
+    GASOLINE,
+    DIESEL,
+    LPG,
+    CNG,
+    E85,
+    ;
+
+    companion object {
+        fun fromStored(value: String?): TankFuel? = entries.firstOrNull { it.name.equals(value?.trim(), ignoreCase = true) }
+    }
 }
 
 /** Source of a fill-up's odometer reading ([FuelRecord.odometerSource]); stored by [name], keep names stable. */

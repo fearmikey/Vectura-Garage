@@ -13,6 +13,10 @@ interface FuelDao {
     @Query("SELECT * FROM fuel_records WHERE vehicleId = :vehicleId ORDER BY date DESC")
     fun getRecordsForVehicle(vehicleId: Long): Flow<List<FuelRecord>>
 
+    /** Fills in the tank of a fill-up that has none recorded; a recorded one stays. */
+    @Query("UPDATE fuel_records SET tank = :tank WHERE id = :id AND tank = 0")
+    suspend fun fillInTank(id: Long, tank: Int)
+
     @Upsert
     suspend fun upsert(record: FuelRecord): Long
 

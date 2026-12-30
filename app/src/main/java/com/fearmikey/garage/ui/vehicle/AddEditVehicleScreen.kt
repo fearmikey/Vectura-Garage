@@ -215,6 +215,9 @@ fun AddEditVehicleScreen(
         onVehicleTypeChanged = viewModel::onVehicleTypeChanged,
         onDrivetrainChanged = viewModel::onDrivetrainChanged,
         onFuelTypeChanged = viewModel::onFuelTypeChanged,
+        onSecondTankChanged = viewModel::onSecondTankChanged,
+        onTank1FuelChanged = viewModel::onTank1FuelChanged,
+        onTank2FuelChanged = viewModel::onTank2FuelChanged,
         onPurchasedNewChanged = viewModel::onPurchasedNewChanged,
         onPurchasePriceChanged = viewModel::onPurchasePriceChanged,
         onPurchaseDateChanged = viewModel::onPurchaseDateChanged,
@@ -285,6 +288,9 @@ private fun AddEditVehicleContent(
     onVehicleTypeChanged: (VehicleType) -> Unit = {},
     onDrivetrainChanged: (Drivetrain) -> Unit = {},
     onFuelTypeChanged: (String) -> Unit = {},
+    onSecondTankChanged: (Boolean) -> Unit = {},
+    onTank1FuelChanged: (String) -> Unit = {},
+    onTank2FuelChanged: (String) -> Unit = {},
     onPurchasedNewChanged: (Boolean) -> Unit = {},
     onPurchasePriceChanged: (String) -> Unit = {},
     onPurchaseDateChanged: (Long?) -> Unit = {},
@@ -733,6 +739,13 @@ private fun AddEditVehicleContent(
                 }
             }
             
+            SecondTankSection(
+                uiState = uiState,
+                onSecondTankChanged = onSecondTankChanged,
+                onTank1FuelChanged = onTank1FuelChanged,
+                onTank2FuelChanged = onTank2FuelChanged,
+            )
+
             var conditionMenuExpanded by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(
                 expanded = conditionMenuExpanded,

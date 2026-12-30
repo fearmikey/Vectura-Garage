@@ -124,6 +124,18 @@ class LubeLoggerSyncFieldsTest {
     }
 
     @Test
+    fun `tank round-trips through an extra field and survives a record without it`() {
+        val local = FuelRecord(vehicleId = 1, date = day, mileage = 1000.0, gallons = 10.0, totalCost = 35.0, pricePerGallon = 3.5, tank = 2)
+        val dto = local.toLubeLoggerDto(42).copy(id = 3)
+        val pulled = dto.toFuelRecord(1)!!
+        assertEquals(2, pulled.tank)
+        assertEquals(local.syncFingerprint(), pulled.syncFingerprint())
+        assertEquals("a server that drops extra fields", 2, dto.copy(extraFields = null).toFuelRecord(1, existing = local)!!.tank)
+        assertEquals(0, dto.copy(extraFields = null).toFuelRecord(1)!!.tank)
+        assertTrue("nothing is sent without a tank", local.copy(tank = 0).toLubeLoggerDto(42).extraFields.orEmpty().none { it.name == "Garage Tank" })
+    }
+
+    @Test
     fun `fuel fingerprint without a grade keeps the pre-grade format`() {
         val local = FuelRecord(vehicleId = 1, date = day, mileage = 1000.0, gallons = 10.0, totalCost = 35.0, pricePerGallon = 3.5)
         assertEquals("2025-03-01|1000|10.00|35.00|true", local.syncFingerprint())

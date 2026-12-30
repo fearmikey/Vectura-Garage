@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Tweede brandstoftank</string>
+    <string name="vehicle_second_tank_hint">Voor auto\'s op twee brandstoffen, zoals benzine en lpg. Elke tank krijgt een eigen verbruik.</string>
+    <string name="vehicle_tank1_fuel">Brandstof in de hoofdtank</string>
+    <string name="vehicle_tank2_fuel">Brandstof in de tweede tank</string>
+    <string name="tank_main">Hoofdtank</string>
+    <string name="tank_second">Tweede tank</string>
+    <string name="tank_fuel_gasoline">Benzine</string>
+    <string name="tank_fuel_lpg">Lpg</string>
+    <string name="tank_fuel_cng">Cng</string>
+    <string name="fuel_tank_title">Tank</string>
+    <string name="fuel_tank_note">De app weet niet op welke brandstof je reed. Gebruik je beide tussen tankbeurten, dan lijkt het verbruik van elke tank beter dan het is.</string>
+    <string name="fuel_cost_both">Brandstofkosten, beide tanks</string>
+    <string name="import_preview_tanks">Bestaande tankbeurten waarvan de tank wordt ingevuld: %1$d</string>
+    <string name="import_preview_second_tank">Het bestand heeft twee brandstoftanks, dus de tweede tank van het voertuig wordt ingeschakeld.</string>
+    <string name="import_done_tanks">Bestaande tankbeurten waarvan de tank is ingevuld: %1$d.</string>
+</resources>
