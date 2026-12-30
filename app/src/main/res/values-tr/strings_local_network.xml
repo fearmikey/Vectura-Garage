@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Arka planda bir senkronizasyon veya yedekleme sunucunuza ulaşamadığında sizi bilgilendirir.</string>
     <string name="local_network_notification_title">Yerel ağ erişimi kapalı</string>
     <string name="local_network_notification_text">%1$s, %2$s adresine ulaşamıyor. Android ayarlarında Yakındaki cihazlar iznini vermek için dokunun.</string>
+    <string name="local_network_notification_text_open_app">%1$s, %2$s adresine ulaşamıyor. Vectura Garage\'ı açıp erişimi etkinleştirmek için dokunun.</string>
     <string name="local_network_feature_sync">Vectura Garage Server senkronizasyonu</string>
     <string name="local_network_feature_webdav">WebDAV yedekleme</string>
     <string name="local_network_feature_lubelogger">LubeLogger senkronizasyonu</string>

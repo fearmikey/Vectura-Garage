@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Te avisa cuando una sincronización o copia de seguridad en segundo plano no puede llegar a tu servidor.</string>
     <string name="local_network_notification_title">Acceso a la red local desactivado</string>
     <string name="local_network_notification_text">%1$s no puede conectar con %2$s. Toca para permitir Dispositivos cercanos en los ajustes de Android.</string>
+    <string name="local_network_notification_text_open_app">%1$s no puede conectar con %2$s. Toca para abrir Vectura Garage y activarlo.</string>
     <string name="local_network_feature_sync">Sincronización con Vectura Garage Server</string>
     <string name="local_network_feature_webdav">Copia de seguridad WebDAV</string>
     <string name="local_network_feature_lubelogger">Sincronización con LubeLogger</string>

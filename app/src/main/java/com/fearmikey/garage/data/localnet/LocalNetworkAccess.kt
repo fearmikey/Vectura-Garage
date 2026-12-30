@@ -37,6 +37,22 @@ object LocalNetworkAccess {
     fun permissionMissing(context: Context): Boolean =
         isEnforced && ContextCompat.checkSelfPermission(context, PERMISSION) != PackageManager.PERMISSION_GRANTED
 
+    /**
+     * The permission is missing although Android settings already show Nearby devices as allowed.
+     * Happens when Bluetooth was allowed (OBD2) in a version from before this permission was
+     * declared: an update doesn't add it to an allowed group. Settings has nothing to switch on
+     * then, but requesting it in the app grants it without a prompt.
+     */
+    @SuppressLint("InlinedApi")
+    fun missingFromAllowedGroup(context: Context): Boolean = isMissingFromAllowedGroup(
+        permissionMissing = permissionMissing(context),
+        nearbyGranted = listOf(android.Manifest.permission.BLUETOOTH_CONNECT, android.Manifest.permission.BLUETOOTH_SCAN)
+            .map { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED },
+    )
+
+    internal fun isMissingFromAllowedGroup(permissionMissing: Boolean, nearbyGranted: List<Boolean>): Boolean =
+        permissionMissing && nearbyGranted.any { it }
+
     /** Prefixes of every network the phone is on, so a LAN's public IPv6 /64 counts as local too. */
     @Suppress("DEPRECATION")
     fun onLinkPrefixes(context: Context): List<OnLinkPrefix> = runCatching {

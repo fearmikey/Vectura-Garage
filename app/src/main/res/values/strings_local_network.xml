@@ -12,6 +12,7 @@
     <string name="local_network_channel_description">Tells you when a background sync or backup can\'t reach your server.</string>
     <string name="local_network_notification_title">Local network access is off</string>
     <string name="local_network_notification_text">%1$s can\'t reach %2$s. Tap to allow the Nearby devices permission in Android settings.</string>
+    <string name="local_network_notification_text_open_app">%1$s can\'t reach %2$s. Tap to open Vectura Garage and turn it on.</string>
     <string name="local_network_feature_sync">Vectura Garage Server sync</string>
     <string name="local_network_feature_webdav">WebDAV backup</string>
     <string name="local_network_feature_lubelogger">LubeLogger sync</string>
