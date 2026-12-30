@@ -6,23 +6,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,7 +21,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -55,11 +45,10 @@ import com.fearmikey.garage.data.cost.ExpenseType
 import com.fearmikey.garage.data.cost.OneOffExpenses
 import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
-import com.fearmikey.garage.ui.components.DiscardChangesDialog
-import com.fearmikey.garage.ui.components.DiscardGuardBackHandler
+import com.fearmikey.garage.ui.components.FormLabel
+import com.fearmikey.garage.ui.components.FormPair
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.GarageDatePickerDialog
-import com.fearmikey.garage.ui.components.discardGuardSheetProperties
-import com.fearmikey.garage.ui.components.rememberDiscardGuardedSheetState
 import com.fearmikey.garage.ui.maintenance.ATTACHMENT_PICKER_TYPES
 import com.fearmikey.garage.ui.maintenance.MaintenanceAttachmentsEditor
 import com.fearmikey.garage.ui.util.fromUtcDatePickerMillis
@@ -99,27 +88,16 @@ fun AddExpenseSheet(
     var removedAttachments by remember { mutableStateOf(emptyList<MaintenanceAttachment>()) }
     var pickedFiles by remember { mutableStateOf(emptyList<Uri>()) }
     var showDatePicker by remember { mutableStateOf(false) }
-    var showDiscardDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     val fields = listOf(type, date, amount, note)
     val openedWith = remember { fields }
     val isDirty = (fields != openedWith) || pickedFiles.isNotEmpty() || removedAttachments.isNotEmpty()
-    val sheetState = rememberDiscardGuardedSheetState(isDirty = { isDirty }, onDismissBlocked = { showDiscardDialog = true })
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) pickedFiles = (pickedFiles + uris).distinct()
     }
 
-    if (showDiscardDialog) {
-        DiscardChangesDialog(
-            onKeepEditing = { showDiscardDialog = false },
-            onDiscard = {
-                showDiscardDialog = false
-                onDismiss()
-            },
-        )
-    }
     if (showDeleteDialog && initial != null) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
@@ -162,43 +140,54 @@ fun AddExpenseSheet(
     }
 
     val focusManager = LocalFocusManager.current
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        properties = discardGuardSheetProperties(isDirty),
+    val selectedType = type
+    val parsedAmount = expenseAmountFromInput(amount)
+    val save = save@{
+        if ((selectedType == null) || (parsedAmount == null)) return@save
+        // An untouched amount keeps its stored value exactly.
+        val cost = if ((initial != null) && (amount == initial.cost.toMoneyInputText())) initial.cost else parsedAmount
+        val edited = OneOffExpenses.record(
+            vehicleId = vehicleId,
+            type = selectedType,
+            date = date,
+            amount = cost,
+            note = note,
+            existing = initial,
+            attachments = keptAttachments,
+        )
+        val unchanged = pickedFiles.isEmpty() && removedAttachments.isEmpty() &&
+            isUnchangedEdit(initial, edited) { it.copy(uuid = "", updatedAt = 0L) }
+        if (unchanged) onDismiss() else onSave(edited, pickedFiles, removedAttachments)
+    }
+    FormScreen(
+        title = stringResource(if (initial == null) R.string.expense_add_title else R.string.expense_edit_title),
+        isDirty = isDirty,
+        onDismiss = onDismiss,
+        onSave = save,
+        saveEnabled = (selectedType != null) && (parsedAmount != null),
+        saveHint = when {
+            selectedType == null -> stringResource(R.string.expense_pick_type_hint)
+            parsedAmount == null -> stringResource(R.string.expense_amount_hint)
+            else -> stringResource(R.string.expense_counts_hint)
+        },
     ) {
-        DiscardGuardBackHandler(isDirty) { showDiscardDialog = true }
-        val scroll = rememberScrollState()
-        Column(
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(scroll),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                stringResource(if (initial == null) R.string.expense_add_title else R.string.expense_edit_title),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(stringResource(R.string.expense_type_label), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ExpenseType.entries.forEach { entry ->
-                    FilterChip(
-                        selected = type == entry,
-                        onClick = { type = entry },
-                        label = { Text(stringResource(entry.labelRes)) },
-                    )
-                }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExpenseType.entries.forEach { entry ->
+                FilterChip(
+                    selected = type == entry,
+                    onClick = { type = entry },
+                    label = { Text(stringResource(entry.labelRes)) },
+                )
             }
-            Box(modifier = Modifier.fillMaxWidth()) {
+        }
+        FormPair {
+            Box(modifier = Modifier.weight(1.15f)) {
                 OutlinedTextField(
                     value = date.toDisplayDate(),
                     onValueChange = {},
                     readOnly = true,
                     singleLine = true,
-                    label = { Text(stringResource(R.string.maint_date)) },
+                    label = { FormLabel(stringResource(R.string.maint_date)) },
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker = true }) {
                             Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.doc_select_date))
@@ -211,73 +200,40 @@ fun AddExpenseSheet(
             OutlinedTextField(
                 value = amount,
                 onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' } },
-                label = { Text(stringResource(R.string.expense_amount, currencySymbol)) },
+                label = { FormLabel(stringResource(R.string.expense_amount, currencySymbol)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
-                label = { Text(stringResource(R.string.expense_note)) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                minLines = 1,
-                maxLines = 4,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            MaintenanceAttachmentsEditor(
-                kept = keptAttachments,
-                picked = pickedFiles,
-                fileProvider = receiptFileProvider,
-                onPickFiles = { picker.launch(ATTACHMENT_PICKER_TYPES) },
-                onRemoveKept = { attachment ->
-                    keptAttachments = keptAttachments - attachment
-                    removedAttachments = removedAttachments + attachment
-                },
-                onRemovePicked = { uri -> pickedFiles = pickedFiles - uri },
-            )
+        }
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it },
+            label = { Text(stringResource(R.string.expense_note)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+            minLines = 1,
+            maxLines = 4,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        MaintenanceAttachmentsEditor(
+            kept = keptAttachments,
+            picked = pickedFiles,
+            fileProvider = receiptFileProvider,
+            onPickFiles = { picker.launch(ATTACHMENT_PICKER_TYPES) },
+            onRemoveKept = { attachment ->
+                keptAttachments = keptAttachments - attachment
+                removedAttachments = removedAttachments + attachment
+            },
+            onRemovePicked = { uri -> pickedFiles = pickedFiles - uri },
+        )
 
-            val selectedType = type
-            val parsedAmount = expenseAmountFromInput(amount)
-            Text(
-                text = when {
-                    selectedType == null -> stringResource(R.string.expense_pick_type_hint)
-                    parsedAmount == null -> stringResource(R.string.expense_amount_hint)
-                    else -> stringResource(R.string.expense_counts_hint)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                if (initial != null) {
-                    OutlinedButton(
-                        onClick = { showDeleteDialog = true },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) { Text(stringResource(R.string.common_delete)) }
-                }
-                Button(
-                    enabled = (selectedType != null) && (parsedAmount != null),
-                    onClick = {
-                        if ((selectedType == null) || (parsedAmount == null)) return@Button
-                        // An untouched amount keeps its stored value exactly.
-                        val cost = if ((initial != null) && (amount == initial.cost.toMoneyInputText())) initial.cost else parsedAmount
-                        val edited = OneOffExpenses.record(
-                            vehicleId = vehicleId,
-                            type = selectedType,
-                            date = date,
-                            amount = cost,
-                            note = note,
-                            existing = initial,
-                            attachments = keptAttachments,
-                        )
-                        val unchanged = pickedFiles.isEmpty() && removedAttachments.isEmpty() &&
-                            isUnchangedEdit(initial, edited) { it.copy(uuid = "", updatedAt = 0L) }
-                        if (unchanged) onDismiss() else onSave(edited, pickedFiles, removedAttachments)
-                    },
-                    modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.common_save)) }
-            }
+        if (initial != null) {
+            OutlinedButton(
+                onClick = { showDeleteDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) { Text(stringResource(R.string.common_delete)) }
         }
     }
 }

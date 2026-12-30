@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">Attach certificate</string>
     <string name="insp_history">History</string>
     <string name="insp_history_empty">Earlier inspections show here. Each one is also on the Timeline.</string>
-    <string name="insp_save">Save inspection</string>
     <string name="insp_task_locked">Inspection records keep this task, so they stay in the inspection history on Documents.</string>
     <plurals name="insp_every_years">
         <item quantity="one">Every %1$d year</item>

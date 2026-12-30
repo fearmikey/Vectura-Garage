@@ -350,7 +350,6 @@
     <string name="license_notes_placeholder">Patente B, limitazioni, note…</string>
     <string name="license_front_photo">Fronte della patente</string>
     <string name="license_back_photo">Retro della patente</string>
-    <string name="license_save">Salva patente</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">Nessun costo registrato.\nAggiungi manutenzioni o rifornimenti per tracciare il costo di gestione.</string>
@@ -388,7 +387,6 @@
     <string name="fuel_est_range_soc">Autonomia st. al 100%% SoC (%1$s)</string>
     <string name="fuel_est_range_end">Autonomia st. a fine ricarica</string>
     <string name="fuel_auto_calculate">Calcolo automatico</string>
-    <string name="fuel_save_charging">Salva ricarica</string>
     <string name="fuel_delete_fillup_title">Eliminare rifornimento?</string>
     <string name="fuel_delete_fillup_named">Eliminare il rifornimento del %1$s (%2$s)?</string>
     <string name="fuel_fillup_deleted_snackbar">Rifornimento del %1$s eliminato</string>
@@ -479,8 +477,6 @@
     <string name="specs_plant_city">Città dello stabilimento</string>
     <string name="specs_plant_state">Stato/regione dello stabilimento</string>
     <string name="specs_plant_country">Paese dello stabilimento</string>
-    <string name="specs_save">Salva</string>
-    <string name="specs_cancel">Annulla</string>
     <string name="specs_edit_hint">Lascia un campo vuoto per nasconderlo.</string>
     <string name="specs_group_engine">Motore e Trasmissione</string>
     <string name="specs_group_weights">Pesi e Traino</string>
@@ -540,7 +536,6 @@
     <string name="mods_cost_label">Costo (Opzionale)</string>
     <string name="mods_part_number_label">Codice ricambio</string>
     <string name="mods_url_label">Link prodotto / URL (Opzionale)</string>
-    <string name="mods_save_btn">Salva modifica</string>
     <string name="mods_delete_btn">Elimina modifica</string>
     <string name="mods_delete_confirm_title">Eliminare la modifica?</string>
     <string name="mods_delete_confirm_msg">Sei sicuro di voler eliminare \'%1$s\'? L\'azione non può essere annullata.</string>

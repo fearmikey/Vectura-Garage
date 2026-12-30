@@ -104,7 +104,6 @@
     <string name="custom_doc_notes_placeholder">Fournisseur, garanties, téléphone…</string>
     <string name="custom_doc_replace_attachment">Remplacer la photo / le PDF</string>
     <string name="custom_doc_attach">Joindre une photo / un PDF</string>
-    <string name="custom_doc_save">Enregistrer le document</string>
     <string name="custom_doc_delete">Supprimer le document</string>
     <string name="custom_doc_delete_title">Supprimer %1$s ?</string>
     <string name="custom_doc_delete_message">Ce document et sa pièce jointe seront définitivement supprimés.</string>
@@ -125,7 +124,6 @@
     <string name="recurring_cost_end_before_start">Le dernier paiement ne peut pas précéder le premier.</string>
     <string name="recurring_cost_clear_end">Effacer le dernier paiement</string>
     <string name="recurring_cost_select_date">Choisir une date</string>
-    <string name="recurring_cost_save">Enregistrer le coût récurrent</string>
     <string name="recurring_cost_delete">Supprimer le coût récurrent</string>
     <string name="recurring_cost_delete_message">Il ne sera plus compté dans le coût de possession.</string>
     <string name="recurring_cost_amount">Montant</string>

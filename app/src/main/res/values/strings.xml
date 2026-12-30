@@ -351,7 +351,6 @@
     <string name="license_notes_placeholder">Class C, motorcycle endorsement, REAL ID notes…</string>
     <string name="license_front_photo">Front of License</string>
     <string name="license_back_photo">Back of License</string>
-    <string name="license_save">Save Driver\'s License</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">No cost records logged yet.\nAdd maintenance or fuel entries to track cost of ownership.</string>
@@ -389,7 +388,6 @@
     <string name="fuel_est_range_soc">Est. Range @ 100%% SoC (%1$s)</string>
     <string name="fuel_est_range_end">Est. Range at charge end</string>
     <string name="fuel_auto_calculate">Auto-Calculate</string>
-    <string name="fuel_save_charging">Save Charging Session</string>
     <string name="fuel_delete_fillup_title">Delete Fill-Up</string>
     <string name="fuel_delete_fillup_named">Delete the fill-up from %1$s (%2$s)?</string>
     <string name="fuel_fillup_deleted_snackbar">Fill-up from %1$s deleted</string>
@@ -479,8 +477,6 @@
     <string name="specs_plant_city">Plant city</string>
     <string name="specs_plant_state">Plant state/region</string>
     <string name="specs_plant_country">Plant country</string>
-    <string name="specs_save">Save</string>
-    <string name="specs_cancel">Cancel</string>
     <string name="specs_edit_hint">Leave a field blank to hide it.</string>
     <string name="specs_group_engine">Engine &amp; Drivetrain</string>
     <string name="specs_group_weights">Weights &amp; Towing</string>
@@ -540,7 +536,6 @@
     <string name="mods_cost_label">Cost (Optional)</string>
     <string name="mods_part_number_label">Part #</string>
     <string name="mods_url_label">Product Link / URL (Optional)</string>
-    <string name="mods_save_btn">Save Modification</string>
     <string name="mods_delete_btn">Delete Modification</string>
     <string name="mods_delete_confirm_title">Delete Modification?</string>
     <string name="mods_delete_confirm_msg">Are you sure you want to delete \'%1$s\'? This action cannot be undone.</string>

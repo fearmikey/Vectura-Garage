@@ -349,7 +349,6 @@
     <string name="license_notes_placeholder">Clase B, notas de la licencia…</string>
     <string name="license_front_photo">Frente de la licencia</string>
     <string name="license_back_photo">Reverso de la licencia</string>
-    <string name="license_save">Guardar licencia</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">No hay registros de costos aún.\nAñade mantenimientos o repostajes para rastrear el costo de propiedad.</string>
@@ -387,7 +386,6 @@
     <string name="fuel_est_range_soc">Autonomía est. al 100%% SoC (%1$s)</string>
     <string name="fuel_est_range_end">Autonomía est. al finalizar carga</string>
     <string name="fuel_auto_calculate">Cálculo automático</string>
-    <string name="fuel_save_charging">Guardar sesión de carga</string>
     <string name="fuel_delete_fillup_title">¿Eliminar repostaje?</string>
     <string name="fuel_delete_fillup_named">¿Eliminar el repostaje del %1$s (%2$s)?</string>
     <string name="fuel_fillup_deleted_snackbar">Repostaje del %1$s eliminado</string>
@@ -478,8 +476,6 @@
     <string name="specs_plant_city">Ciudad de la planta</string>
     <string name="specs_plant_state">Estado/región de la planta</string>
     <string name="specs_plant_country">País de la planta</string>
-    <string name="specs_save">Guardar</string>
-    <string name="specs_cancel">Cancelar</string>
     <string name="specs_edit_hint">Deja un campo vacío para ocultarlo.</string>
     <string name="specs_group_engine">Motor y Transmisión</string>
     <string name="specs_group_weights">Pesos y Remolque</string>
@@ -539,7 +535,6 @@
     <string name="mods_cost_label">Costo (Opcional)</string>
     <string name="mods_part_number_label">N.º de pieza</string>
     <string name="mods_url_label">Enlace de producto / URL (Opcional)</string>
-    <string name="mods_save_btn">Guardar modificación</string>
     <string name="mods_delete_btn">Eliminar modificación</string>
     <string name="mods_delete_confirm_title">¿Eliminar modificación?</string>
     <string name="mods_delete_confirm_msg">¿Seguro que deseas eliminar \'%1$s\'? Esta acción no se puede deshacer.</string>

@@ -4,7 +4,6 @@
     <string name="expense_add_button">Uitgave toevoegen</string>
     <string name="expense_add_title">Uitgave toevoegen</string>
     <string name="expense_edit_title">Uitgave bewerken</string>
-    <string name="expense_type_label">Waarvoor was het?</string>
     <string name="expense_type_car_wash">Autowassen</string>
     <string name="expense_type_tolls">Tol</string>
     <string name="expense_type_parking">Parkeren</string>

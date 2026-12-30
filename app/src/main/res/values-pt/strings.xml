@@ -349,7 +349,6 @@
     <string name="license_notes_placeholder">Categoria B, EAR, observações…</string>
     <string name="license_front_photo">Frente do documento</string>
     <string name="license_back_photo">Verso do documento</string>
-    <string name="license_save">Salvar carteira</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">Nenhum custo registrado ainda.\nAdicione registros de manutenção ou combustível para acompanhar o custo de propriedade.</string>
@@ -387,7 +386,6 @@
     <string name="fuel_est_range_soc">Autonomia est. a 100%% SoC (%1$s)</string>
     <string name="fuel_est_range_end">Autonomia est. no fim da recarga</string>
     <string name="fuel_auto_calculate">Cálculo automático</string>
-    <string name="fuel_save_charging">Salvar sessão de recarga</string>
     <string name="fuel_delete_fillup_title">Excluir abastecimento?</string>
     <string name="fuel_delete_fillup_named">Excluir o abastecimento de %1$s (%2$s)?</string>
     <string name="fuel_fillup_deleted_snackbar">Abastecimento de %1$s excluído</string>
@@ -478,8 +476,6 @@
     <string name="specs_plant_city">Cidade da fábrica</string>
     <string name="specs_plant_state">Estado/região da fábrica</string>
     <string name="specs_plant_country">País da fábrica</string>
-    <string name="specs_save">Salvar</string>
-    <string name="specs_cancel">Cancelar</string>
     <string name="specs_edit_hint">Deixe um campo em branco para ocultá-lo.</string>
     <string name="specs_group_engine">Motor e Transmissão</string>
     <string name="specs_group_weights">Pesos e Reboque</string>
@@ -539,7 +535,6 @@
     <string name="mods_cost_label">Custo (Opcional)</string>
     <string name="mods_part_number_label">Nº da peça</string>
     <string name="mods_url_label">Link do produto / URL (Opcional)</string>
-    <string name="mods_save_btn">Salvar modificação</string>
     <string name="mods_delete_btn">Excluir modificação</string>
     <string name="mods_delete_confirm_title">Excluir modificação?</string>
     <string name="mods_delete_confirm_msg">Tem certeza de que deseja excluir \'%1$s\'? Esta ação não pode ser desfeita.</string>

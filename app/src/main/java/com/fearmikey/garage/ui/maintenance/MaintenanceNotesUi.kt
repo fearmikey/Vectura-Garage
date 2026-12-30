@@ -77,8 +77,7 @@ internal fun MaintenanceNotesField(value: String, onValueChange: (String) -> Uni
         value = value,
         onValueChange = onValueChange,
         label = { Text(stringResource(R.string.common_notes)) },
-        supportingText = { Text(stringResource(R.string.maint_notes_markdown_hint)) },
-        minLines = 2,
+        placeholder = { Text(stringResource(R.string.maint_notes_markdown_hint)) },
         maxLines = 8,
         modifier = modifier.fillMaxWidth(),
     )

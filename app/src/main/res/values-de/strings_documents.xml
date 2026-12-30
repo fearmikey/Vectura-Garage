@@ -104,7 +104,6 @@
     <string name="custom_doc_notes_placeholder">Anbieter, Leistungen, Telefonnummer…</string>
     <string name="custom_doc_replace_attachment">Foto / PDF ersetzen</string>
     <string name="custom_doc_attach">Foto / PDF anhängen</string>
-    <string name="custom_doc_save">Dokument speichern</string>
     <string name="custom_doc_delete">Dokument löschen</string>
     <string name="custom_doc_delete_title">%1$s löschen?</string>
     <string name="custom_doc_delete_message">Dieses Dokument und sein Anhang werden endgültig entfernt.</string>
@@ -125,7 +124,6 @@
     <string name="recurring_cost_end_before_start">Die letzte Zahlung darf nicht vor der ersten liegen.</string>
     <string name="recurring_cost_clear_end">Letzte Zahlung entfernen</string>
     <string name="recurring_cost_select_date">Datum auswählen</string>
-    <string name="recurring_cost_save">Laufende Kosten speichern</string>
     <string name="recurring_cost_delete">Laufende Kosten löschen</string>
     <string name="recurring_cost_delete_message">Sie werden nicht mehr in den Gesamtkosten gezählt.</string>
     <string name="recurring_cost_amount">Betrag</string>

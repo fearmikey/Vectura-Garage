@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">附加合格证明</string>
     <string name="insp_history">历史记录</string>
     <string name="insp_history_empty">以往的年检显示在这里。每一条也在时间线上。</string>
-    <string name="insp_save">保存年检</string>
     <string name="insp_task_locked">年检记录保留此项目，以便留在“文档”中的年检历史里。</string>
     <plurals name="insp_every_years">
         <item quantity="other">每 %1$d 年</item>

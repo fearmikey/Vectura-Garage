@@ -104,7 +104,6 @@
     <string name="custom_doc_notes_placeholder">Компания, покрытие, телефон…</string>
     <string name="custom_doc_replace_attachment">Заменить фото / PDF</string>
     <string name="custom_doc_attach">Прикрепить фото / PDF</string>
-    <string name="custom_doc_save">Сохранить документ</string>
     <string name="custom_doc_delete">Удалить документ</string>
     <string name="custom_doc_delete_title">Удалить «%1$s»?</string>
     <string name="custom_doc_delete_message">Документ и вложение будут удалены без возможности восстановления.</string>
@@ -125,7 +124,6 @@
     <string name="recurring_cost_end_before_start">Последний платёж не может быть раньше первого.</string>
     <string name="recurring_cost_clear_end">Очистить последний платёж</string>
     <string name="recurring_cost_select_date">Выбрать дату</string>
-    <string name="recurring_cost_save">Сохранить регулярный расход</string>
     <string name="recurring_cost_delete">Удалить регулярный расход</string>
     <string name="recurring_cost_delete_message">Он больше не будет учитываться в стоимости владения.</string>
     <string name="recurring_cost_amount">Сумма</string>

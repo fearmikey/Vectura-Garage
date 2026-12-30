@@ -347,7 +347,6 @@
     <string name="license_notes_placeholder">Klasse B, Anhänger, Schlüsselzahlen…</string>
     <string name="license_front_photo">Vorderseite</string>
     <string name="license_back_photo">Rückseite</string>
-    <string name="license_save">Führerschein speichern</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">Noch keine Kosten erfasst.\nFügen Sie Wartungen oder Tankvorgänge hinzu, um die Gesamtkosten zu verfolgen.</string>
@@ -385,7 +384,6 @@
     <string name="fuel_est_range_soc">Geschätzte Reichweite bei 100%% (%1$s)</string>
     <string name="fuel_est_range_end">Geschätzte Reichweite bei Ladeende</string>
     <string name="fuel_auto_calculate">Automatisch berechnen</string>
-    <string name="fuel_save_charging">Ladevorgang speichern</string>
     <string name="fuel_delete_fillup_title">Tankbeurt löschen?</string>
     <string name="fuel_delete_fillup_named">Tankvorgang vom %1$s (%2$s) löschen?</string>
     <string name="fuel_fillup_deleted_snackbar">Tankvorgang vom %1$s gelöscht</string>
@@ -475,8 +473,6 @@
     <string name="specs_plant_city">Werk (Stadt)</string>
     <string name="specs_plant_state">Werk (Bundesland/Region)</string>
     <string name="specs_plant_country">Werk (Land)</string>
-    <string name="specs_save">Speichern</string>
-    <string name="specs_cancel">Abbrechen</string>
     <string name="specs_edit_hint">Lassen Sie ein Feld leer, um es auszublenden.</string>
     <string name="specs_group_engine">Motor &amp; Antrieb</string>
     <string name="specs_group_weights">Gewichte &amp; Anhängelast</string>
@@ -536,7 +532,6 @@
     <string name="mods_cost_label">Kosten (Optional)</string>
     <string name="mods_part_number_label">Teilenummer</string>
     <string name="mods_url_label">Produktlink / URL (Optional)</string>
-    <string name="mods_save_btn">Umbau speichern</string>
     <string name="mods_delete_btn">Umbau löschen</string>
     <string name="mods_delete_confirm_title">Umbau löschen?</string>
     <string name="mods_delete_confirm_msg">Möchten Sie \'%1$s\' wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.</string>

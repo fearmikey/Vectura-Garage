@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">Keuringsrapport bijvoegen</string>
     <string name="insp_history">Geschiedenis</string>
     <string name="insp_history_empty">Eerdere keuringen verschijnen hier. Elke keuring staat ook in de tijdlijn.</string>
-    <string name="insp_save">Keuring opslaan</string>
     <string name="insp_task_locked">Keuringen houden deze taak, zodat ze in de keuringsgeschiedenis bij Documenten blijven.</string>
     <plurals name="insp_every_years">
         <item quantity="one">Elke %1$d jaar</item>
