@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tire pressure check and its measured pressures (discussion #188) -->
+<resources>
+    <string name="task_tire_pressure_check">胎压检查</string>
+    <string name="tire_pressure_label">胎压</string>
+    <string name="tire_pressure_front_label">前轮</string>
+    <string name="tire_pressure_rear_label">后轮</string>
+    <string name="tire_pressure_target">目标：%1$s</string>
+    <string name="tire_pressure_front_value">前轮 %1$s</string>
+    <string name="tire_pressure_rear_value">后轮 %1$s</string>
+</resources>

@@ -30,7 +30,11 @@ object MaintenanceScheduleEngine {
         upcomingWindowMiles: Int = DEFAULT_UPCOMING_WINDOW_MILES,
         upcomingWindowDays: Int = DEFAULT_UPCOMING_WINDOW_DAYS,
     ): List<MaintenanceSuggestion> {
-        val builtInMatching = MaintenanceScheduleRules.rules.filter { it.matches(vehicle, isPureEv) }
+        // The user's own tire pressure rule (a preset's, say) replaces the built-in check (discussion #188).
+        val hasOwnPressureRule = customRules.any { TirePressureCheck.isCoveredBy(it.taskName) }
+        val builtInMatching = MaintenanceScheduleRules.rules.filter {
+            it.matches(vehicle, isPureEv) && !(hasOwnPressureRule && TirePressureCheck.isTask(it.taskName))
+        }
         val ignoredKeys = ignoredTaskNames.map { CustomTaskNames.key(it) }.toSet()
         val builtInKeys = builtInMatching.map { CustomTaskNames.key(it.taskName) }.toSet()
         val applicableRules = (builtInMatching + customRules)
@@ -260,6 +264,10 @@ object MaintenanceScheduleEngine {
         val cleanTask = taskName.trim().lowercase()
         if (cleanDesc.isEmpty()) return false
 
+        // Checked before the name match below, where a plain "tire" is part of "tire pressure check".
+        if (TirePressureCheck.isTask(cleanTask) && !cleanDesc.contains("pressure")) return false
+        if (cleanTask.contains("tire replacement") && TirePressureCheck.isPressureOnly(cleanDesc)) return false
+
         if (cleanDesc.contains(cleanTask) || cleanTask.contains(cleanDesc)) {
             return true
         }
@@ -290,6 +298,7 @@ object MaintenanceScheduleEngine {
             taskNameLower.contains("rotation and balance") -> listOf("rotat", "balanc")
             taskNameLower.contains("rotation") -> listOf("rotat")
             taskNameLower.contains("tire replacement") -> listOf("tire")
+            TirePressureCheck.isTask(taskNameLower) -> listOf("pressure")
             taskNameLower.contains("rust") -> listOf("rust")
             taskNameLower.contains("paint") -> listOf("paint")
             taskNameLower.contains("sprocket") -> listOf("sprocket")

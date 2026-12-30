@@ -1,5 +1,6 @@
 package com.fearmikey.garage.ui.maintenance.export
 
+import com.fearmikey.garage.ui.maintenance.tirePressureSummary
 import com.fearmikey.garage.ui.util.formatMoney
 import android.content.Context
 import android.graphics.BitmapFactory
@@ -898,9 +899,11 @@ internal suspend fun generatePdf(
         val withAttachments = if (attachments.isEmpty()) text else "$text · $attachments"
         // Who did the work (discussion #131), after the attachment count.
         val withShop = record.shop.trim().takeIf { it.isNotEmpty() }?.let { "$withAttachments · ${str(R.string.pdf_shop, it)}" } ?: withAttachments
+        // Pressures measured in a tire pressure check (discussion #188).
+        val withPressures = record.tirePressureSummary(context.resources, unitSystem)?.let { "$withShop · $it" } ?: withShop
         // Markdown notes as plain text on their own line, capped so one entry can't outgrow a page.
         val notes = markdownToPlainText(record.notes, maxLength = PDF_NOTES_MAX_LENGTH)
-        return if (notes.isEmpty()) withShop else "$withShop\n$notes"
+        return if (notes.isEmpty()) withPressures else "$withPressures\n$notes"
     }
     val noSummary = str(R.string.pdf_no_summary)
     fun odometerHeader(): String = if (unitSystem == UnitSystem.METRIC) {

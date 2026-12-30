@@ -321,12 +321,30 @@ val MIGRATION_51_52: Migration = object : Migration(51, 52) {
     }
 }
 
+/** Statements of [MIGRATION_52_53], kept separate so JVM tests can run them on desktop SQLite. */
+internal val MIGRATION_52_53_STATEMENTS: List<String> = listOf(
+    "ALTER TABLE `maintenance_records` ADD COLUMN `tirePressureFront` TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE `maintenance_records` ADD COLUMN `tirePressureRear` TEXT NOT NULL DEFAULT ''",
+    "UPDATE `sync_state` SET v = '0' WHERE k = 'cursor'",
+)
+
+/**
+ * maintenance_records gets the front and rear pressures measured in a tire pressure check (discussion
+ * #188). Existing rows (and old backups) get none. The sync triggers are row-level, so they need no
+ * change. The sync cursor goes back to the start for the same reason as in [MIGRATION_50_51].
+ */
+val MIGRATION_52_53: Migration = object : Migration(52, 53) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_52_53_STATEMENTS.forEach(db::execSQL)
+    }
+}
+
 /** Register these on every [GarageDatabase] builder (app, tests). */
 val ALL_MANUAL_MIGRATIONS: Array<Migration> =
     arrayOf(
         MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44,
         MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50,
-        MIGRATION_50_51, MIGRATION_51_52,
+        MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53,
     )
 
 /**

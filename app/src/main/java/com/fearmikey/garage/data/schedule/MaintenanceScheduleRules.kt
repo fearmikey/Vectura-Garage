@@ -57,6 +57,12 @@ object MaintenanceScheduleRules {
             intervalMonths = 6,
             vehicleTypes = CAR_ONLY,
         ),
+        // Time only: tires lose air whether or not the vehicle is driven (discussion #188).
+        MaintenanceRule(
+            taskName = TirePressureCheck.TASK_NAME,
+            category = MaintenanceCategory.TIRES,
+            intervalMonths = 1,
+        ),
         MaintenanceRule(
             taskName = "Brake fluid flush",
             category = MaintenanceCategory.FLUIDS,
