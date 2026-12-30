@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Meldet, wenn eine Synchronisierung oder Sicherung im Hintergrund deinen Server nicht erreicht.</string>
     <string name="local_network_notification_title">Kein Zugriff auf das lokale Netzwerk</string>
     <string name="local_network_notification_text">%1$s kann %2$s nicht erreichen. Tippe hier, um in den Android-Einstellungen „Geräte in der Nähe“ zu erlauben.</string>
+    <string name="local_network_notification_text_open_app">%1$s kann %2$s nicht erreichen. Tippe hier, um Vectura Garage zu öffnen und den Zugriff einzuschalten.</string>
     <string name="local_network_feature_sync">Vectura Garage Server-Synchronisierung</string>
     <string name="local_network_feature_webdav">WebDAV-Sicherung</string>
     <string name="local_network_feature_lubelogger">LubeLogger-Synchronisierung</string>

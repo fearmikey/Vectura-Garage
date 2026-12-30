@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Informuje, gdy synchronizacja lub kopia zapasowa w tle nie może połączyć się z Twoim serwerem.</string>
     <string name="local_network_notification_title">Brak dostępu do sieci lokalnej</string>
     <string name="local_network_notification_text">%1$s nie może połączyć się z %2$s. Kliknij, aby zezwolić na Urządzenia w pobliżu w ustawieniach Androida.</string>
+    <string name="local_network_notification_text_open_app">%1$s nie może połączyć się z %2$s. Kliknij, aby otworzyć Vectura Garage i włączyć dostęp.</string>
     <string name="local_network_feature_sync">Synchronizacja z Vectura Garage Server</string>
     <string name="local_network_feature_webdav">Kopia zapasowa WebDAV</string>
     <string name="local_network_feature_lubelogger">Synchronizacja z LubeLogger</string>

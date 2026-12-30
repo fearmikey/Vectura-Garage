@@ -494,6 +494,13 @@ mapped to the same message for a local host, or gets a "if this server is on you
 channel "Sync and backup problems", tap opens the app's Android settings). It isn't repeated every 15 minutes: it is posted
 again only after a successful run of that feature, and granting the permission in the app clears the notices.
 
+**Nearby devices already allowed, permission still missing.** Someone who allowed Bluetooth before the update that added
+`ACCESS_LOCAL_NETWORK` has the group allowed but not this permission: Android doesn't add it on update, only when the app
+requests it (then without a prompt). Settings shows Nearby devices as allowed, so there is nothing to switch on.
+`LocalNetworkAccess.missingFromAllowedGroup` detects it, `LocalNetworkGroupRepair` (MainActivity, after setup) requests the
+permission when the app comes to the front, once per activity, then clears the notices and syncs. A worker can't request
+permissions, so until the app is opened the notification says to open it instead of leading to settings.
+
 Rejected: going back to targetSdk 36 (option C, temporary per Google), asking only at the point of use (option B, no
 setup guide card), and the NsdManager system picker (it only covers mDNS discovery; users type addresses or scan QR codes).
 

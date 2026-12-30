@@ -10,6 +10,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -56,6 +58,35 @@ class LocalNetworkPrompt {
     fun dismiss() {
         retry = null
         _request.value = null
+    }
+}
+
+/**
+ * Turns the permission on when Nearby devices is already allowed but an app update left this one
+ * out ([LocalNetworkAccess.missingFromAllowedGroup]). Android grants it without showing a prompt.
+ * Tried once per activity: the request itself pauses and resumes it.
+ */
+@Composable
+fun LocalNetworkGroupRepair(onRepaired: () -> Unit) {
+    val context = LocalContext.current
+    val currentOnRepaired by rememberUpdatedState(onRepaired)
+    var tried by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            LocalNetworkNotifier(context.applicationContext).clearAll()
+            currentOnRepaired()
+        }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && !tried && LocalNetworkAccess.missingFromAllowedGroup(context)) {
+                tried = true
+                launcher.launch(LocalNetworkAccess.PERMISSION)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 }
 

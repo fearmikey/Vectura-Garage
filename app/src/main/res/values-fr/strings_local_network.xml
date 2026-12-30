@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Vous prévient quand une synchronisation ou une sauvegarde en arrière-plan ne peut pas joindre votre serveur.</string>
     <string name="local_network_notification_title">Accès au réseau local désactivé</string>
     <string name="local_network_notification_text">%1$s ne peut pas joindre %2$s. Touchez pour autoriser Appareils à proximité dans les paramètres Android.</string>
+    <string name="local_network_notification_text_open_app">%1$s ne peut pas joindre %2$s. Touchez pour ouvrir Vectura Garage et l\'activer.</string>
     <string name="local_network_feature_sync">Synchronisation Vectura Garage Server</string>
     <string name="local_network_feature_webdav">Sauvegarde WebDAV</string>
     <string name="local_network_feature_lubelogger">Synchronisation LubeLogger</string>

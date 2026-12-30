@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">当后台同步或备份无法连接到您的服务器时通知您。</string>
     <string name="local_network_notification_title">本地网络访问已关闭</string>
     <string name="local_network_notification_text">%1$s 无法连接到 %2$s。点按即可在 Android 设置中允许“附近的设备”。</string>
+    <string name="local_network_notification_text_open_app">%1$s 无法连接到 %2$s。点按即可打开 Vectura Garage 并开启访问。</string>
     <string name="local_network_feature_sync">Vectura Garage Server 同步</string>
     <string name="local_network_feature_webdav">WebDAV 备份</string>
     <string name="local_network_feature_lubelogger">LubeLogger 同步</string>
