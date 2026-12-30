@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Second fuel tank</string>
+    <string name="vehicle_second_tank_hint">For cars that run on two fuels, such as gasoline and LPG. Each tank gets its own fuel economy.</string>
+    <string name="vehicle_tank1_fuel">Fuel in the main tank</string>
+    <string name="vehicle_tank2_fuel">Fuel in the second tank</string>
+    <string name="tank_main">Main tank</string>
+    <string name="tank_second">Second tank</string>
+    <string name="tank_fuel_gasoline">Gasoline</string>
+    <string name="tank_fuel_lpg">LPG</string>
+    <string name="tank_fuel_cng">CNG</string>
+    <string name="fuel_tank_title">Tank</string>
+    <string name="fuel_tank_note">The app can\'t tell which fuel you were driving on. If you use both between fill-ups, each tank\'s economy looks better than it really is.</string>
+    <string name="fuel_cost_both">Fuel cost, both tanks</string>
+    <string name="import_preview_tanks">Existing fill-ups that get their tank: %1$d</string>
+    <string name="import_preview_second_tank">The file has two fuel tanks, so the vehicle\'s second tank will be turned on.</string>
+    <string name="import_done_tanks">Existing fill-ups that got their tank: %1$d.</string>
+</resources>

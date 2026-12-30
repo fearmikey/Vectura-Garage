@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">第二个油箱</string>
+    <string name="vehicle_second_tank_hint">适用于使用两种燃料的车辆，例如汽油和液化石油气。每个油箱单独计算油耗。</string>
+    <string name="vehicle_tank1_fuel">主油箱的燃料</string>
+    <string name="vehicle_tank2_fuel">第二个油箱的燃料</string>
+    <string name="tank_main">主油箱</string>
+    <string name="tank_second">第二个油箱</string>
+    <string name="tank_fuel_gasoline">汽油</string>
+    <string name="tank_fuel_lpg">LPG</string>
+    <string name="tank_fuel_cng">CNG</string>
+    <string name="fuel_tank_title">油箱</string>
+    <string name="fuel_tank_note">应用无法得知您行驶时用的是哪种燃料。如果两次加油之间两种都用，每个油箱的油耗会显得比实际更好。</string>
+    <string name="fuel_cost_both">燃料费用（两个油箱）</string>
+    <string name="import_preview_tanks">将补充油箱信息的现有加油记录：%1$d</string>
+    <string name="import_preview_second_tank">文件中有两个油箱，因此将为该车辆开启第二个油箱。</string>
+    <string name="import_done_tanks">已补充油箱信息的现有加油记录：%1$d。</string>
+</resources>

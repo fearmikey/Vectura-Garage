@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Segundo depósito de combustible</string>
+    <string name="vehicle_second_tank_hint">Para coches con dos combustibles, como gasolina y GLP. Cada depósito tiene su propio consumo.</string>
+    <string name="vehicle_tank1_fuel">Combustible del depósito principal</string>
+    <string name="vehicle_tank2_fuel">Combustible del segundo depósito</string>
+    <string name="tank_main">Depósito principal</string>
+    <string name="tank_second">Segundo depósito</string>
+    <string name="tank_fuel_gasoline">Gasolina</string>
+    <string name="tank_fuel_lpg">GLP</string>
+    <string name="tank_fuel_cng">GNC</string>
+    <string name="fuel_tank_title">Depósito</string>
+    <string name="fuel_tank_note">La app no puede saber con qué combustible conducías. Si usas los dos entre repostajes, el consumo de cada depósito parece mejor de lo que es.</string>
+    <string name="fuel_cost_both">Coste de combustible, ambos depósitos</string>
+    <string name="import_preview_tanks">Repostajes existentes a los que se añade el depósito: %1$d</string>
+    <string name="import_preview_second_tank">El archivo tiene dos depósitos, así que se activará el segundo depósito del vehículo.</string>
+    <string name="import_done_tanks">Repostajes existentes con el depósito añadido: %1$d.</string>
+</resources>

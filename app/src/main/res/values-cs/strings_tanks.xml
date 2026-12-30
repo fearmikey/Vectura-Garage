@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Druhá palivová nádrž</string>
+    <string name="vehicle_second_tank_hint">Pro auta na dvě paliva, například benzín a LPG. Každá nádrž má vlastní spotřebu.</string>
+    <string name="vehicle_tank1_fuel">Palivo v hlavní nádrži</string>
+    <string name="vehicle_tank2_fuel">Palivo ve druhé nádrži</string>
+    <string name="tank_main">Hlavní nádrž</string>
+    <string name="tank_second">Druhá nádrž</string>
+    <string name="tank_fuel_gasoline">Benzín</string>
+    <string name="tank_fuel_lpg">LPG</string>
+    <string name="tank_fuel_cng">CNG</string>
+    <string name="fuel_tank_title">Nádrž</string>
+    <string name="fuel_tank_note">Aplikace nepozná, na které palivo jste jeli. Pokud mezi tankováními používáte obě, vychází spotřeba každé nádrže lépe, než jaká opravdu je.</string>
+    <string name="fuel_cost_both">Náklady na palivo, obě nádrže</string>
+    <string name="import_preview_tanks">Stávající tankování, ke kterým se doplní nádrž: %1$d</string>
+    <string name="import_preview_second_tank">Soubor obsahuje dvě palivové nádrže, proto se u vozidla zapne druhá nádrž.</string>
+    <string name="import_done_tanks">Stávající tankování s doplněnou nádrží: %1$d.</string>
+</resources>

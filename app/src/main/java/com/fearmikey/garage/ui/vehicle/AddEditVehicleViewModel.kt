@@ -50,6 +50,10 @@ data class AddEditVehicleUiState(
     val trim: String = "",
     val drivetrain: Drivetrain = Drivetrain.UNKNOWN,
     val fuelType: String = "",
+    /** Discussion #185: a second fuel tank, with TankFuel names (or empty) for the two tanks. */
+    val hasSecondTank: Boolean = false,
+    val tank1Fuel: String = "",
+    val tank2Fuel: String = "",
     val purchasedNew: Boolean = false,
     val purchasePrice: String = "",
     val purchaseDate: Long? = null,
@@ -155,6 +159,9 @@ class AddEditVehicleViewModel @Inject constructor(
                             trim = vehicle.trim,
                             drivetrain = vehicle.drivetrain,
                             fuelType = specs?.fuelType.orEmpty(),
+                            hasSecondTank = vehicle.hasSecondTank,
+                            tank1Fuel = vehicle.tank1Fuel,
+                            tank2Fuel = vehicle.tank2Fuel,
                             purchasedNew = vehicle.purchasedNew,
                             purchasePrice = purchasePriceString,
                             purchaseDate = purchaseDate,
@@ -275,6 +282,13 @@ class AddEditVehicleViewModel @Inject constructor(
     }
     fun onDrivetrainChanged(drivetrain: Drivetrain) = _uiState.update { it.copy(drivetrain = drivetrain) }
     fun onFuelTypeChanged(fuelType: String) = _uiState.update { it.copy(fuelType = fuelType) }
+    /** Turning it off keeps the fuels, so turning it on again brings them back. */
+    fun onSecondTankChanged(enabled: Boolean) = _uiState.update {
+        val main = if (enabled) it.tank1Fuel.ifEmpty { VehicleFormRules.tankFuelFor(it.fuelType) } else it.tank1Fuel
+        it.copy(hasSecondTank = enabled, tank1Fuel = main)
+    }
+    fun onTank1FuelChanged(fuel: String) = _uiState.update { it.copy(tank1Fuel = fuel) }
+    fun onTank2FuelChanged(fuel: String) = _uiState.update { it.copy(tank2Fuel = fuel) }
     fun onPurchasedNewChanged(isNew: Boolean) = _uiState.update { it.copy(purchasedNew = isNew) }
     fun onPurchasePriceChanged(price: String) {
         val filtered = price.filter { c -> c.isDigit() || c == '.' || c == ',' }
@@ -418,6 +432,9 @@ class AddEditVehicleViewModel @Inject constructor(
                         themeColor = state.themeColor,
                         hiddenTabs = hiddenTabs,
                         batteryVoltageTable = batteryVoltageTable,
+                        hasSecondTank = state.hasSecondTank,
+                        tank1Fuel = state.tank1Fuel,
+                        tank2Fuel = state.tank2Fuel,
                     ),
                 )
                 val targetVehicleId = if (isEditing) vehicleId else newOrUpdatedId

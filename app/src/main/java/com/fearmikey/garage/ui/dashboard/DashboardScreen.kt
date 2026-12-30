@@ -294,6 +294,8 @@ private fun DashboardContent(
                                         unitSystem = unitSystem,
                                         economyUnit = economyUnit,
                                         avgMpg = item.avgMpg,
+                                        tankAverages = item.tankAverages,
+                                        chartTank = item.chartTank,
                                         fuelEntries = if (showFuelTrendGraph) item.fuelEntries else emptyList(),
                                         overdueReminderCount = item.overdueReminderCount,
                                         upcomingReminderCount = item.upcomingReminderCount,

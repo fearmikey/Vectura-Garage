@@ -58,6 +58,19 @@ data class Vehicle(
     /** Last local change, epoch ms; stamped by database triggers (see SyncSchema). */
     @ColumnInfo(defaultValue = "0")
     val updatedAt: Long = 0,
+    /**
+     * The vehicle has a second fuel tank, e.g. gasoline and LPG (discussion #185, schema v52). Fill-ups
+     * then have a tank ([FuelRecord.tank]) and economy is worked out per tank. Turning it off keeps
+     * the stored tanks and fuels.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val hasSecondTank: Boolean = false,
+    /** Fuel of the main tank: a [TankFuel] name, or empty when not set. */
+    @ColumnInfo(defaultValue = "")
+    val tank1Fuel: String = "",
+    /** Fuel of the second tank: a [TankFuel] name, or empty when not set. */
+    @ColumnInfo(defaultValue = "")
+    val tank2Fuel: String = "",
 ) {
     val isMotorcycle: Boolean
         get() = vehicleType == VehicleType.MOTORCYCLE

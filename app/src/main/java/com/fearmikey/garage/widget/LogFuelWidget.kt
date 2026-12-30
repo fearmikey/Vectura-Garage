@@ -55,11 +55,12 @@ private fun LogFuelWidgetContent(snapshot: WidgetSnapshot) {
         kind = WidgetKind.FUEL,
         action = WidgetAction.FUEL,
         value = fuel?.lastEconomy,
-        caption = context.getString(R.string.widget_last_tank),
+        caption = listOfNotNull(context.getString(R.string.widget_last_tank), fuel?.lastTankName).joinToString(" · "),
         emptyText = fuel?.lastFillUp
             ?.let { context.getString(if (fuel.lastIsCharge) R.string.widget_last_charge else R.string.widget_last_fill_up, it) }
             ?: context.getString(R.string.widget_no_fill_ups),
         buttonLabel = R.string.widget_log_fuel,
+        valueName = fuel?.lastTankName,
     ) {
         fuel?.averageEconomy?.let { WidgetSecondaryText(context.getString(R.string.widget_average, it), maxLines = if (narrow) 2 else 1) }
         // Without an economy value the last fill-up is already the headline text; narrow widgets

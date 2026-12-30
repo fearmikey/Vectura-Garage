@@ -596,3 +596,33 @@ and the vehicle form carries over the stored one when it saves. LubeLogger has n
 of bars either, since they aren't evenly spaced.
 
 Rejected: saving the voltages as well (option B), and declining (option C).
+
+## D23. A second fuel tank (discussion #185)
+
+**What.** A vehicle can have a second fuel tank, off by default. The tank is per fill-up, the fuels name the tanks. The reporter's
+car runs on gasoline and LPG, and one chain of fill-ups gave a mixed figure that is right for neither.
+
+**Contract** (the same text is in Vectura Garage Server's docs/SYNC-DESIGN.md, "Second fuel tank"). MIGRATION_51_52 adds
+`vehicles.hasSecondTank` (`INTEGER NOT NULL DEFAULT 0`), `vehicles.tank1Fuel` and `tank2Fuel` (`TEXT NOT NULL DEFAULT ''`, a `TankFuel`
+name or empty) and `fuel_records.tank` (`INTEGER NOT NULL DEFAULT 0`: 1 main, 2 second, 0 not recorded = main). While the switch is
+off, stored tanks and fuels are ignored but kept, and every result is the same as before.
+
+**Economy.** `FuelEconomyCalculator.entriesFor(records, hasSecondTank)` runs one full-to-full chain per tank. An odometer gap is judged on
+the fill-ups of both tanks (`TankEconomy.odometerGaps`), because thousands of miles between two gasoline fill-ups are normal while
+driving on LPG. The two economy figures are never averaged: `averageMpg` is null for such a vehicle, it's left out of the
+fleet average, and the vehicle card, chart and widget name the tank. The chart has no cost per distance for one tank, since that leaves out the other fuel;
+`TankEconomy.costPerMile` is the cost of both together. The "fill-up missing?" hint is off, because a high figure usually
+means driving on the other fuel.
+
+**Accuracy.** Nothing records which fuel was burned, so a tank's miles include those driven on the other one. The Fuel tab says so. The
+app doesn't guess.
+
+**Import.** Fuelio's log has `TankNumber` on every row and the vehicle has `TankCount`, `Tank1Type` and `Tank2Type` (100 gasoline, 200
+diesel, 300 ethanol, 400 LPG, 500 CNG). `TankNumber` is 1 for one-tank vehicles too, so tanks are only read when the file has two.
+A row that matches an existing fill-up fills in its tank only when that is 0. So 0 stays distinct from 1: a tank picked in the app or read from a
+file is never overwritten.
+
+**Sync.** Ordinary fields, as in D22, with the same cursor reset. LubeLogger gets the tank as the extra field "Garage Tank", only when it's
+recorded; a record that comes back without it keeps the local one. The switch and fuels aren't sent there.
+
+Rejected: splitting economy by fuel grade (option B), since grades of one fuel would split too, and declining (option C).
