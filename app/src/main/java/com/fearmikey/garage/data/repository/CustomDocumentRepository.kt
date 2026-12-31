@@ -9,7 +9,6 @@ import com.fearmikey.garage.data.local.entity.CustomDocument
 import com.fearmikey.garage.data.local.entity.LubeLoggerPendingDelete
 import com.fearmikey.garage.data.local.entity.LubeLoggerRecordType
 import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 import javax.inject.Inject
@@ -40,18 +39,7 @@ class CustomDocumentRepository @Inject constructor(
         newPickedFiles: List<Uri> = emptyList(),
         removedAttachments: List<MaintenanceAttachment> = emptyList(),
     ): Long {
-        val added = newPickedFiles.mapNotNull { uri ->
-            try {
-                MaintenanceAttachment(
-                    filename = imageStorageManager.copyPickedFileToInternalStorage(uri),
-                    name = imageStorageManager.displayNameOf(uri),
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-        }
+        val added = imageStorageManager.copyAsAttachments(newPickedFiles)
         val finalDocument = if (added.isEmpty()) document else document.copy(attachments = document.attachments + added)
         val id = dao.upsert(finalDocument)
         val kept = finalDocument.attachments.map { it.filename }.toSet()

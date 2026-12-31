@@ -11,7 +11,7 @@ Vectura Garage ("we", "our", or "us") is committed to protecting your privacy. T
 Vectura Garage is designed as an offline-first, privacy-respecting application. All data you enter into the application—including vehicle details, maintenance logs, fuel records, and any other personal information—is stored locally on your device using a local SQLite database (Room).
 
 ### Camera Permission
-The app requests access to your device's camera strictly for the purpose of scanning Vehicle Identification Numbers (VINs) and taking photos of your vehicles. All image processing (such as text recognition for VIN scanning) is performed on-device. Images and extracted text are stored locally on your device and are never transmitted to any external servers.
+The app requests access to your device's camera strictly for the purpose of scanning Vehicle Identification Numbers (VINs) and taking photos you add yourself, such as your vehicles and fuel receipts. All image processing (such as text recognition for VIN scanning) is performed on-device. Images and extracted text are stored locally on your device and are never transmitted to any external servers.
 
 ### Network Access
 The app requires network access for the following specific, limited purposes:

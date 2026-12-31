@@ -7,7 +7,9 @@ import android.graphics.Matrix
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.exifinterface.media.ExifInterface
+import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -102,6 +104,20 @@ open class ImageStorageManager @Inject constructor(
             filename
         } else {
             copyPickedImageToInternalStorage(pickedUri)
+        }
+    }
+
+    /**
+     * Copies [pickedFiles] (images or PDFs) into app storage as attachments. A file that can't be
+     * read (revoked grant, undecodable image) is skipped.
+     */
+    suspend fun copyAsAttachments(pickedFiles: List<Uri>): List<MaintenanceAttachment> = pickedFiles.mapNotNull { uri ->
+        try {
+            MaintenanceAttachment(filename = copyPickedFileToInternalStorage(uri), name = displayNameOf(uri))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
         }
     }
 

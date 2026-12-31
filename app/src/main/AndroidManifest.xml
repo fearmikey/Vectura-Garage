@@ -44,6 +44,10 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <!-- "Take photo" is only offered when there is a camera app. -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
     </queries>
 
     <!-- dataExtractionRules, enableOnBackInvokedCallback and localeConfig are read on Android 12/13+

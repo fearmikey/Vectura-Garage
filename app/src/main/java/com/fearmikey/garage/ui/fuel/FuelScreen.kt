@@ -1,6 +1,10 @@
 package com.fearmikey.garage.ui.fuel
 
+import java.io.File
 import java.util.Locale
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +79,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -88,6 +93,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fearmikey.garage.data.fuel.BatteryHealthPoint
@@ -104,8 +110,10 @@ import com.fearmikey.garage.data.local.entity.FuelTank
 import com.fearmikey.garage.data.fuel.TankEconomy
 import com.fearmikey.garage.data.fuel.TankStats
 import com.fearmikey.garage.data.local.entity.FuelRecord
+import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
 import com.fearmikey.garage.data.local.entity.OdometerSource
 import com.fearmikey.garage.service.TripTrackingService
+import com.fearmikey.garage.ui.components.CapturedPhotos
 import com.fearmikey.garage.ui.components.EmptyState
 import com.fearmikey.garage.ui.components.TrendChart
 import com.fearmikey.garage.ui.components.OdometerConflictDialog
@@ -113,7 +121,11 @@ import com.fearmikey.garage.ui.components.OdometerConflictHint
 import com.fearmikey.garage.ui.components.OdometerReadings
 import com.fearmikey.garage.ui.components.TrendFooter
 import com.fearmikey.garage.ui.components.TrendPoint
+import com.fearmikey.garage.ui.components.rememberTakePhoto
 import com.fearmikey.garage.ui.components.verticalScrollbar
+import com.fearmikey.garage.ui.maintenance.ATTACHMENT_PICKER_TYPES
+import com.fearmikey.garage.ui.maintenance.MaintenanceAttachmentChips
+import com.fearmikey.garage.ui.maintenance.MaintenanceAttachmentsEditor
 import com.fearmikey.garage.ui.theme.FuelBestContainerDark
 import com.fearmikey.garage.ui.theme.FuelBestContainerLight
 import com.fearmikey.garage.ui.theme.FuelBestOnContainerDark
@@ -157,7 +169,10 @@ fun FuelScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showAddFuelSheet by rememberSaveable { mutableStateOf(false) }
     var showAddChargingSheet by rememberSaveable { mutableStateOf(false) }
-    var editingFuelRecord by remember { mutableStateOf<FuelRecord?>(null) }
+    // Taking a receipt photo in landscape recreates the screen, so the open form is found again by id. The
+    // record itself is read once, when the form opens, and not swapped for a newer one underneath it.
+    var editingFuelId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val editingFuelRecord = remember(editingFuelId, uiState.isLoaded) { uiState.records.firstOrNull { it.id == editingFuelId } }
     var editingChargingRecord by remember { mutableStateOf<ChargingRecord?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     // Deletes with Undo (A11): the row disappears at once and is deleted when the snackbar goes.
@@ -204,9 +219,10 @@ fun FuelScreen(
         onDeleteChargingRecord = { record ->
             undoChargingDelete.request(record, chargingDeleted.format(record.date.toDisplayDate()), undoLabel)
         },
-        onEditFuelRecord = { editingFuelRecord = it },
+        onEditFuelRecord = { editingFuelId = it.id },
         onEditChargingRecord = { editingChargingRecord = it },
-        onMarkMissed = viewModel::markMissedFuelUp,
+        onMarkMissed = { viewModel.markMissedFuelUp(it) },
+        receiptFileProvider = viewModel::receiptFileFor,
     )
 
     editingFuelRecord?.let { record ->
@@ -221,10 +237,11 @@ fun FuelScreen(
                 onTripDistanceModeChange = viewModel::setFuelTripDistanceMode,
                 gpsOdometer = { date -> viewModel.gpsOdometerState(uiState, date, record.id, tripRecording) },
                 tankFuels = uiState.tankFuels.takeIf { uiState.hasSecondTank },
-                onDismiss = { editingFuelRecord = null },
-                onSave = { updated ->
-                    viewModel.saveRecord(updated)
-                    editingFuelRecord = null
+                receiptFileProvider = viewModel::receiptFileFor,
+                onDismiss = { editingFuelId = null },
+                onSave = { updated, pickedFiles, removedAttachments ->
+                    viewModel.saveRecord(updated, pickedFiles, removedAttachments)
+                    editingFuelId = null
                 },
             )
         }
@@ -249,7 +266,7 @@ fun FuelScreen(
         }
     }
 
-    if (showAddFuelSheet) {
+    if (showAddFuelSheet && uiState.isLoaded) {
         AddEditFuelRecordSheet(
             // Most people buy the same grade every time, so pre-select the last one used.
             defaultFuelGrade = uiState.records.maxByOrNull { it.date }?.fuelGrade,
@@ -266,8 +283,8 @@ fun FuelScreen(
             onTripDistanceModeChange = viewModel::setFuelTripDistanceMode,
             gpsOdometer = { date -> viewModel.gpsOdometerState(uiState, date, null, tripRecording) },
             onDismiss = { showAddFuelSheet = false },
-            onSave = { record ->
-                viewModel.saveRecord(record)
+            onSave = { record, pickedFiles, _ ->
+                viewModel.saveRecord(record, pickedFiles)
                 showAddFuelSheet = false
             },
         )
@@ -303,6 +320,7 @@ private fun FuelContent(
     onEditFuelRecord: (FuelRecord) -> Unit = {},
     onEditChargingRecord: (ChargingRecord) -> Unit = {},
     onMarkMissed: (FuelRecord) -> Unit = {},
+    receiptFileProvider: (String) -> File? = { null },
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     // 0 = Charging, 1 = Fuel
@@ -476,6 +494,7 @@ private fun FuelContent(
                                 tankName = if (uiState.hasSecondTank) tankLabel(record.tank, uiState.tankFuels) else null,
                                 onEdit = { onEditFuelRecord(record) },
                                 onDelete = { onDeleteRecord(record) },
+                                receiptFileProvider = receiptFileProvider,
                             )
                         }
                     }
@@ -1391,6 +1410,7 @@ private fun FuelRecordRow(
     segmentCostPerMile: Double? = null,
     /** Odometer of the fill-up before this one. */
     previousMileage: Double? = null,
+    receiptFileProvider: (String) -> File? = { null },
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -1527,6 +1547,13 @@ private fun FuelRecordRow(
                 if (isLikelyMissed && !record.missedFuelUp) {
                     LikelyMissedHint(onMarkMissed = onMarkMissed)
                 }
+                if (record.attachments.isNotEmpty()) {
+                    MaintenanceAttachmentChips(
+                        attachments = record.attachments,
+                        fileProvider = receiptFileProvider,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
             }
             IconButton(onClick = { showDeleteDialog = true }) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.fuel_cd_delete_fillup))
@@ -1565,7 +1592,7 @@ internal fun canSaveFuelRecord(mileage: String, volume: String, totalCost: Strin
 @Composable
 internal fun AddEditFuelRecordSheet(
     onDismiss: () -> Unit,
-    onSave: (FuelRecord) -> Unit,
+    onSave: (record: FuelRecord, pickedFiles: List<Uri>, removedAttachments: List<MaintenanceAttachment>) -> Unit,
     initial: FuelRecord? = null,
     unitSystem: UnitSystem = UnitSystem.IMPERIAL,
     currencySymbol: String = "$",
@@ -1586,16 +1613,17 @@ internal fun AddEditFuelRecordSheet(
     defaultTank: Int = FuelTank.MAIN,
     /** Grade last used in a tank, to pre-select when a new fill-up switches to it. */
     defaultGradeForTank: (tank: Int) -> String? = { null },
+    receiptFileProvider: (String) -> File? = { null },
 ) {
     // Decimal separator of the app language, for the trip distance field.
     val locale = LocalConfiguration.current.locales[0]
-    var mileage by remember {
+    var mileage by rememberSaveable {
         mutableStateOf(
             initial?.let { UnitConverter.displayDistanceValue(it.mileage, unitSystem).toString() }.orEmpty()
         )
     }
     val editingReading = initial?.let { OdometerReading(it.date, it.mileage, fuelRecordId = it.id) }
-    var isTripMode by remember { mutableStateOf(tripDistanceMode) }
+    var isTripMode by rememberSaveable { mutableStateOf(tripDistanceMode) }
     // Editing in trip mode starts from the distance this record already covers since its base reading.
     val initialTripBase = remember {
         initial?.let { tripBaseMileage(odometerReadings, it.date, editingReading, initialMileage = initialMileage) }
@@ -1603,18 +1631,18 @@ internal fun AddEditFuelRecordSheet(
     val initialTripDistance = remember {
         initial?.let { record -> initialTripBase?.let { tripDistanceInputText(record.mileage, it, unitSystem, locale) } }.orEmpty()
     }
-    var tripDistance by remember { mutableStateOf(initialTripDistance) }
-    var gallons by remember {
+    var tripDistance by rememberSaveable { mutableStateOf(initialTripDistance) }
+    var gallons by rememberSaveable {
         mutableStateOf(
             initial?.let { UnitConverter.volumeInputText(it.gallons, unitSystem) }.orEmpty()
         )
     }
-    var totalCost by remember { mutableStateOf(initial?.totalCost.toMoneyInputText()) }
-    var isFullTank by remember { mutableStateOf(initial?.isFullTank ?: true) }
-    var missedFuelUp by remember { mutableStateOf(initial?.missedFuelUp ?: false) }
-    var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
+    var totalCost by rememberSaveable { mutableStateOf(initial?.totalCost.toMoneyInputText()) }
+    var isFullTank by rememberSaveable { mutableStateOf(initial?.isFullTank ?: true) }
+    var missedFuelUp by rememberSaveable { mutableStateOf(initial?.missedFuelUp ?: false) }
+    var notes by rememberSaveable { mutableStateOf(initial?.notes.orEmpty()) }
     // Stays as stored until another tank is tapped, and while the vehicle has one tank.
-    var tank by remember {
+    var tank by rememberSaveable {
         mutableIntStateOf(initial?.tank ?: if (tankFuels != null) defaultTank else FuelTank.UNSET)
     }
     val startGrade = when {
@@ -1622,15 +1650,31 @@ internal fun AddEditFuelRecordSheet(
         tankFuels != null -> defaultGradeForTank(defaultTank)
         else -> defaultFuelGrade
     }
-    var selectedGrade by remember { mutableStateOf(FuelGrade.fromStored(startGrade)) }
-    var isCustomGrade by remember { mutableStateOf(!startGrade.isNullOrBlank() && (FuelGrade.fromStored(startGrade) == null)) }
-    var customGrade by remember { mutableStateOf(if (FuelGrade.fromStored(startGrade) == null) startGrade.orEmpty() else "") }
-    var date by remember { mutableLongStateOf(initial?.date ?: System.currentTimeMillis()) }
-    var showDatePicker by remember { mutableStateOf(false) }
+    var selectedGrade by rememberSaveable { mutableStateOf(FuelGrade.fromStored(startGrade)) }
+    var isCustomGrade by rememberSaveable { mutableStateOf(!startGrade.isNullOrBlank() && (FuelGrade.fromStored(startGrade) == null)) }
+    var customGrade by rememberSaveable { mutableStateOf(if (FuelGrade.fromStored(startGrade) == null) startGrade.orEmpty() else "") }
+    var date by rememberSaveable { mutableLongStateOf(initial?.date ?: System.currentTimeMillis()) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+
+    // Receipts (discussion #191). Uris and file names as text, so they are saved with the rest of the form.
+    val context = LocalContext.current
+    var pickedUris by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var removedFiles by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val pickedFiles = remember(pickedUris) { pickedUris.map { it.toUri() } }
+    val (removedAttachments, keptAttachments) = initial?.attachments.orEmpty().partition { it.filename in removedFiles }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) pickedUris = (pickedUris + uris.map(Uri::toString)).distinct()
+    }
+    val takePhoto = rememberTakePhoto { uri -> pickedUris = pickedUris + uri.toString() }
+    val dismiss = {
+        CapturedPhotos.discard(context, pickedFiles)
+        onDismiss()
+    }
 
     val formFields = listOf(mileage, tripDistance, gallons, totalCost, isFullTank, missedFuelUp, notes, selectedGrade, isCustomGrade, customGrade, date, tank)
-    val openedWith = remember { formFields }
-    val isDirty = formFields != openedWith
+        .mapTo(ArrayList()) { it.toString() }
+    val openedWith = rememberSaveable { formFields }
+    val isDirty = (formFields != openedWith) || pickedFiles.isNotEmpty() || removedAttachments.isNotEmpty()
 
     // The vehicle's initial mileage counts as a reading, so the first fill-up can use trip distance too.
     val tripBase = remember(odometerReadings, date, initialMileage) {
@@ -1679,7 +1723,7 @@ internal fun AddEditFuelRecordSheet(
             currentReading = gpsEstimate != null,
         )
     }
-    var showConflictConfirm by remember { mutableStateOf(false) }
+    var showConflictConfirm by rememberSaveable { mutableStateOf(false) }
 
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
@@ -1730,10 +1774,11 @@ internal fun AddEditFuelRecordSheet(
             else -> 0.0
         }
         saveIfChanged(
-            initial = initial?.takeIf { it.id != 0L },
+            // A new file is a change of its own: it joins the attachments when the record is stored.
+            initial = initial?.takeIf { (it.id != 0L) && pickedFiles.isEmpty() },
             normalize = { it.copy(uuid = "", updatedAt = 0L) },
-            onSave = onSave,
-            onUnchanged = onDismiss,
+            onSave = { onSave(it, pickedFiles, removedAttachments) },
+            onUnchanged = dismiss,
             edited = FuelRecord(
                 id = initial?.id ?: 0,
                 vehicleId = initial?.vehicleId ?: 0,
@@ -1756,6 +1801,8 @@ internal fun AddEditFuelRecordSheet(
                 notes = notes.trim(),
                 odometerSource = odometerSource,
                 tank = tank,
+                attachments = keptAttachments,
+                lubeLoggerFileLocations = initial?.lubeLoggerFileLocations.orEmpty(),
             ),
         )
     }
@@ -1776,7 +1823,7 @@ internal fun AddEditFuelRecordSheet(
     FormScreen(
         title = stringResource(if (initial != null) R.string.fuel_edit_fillup else R.string.fuel_log_fillup),
         isDirty = isDirty,
-        onDismiss = onDismiss,
+        onDismiss = dismiss,
         onSave = { if (odometerConflict != null) showConflictConfirm = true else saveRecord() },
         saveEnabled = canSave,
         // A disabled Save says why (issue #113: it used to grey out silently).
@@ -2061,6 +2108,19 @@ internal fun AddEditFuelRecordSheet(
             maxLines = 6,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth(),
+        )
+
+        MaintenanceAttachmentsEditor(
+            kept = keptAttachments,
+            picked = pickedFiles,
+            fileProvider = receiptFileProvider,
+            onPickFiles = { filePicker.launch(ATTACHMENT_PICKER_TYPES) },
+            onRemoveKept = { attachment -> removedFiles = removedFiles + attachment.filename },
+            onRemovePicked = { uri ->
+                CapturedPhotos.discard(context, listOf(uri))
+                pickedUris = pickedUris - uri.toString()
+            },
+            takePhoto = takePhoto,
         )
     }
 }

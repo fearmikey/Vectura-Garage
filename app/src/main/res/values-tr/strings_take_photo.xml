@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taking a photo with the phone's camera app (discussion #191) -->
+<resources>
+    <string name="photo_take">Fotoğraf çek</string>
+    <string name="photo_camera_denied">Kamera erişimi kapalı olduğundan kamera açılamıyor. Elinizdeki bir fotoğrafı veya PDF dosyasını yine de ekleyebilirsiniz.</string>
+    <string name="photo_camera_failed">Kamera uygulaması açılamadı.</string>
+</resources>

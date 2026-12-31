@@ -3,4 +3,6 @@
     <files-path name="files" path="." />
     <!-- Generated service history PDFs (ServiceHistoryActions), shared/opened by content uri. -->
     <cache-path name="reports" path="reports/" />
+    <!-- Photos taken for a form (CapturedPhotos), written by the phone's camera app. -->
+    <cache-path name="captured" path="captured/" />
 </paths>
