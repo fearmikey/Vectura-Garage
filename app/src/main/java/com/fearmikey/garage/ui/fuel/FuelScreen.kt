@@ -462,6 +462,8 @@ private fun FuelContent(
                             FuelRecordRow(
                                 record = record,
                                 segmentMpg = uiState.mpgByRecordId[record.id],
+                                segmentCostPerMile = uiState.costPerMileByRecordId[record.id],
+                                previousMileage = uiState.previousMileageByRecordId[record.id],
                                 isLikelyMissed = record.id in uiState.likelyMissedIds,
                                 onMarkMissed = { onMarkMissed(record) },
                                 gpsInterval = uiState.gps.intervals[record.id],
@@ -1385,6 +1387,10 @@ private fun FuelRecordRow(
     gpsEconomy: GpsEconomyEntry? = null,
     /** The tank that was filled, on a vehicle with two. */
     tankName: String? = null,
+    /** Fuel cost per mile of the segment [segmentMpg] is for. */
+    segmentCostPerMile: Double? = null,
+    /** Odometer of the fill-up before this one. */
+    previousMileage: Double? = null,
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -1455,6 +1461,9 @@ private fun FuelRecordRow(
                         color = MaterialTheme.colorScheme.tertiary,
                     )
                 }
+                val sincePrevious = previousMileage?.let {
+                    " · " + formatDistanceSincePrevious(it, record.mileage, unitSystem)
+                }.orEmpty()
                 Text(
                     if (record.isOdometerEstimated) {
                         // Issue #113 phase 2: a reading estimated from trips is marked wherever it's listed.
@@ -1465,7 +1474,7 @@ private fun FuelRecordRow(
                         )
                     } else {
                         "${record.date.toDisplayDate()} · ${UnitConverter.formatDistance(record.mileage, unitSystem)}"
-                    },
+                    } + sincePrevious,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1506,7 +1515,7 @@ private fun FuelRecordRow(
                         Text(
                             text = stringResource(
                                 R.string.fuel_since_full_tank,
-                                UnitConverter.formatFuelEconomy(mpg, economyUnit),
+                                formatSegmentFigures(mpg, segmentCostPerMile, unitSystem, economyUnit, currencySymbol),
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
