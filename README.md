@@ -1,10 +1,20 @@
-# Vectura Garage
+<h1 align="center"><img src="docs/readme/header.svg" width="100%" alt="Vectura Garage"></h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.9.0-blue.svg)](CHANGELOG.md)
-[![Android Min SDK](https://img.shields.io/badge/Min%20SDK-29-brightgreen.svg)](https://developer.android.com/about/versions/10)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4-purple.svg?logo=kotlin)](https://kotlinlang.org/)
-[![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material3-4285F4.svg?logo=android)](https://developer.android.com/jetpack/compose)
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.9.0-3D5AFE.svg?style=flat-square&labelColor=0D1024" alt="Version 1.9.0"></a>
+  <a href="https://f-droid.org/packages/com.fearmikey.garage/"><img src="https://img.shields.io/f-droid/v/com.fearmikey.garage.svg?style=flat-square&color=16A9D3&labelColor=0D1024" alt="F-Droid version"></a>
+  <img src="https://img.shields.io/badge/Android-10%2B-16A9D3?style=flat-square&labelColor=0D1024" alt="Android 10+">
+  <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.4-A43DF5?style=flat-square&labelColor=0D1024" alt="Kotlin 2.4"></a>
+  <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-A43DF5?style=flat-square&labelColor=0D1024" alt="Jetpack Compose Material 3"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3D5AFE?style=flat-square&labelColor=0D1024" alt="license MIT"></a>
+</p>
+
+<p align="center">
+  <a href="#instrument-cluster">Instrument cluster</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-vectura-garage-works">How it works</a> ·
+  <a href="#getting-started">Getting started</a>
+</p>
 
 **Vectura Garage** is a modern, privacy-focused, comprehensive vehicle management application for Android. Built using Clean Architecture and Jetpack Compose, Vectura Garage enables vehicle owners to track maintenance schedules, monitor fuel efficiency, analyze cost of ownership, check safety recalls, and maintain detailed service records for all their vehicles in one centralized hub.
 
@@ -12,10 +22,21 @@
 > self-hosted web dashboard and two-way sync server for this app. Run it with Docker on your homelab or NAS to see
 > and edit your vehicles in a browser and keep several phones in sync. The app works fully offline without it.
 
----
+<table align="center">
+  <tr>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="160" alt="Garage"><br><sub>Garage</sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="160" alt="Service"><br><sub>Service</sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="160" alt="Fuel"><br><sub>Fuel</sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="160" alt="Mods"><br><sub>Mods</sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" width="160" alt="OBD2 scanner"><br><sub>OBD2 scanner</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Table of Contents
 
+- [Instrument Cluster](#instrument-cluster)
 - [Features](#features)
 - [100% FOSS & F-Droid First](#100-foss--f-droid-first)
 - [How Vectura Garage Works](#how-vectura-garage-works)
@@ -26,7 +47,20 @@
 - [Changelog](#changelog)
 - [License](#license)
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
+
+## Instrument Cluster
+
+| Gauge | Reads |
+|:---:|---|
+| **ODO** | [Service history and what's due next](#service--maintenance-tracking) |
+| **FUEL** | [Fill-ups, charging and real economy](#fuel--ev-charging-logging) |
+| **TRIP** | [Business and personal miles, by hand or GPS](#trips-mods--knowledge-base) |
+| **COST** | [What each mile really costs](#cost-of-ownership-analytics) |
+| **CHECK ENGINE** | [Trouble codes and live data over OBD2](#obd2-vehicle-diagnostics) |
+| **RECALL** | [Open NHTSA campaigns](#nhtsa-safety-recalls--campaign-management) |
+
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## 100% FOSS & F-Droid First
 
@@ -35,7 +69,7 @@ Vectura Garage is strictly **Free and Open Source Software (FOSS)** built for di
 * **Zero Ads or Analytics:** No AdMob, tracking, or proprietary telemetry.
 * **100% Open Source:** Built exclusively with Android Jetpack, Kotlin, and permissively licensed open-source libraries.
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Features
 
@@ -106,7 +140,7 @@ Vectura Garage is strictly **Free and Open Source Software (FOSS)** built for di
 * **Automatic Local Folder Backup:** Write `garage-backup.zip` to a folder of your choice via the Storage Access Framework.
 * **Secure WebDAV Cloud Backup:** Schedule or run automated uploads of the same ZIP backup to a WebDAV server, backed by **AndroidX Security Crypto** for credential protection.
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## How Vectura Garage Works
 
@@ -119,7 +153,7 @@ A few behaviors that aren't obvious from the UI alone:
 * **Sync merges, backups replace.** Vectura Garage Server sync works record by record, and the newest edit wins. While sync is on, WebDAV backups to the same server are paused, because the server already has your data; local backups keep running.
 * **Missed fill-ups break the chain.** Fuel economy is measured between consecutive fill-ups, so a fill-up flagged as following a missed one doesn't count toward averages, best/worst, widgets, or charts.
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Technical Stack & Architecture
 
@@ -140,7 +174,7 @@ Vectura Garage is engineered according to modern Android development standards f
 | **Networking** | [Retrofit](https://square.github.io/retrofit/) + [OkHttp](https://square.github.io/okhttp/) + [Gson](https://github.com/google/gson) | HTTP clients for NHTSA, WebDAV, LubeLogger & Vectura Garage Server sync |
 | **Image Loading** | [Coil 3](https://coil-kt.github.io/coil/) | Kotlin-first image loading library for Compose |
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Project Structure
 
@@ -183,7 +217,7 @@ Garage/
 ├── README.md                     # Project documentation
 ```
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Getting Started
 
@@ -207,7 +241,7 @@ Garage/
 4. **Run the Application**
    Select a connected device or emulator running Android 10+ (API 29+) and click **Run** (`Shift + F10`).
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Building & Testing
 
@@ -227,19 +261,19 @@ Every push and pull request runs the unit tests, a debug build, and lint on GitH
 ./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Changelog
 
 See the [CHANGELOG.md](CHANGELOG.md) file for details on version updates and release history.
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Credits & Attribution
 
 * Automotive brand vector emblems provided by [Simple Icons](https://simpleicons.org) (CC0 1.0 Universal). All brand logos and trademarks are the property of their respective owners.
 
----
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## License
 

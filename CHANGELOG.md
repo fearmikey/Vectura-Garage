@@ -2,16 +2,20 @@
 
 ### Added
 
+* **Second Fuel Tank:** For a car that runs on two fuels, such as gasoline and LPG, turn on "Second fuel tank" in Edit vehicle and pick the fuel in each. Fill-ups then have a tank choice, and the Fuel tab, vehicle card and Log fuel widget show economy per tank instead of one mixed figure, plus the fuel cost of both together. The app can't tell which fuel you were driving on, so each tank's economy looks better than it really is when you use both between fill-ups. A Fuelio import reads the tank of every fill-up and turns the second tank on. Import the same file again to fill in the tank on fill-ups you already have: nothing is added twice, and a tank you picked yourself stays. In backups, and synced with Vectura Garage Server and LubeLogger (as a "Garage Tank" extra field). Vehicles with one tank don't change (discussion #185, DB v51 → v52).
 * **Battery % from Voltage:** For scooters and other EVs that show their voltage but no battery %, the charging form has a "From voltage" button under the start and end %. The first time, you fill in a voltage table for the vehicle: the battery % at each voltage, for example where each bar on the display starts. After that, enter one reading, or the lowest and highest when the display jumps between two values, and the app averages them, estimates the % and fills it in. You can still change it, and only the % is saved with the charge. The table is in backups and syncs to your other phones through Vectura Garage Server (#168, DB v50 → v51).
 
 ### Changed
 
+* **Add and Edit Forms Open Full Screen:** The forms had grown so long that Save was off the screen on smaller phones or with large text. Maintenance, fuel, charging, expense, modification, schedule rule, recurring cost, document, inspection, driver's license and Edit Specs forms now fill the screen, with Close and Save always at the top. Short fields such as date and mileage share a row, and stack when the screen is narrow or the text is large. Schedule presets open full screen too (#189).
+* **A Question Before Losing Changes:** Closing the modification, schedule rule, recurring cost or driver's license form with unsaved changes now asks first, as the other forms already did (#189). <!-- whatsnew: skip -->
 * **Specs Groups Open and Close in the Editor:** In Edit Specs every group now starts closed and shows how many of its specs are filled in, so you can go straight to the one you want to change. Tap a header to open or close it; several can be open at once. Closing a group keeps what you typed, and Save includes closed groups (#176).
 
 ### Fixed
 
 * **EV Efficiency When You Charge to Different Levels:** Efficiency and cost per distance on the Charging tab now use the battery % from one charge's end to the next charge's start, instead of counting everything the next charge added. A big charge after a short drive no longer shows thousands of Wh/mi. Drives the percentages can't explain, for example when a charge wasn't logged, are left out. Your charging records and costs don't change (#179).
 * **Rotating the Phone While Editing Specs:** Turning the phone to landscape closed Edit Specs, and turning it back reopened it without your unsaved changes. The editor now stays open and keeps what you typed, also when Android closes the app in the background while you look something up.
+* **"Local Network Access Is Off" Although Nearby Devices Is Allowed:** On Android 17, if you allowed Bluetooth for an OBD2 adapter before updating to 1.8.0 or later, Android showed Nearby devices as allowed but kept local network access off, so background sync couldn't reach a server at home and the notification led to a setting that was already on. The app now turns it on the next time you open it, without a prompt, and in this case the notification opens the app instead of Android settings.
 
 ## [1.9.0] - 2026-12-28
 

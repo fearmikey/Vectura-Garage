@@ -169,7 +169,12 @@ object GpsDistanceCalculator {
     }
 
     /** GPS intervals and GPS consumption for one vehicle's fill-ups and trips. */
-    fun summarize(records: List<FuelRecord>, trips: List<TripSpan>, zone: ZoneId): GpsFuelSummary {
+    fun summarize(
+        records: List<FuelRecord>,
+        trips: List<TripSpan>,
+        zone: ZoneId,
+        hasSecondTank: Boolean = false,
+    ): GpsFuelSummary {
         if (records.size < 2 || trips.isEmpty()) return GpsFuelSummary()
         val sorted = records.sortedBy { it.mileage }
         val intervals = LinkedHashMap<Long, GpsInterval>()
@@ -181,7 +186,7 @@ object GpsDistanceCalculator {
         }
         val indexById = sorted.withIndex().associate { (index, r) -> r.id to index }
         val economy = LinkedHashMap<Long, GpsEconomyEntry>()
-        for (entry in FuelEconomyCalculator.entriesFor(records)) {
+        for (entry in FuelEconomyCalculator.entriesFor(records, hasSecondTank)) {
             val start = entry.start ?: continue
             val from = indexById[start.id] ?: continue
             val to = indexById[entry.record.id] ?: continue

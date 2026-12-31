@@ -56,6 +56,8 @@ data class DataImportUiState(
     /** Set after a successful import: counts of added fuel and maintenance records. */
     val importedFuel: Int? = null,
     val importedMaintenance: Int? = null,
+    /** Existing fill-ups whose tank was filled in by that import. */
+    val filledInTanks: Int = 0,
     /** The app's display units, for the preview. */
     val unitSystem: UnitSystem = UnitSystem.IMPERIAL,
 ) {
@@ -211,6 +213,7 @@ class DataImportViewModel @Inject constructor(
                         vehicleId = it.vehicleId,
                         importedFuel = plan.fuelRecords.size,
                         importedMaintenance = plan.maintenanceRecords.size,
+                        filledInTanks = plan.tankUpdates.size,
                     )
                 }
             } catch (e: Exception) {
@@ -248,6 +251,7 @@ class DataImportViewModel @Inject constructor(
             options = ImportOptions(state.distanceUnit, state.volumeUnit, state.includeOtherCosts),
             existingFuel = existingFuel,
             existingMaintenance = existingMaintenance,
+            targetHasSecondTank = state.vehicles.any { (it.id == state.vehicleId) && it.hasSecondTank },
         )
         _uiState.update { it.copy(plan = plan) }
     }

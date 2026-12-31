@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Сообщает, когда фоновая синхронизация или резервное копирование не может связаться с вашим сервером.</string>
     <string name="local_network_notification_title">Нет доступа к локальной сети</string>
     <string name="local_network_notification_text">%1$s не может подключиться к %2$s. Нажмите, чтобы разрешить «Устройства поблизости» в настройках Android.</string>
+    <string name="local_network_notification_text_open_app">%1$s не может подключиться к %2$s. Нажмите, чтобы открыть Vectura Garage и включить доступ.</string>
     <string name="local_network_feature_sync">Синхронизация с Vectura Garage Server</string>
     <string name="local_network_feature_webdav">Резервное копирование WebDAV</string>
     <string name="local_network_feature_lubelogger">Синхронизация с LubeLogger</string>

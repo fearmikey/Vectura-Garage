@@ -44,6 +44,7 @@ class RegistrationInsuranceViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String) {}
         override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         override fun getAllVehicles(): Flow<List<Vehicle>> = MutableStateFlow(emptyList())
         override fun getVehicleById(vehicleId: Long): Flow<Vehicle?> = MutableStateFlow(null)

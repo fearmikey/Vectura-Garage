@@ -1,6 +1,7 @@
 package com.fearmikey.garage.data.importer
 
 import com.fearmikey.garage.data.local.entity.MaintenanceCategory
+import com.fearmikey.garage.data.local.entity.TankFuel
 import com.fearmikey.garage.data.schedule.MaintenanceCategoryClassifier
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -113,6 +114,19 @@ object ImportValues {
      */
     fun classifyCost(typeName: String): Pair<MaintenanceCategory, Boolean> =
         MaintenanceCategoryClassifier.match(typeName)?.let { it to true } ?: (MaintenanceCategory.OTHER to false)
+
+    /**
+     * Fuelio's fuel type codes (Tank1Type, Tank2Type) as a stored tank fuel. The hundreds are the kind
+     * of fuel and the rest the exact sort. 600 is electricity, which has no tank fuel here.
+     */
+    fun fuelioTankFuel(code: Int?): String = when (code?.div(100)) {
+        1 -> TankFuel.GASOLINE.name
+        2 -> TankFuel.DIESEL.name
+        3 -> TankFuel.E85.name
+        4 -> TankFuel.LPG.name
+        5 -> TankFuel.CNG.name
+        else -> ""
+    }
 
     /** Spritmonitor fuel sort codes mapped to a stored fuel grade (FuelGrade name or free text). */
     fun spritmonitorFuelGrade(code: Int?): String? = when (code) {

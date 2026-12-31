@@ -98,6 +98,8 @@ import com.fearmikey.garage.ui.vehicle.SpecPresets
 import com.fearmikey.garage.ui.vehicle.SpecSheet
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
+import com.fearmikey.garage.ui.util.tankFuels
+import com.fearmikey.garage.ui.util.tankLabel
 import com.fearmikey.garage.ui.util.labelRes
 import com.fearmikey.garage.ui.util.localizedTaskName
 import com.fearmikey.garage.ui.util.markdownToPlainText
@@ -1608,7 +1610,12 @@ internal suspend fun generatePdf(
         val fuelType = str(R.string.cost_fuel_fillup)
         val chargingType = str(R.string.cost_ev_charging)
         val combinedFuelEntries = buildList {
-            fuelRecords.forEach { add(FuelEntryItem(it.date, it.mileage, fuelType, UnitConverter.formatVolume(it.gallons, unitSystem), it.totalCost)) }
+            fuelRecords.forEach {
+                val volume = UnitConverter.formatVolume(it.gallons, unitSystem)
+                // The report has no economy figures, only which tank the fuel went into.
+                val details = if (vehicle.hasSecondTank) "$volume · ${context.tankLabel(it.tank, vehicle.tankFuels)}" else volume
+                add(FuelEntryItem(it.date, it.mileage, fuelType, details, it.totalCost))
+            }
             chargingRecords.forEach { add(FuelEntryItem(it.date, it.mileage, chargingType, "%.1f kWh".format(it.kwhAdded), it.totalCost)) }
         }.sortedByDescending { it.date }
 

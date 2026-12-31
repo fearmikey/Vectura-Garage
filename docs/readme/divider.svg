@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 40" role="img" aria-label="Road">
+<title>Road</title>
+<defs>
+<clipPath id="card">
+<rect width="1200" height="40" rx="0"/>
+</clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect x="20" y="4" width="1160" height="32" rx="6" fill="#23283A" />
+<rect x="48" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="143" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="238" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="333" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="428" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="523" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="618" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="713" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="808" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="903" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="998" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="1093" y="18" width="56" height="4" rx="2" fill="#F2C94C" />
+<rect x="20" y="7" width="1160" height="1.5" rx="0" fill="#fff" opacity=".6"/>
+<rect x="20" y="31.5" width="1160" height="1.5" rx="0" fill="#fff" opacity=".6"/>
+</g>
+</svg>

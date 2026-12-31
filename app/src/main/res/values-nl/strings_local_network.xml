@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Meldt wanneer een synchronisatie of back-up op de achtergrond je server niet kan bereiken.</string>
     <string name="local_network_notification_title">Toegang tot lokaal netwerk staat uit</string>
     <string name="local_network_notification_text">%1$s kan %2$s niet bereiken. Tik om Apparaten in de buurt toe te staan in de Android-instellingen.</string>
+    <string name="local_network_notification_text_open_app">%1$s kan %2$s niet bereiken. Tik om Vectura Garage te openen en de toegang aan te zetten.</string>
     <string name="local_network_feature_sync">Vectura Garage Server-synchronisatie</string>
     <string name="local_network_feature_webdav">WebDAV-back-up</string>
     <string name="local_network_feature_lubelogger">LubeLogger-synchronisatie</string>

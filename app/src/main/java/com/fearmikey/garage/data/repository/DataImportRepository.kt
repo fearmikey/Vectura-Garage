@@ -53,6 +53,8 @@ class DataImportRepository @Inject constructor(
             val id = newVehicle?.let { vehicleDao.upsert(it) } ?: vehicleId
             plan.fuelRecords.forEach { fuelDao.upsert(it.copy(id = 0, vehicleId = id)) }
             plan.maintenanceRecords.forEach { maintenanceDao.upsert(it.copy(id = 0, vehicleId = id)) }
+            plan.tankUpdates.forEach { (recordId, tank) -> fuelDao.fillInTank(recordId, tank) }
+            plan.secondTank?.let { vehicleDao.turnOnSecondTank(id, it.tank1Fuel, it.tank2Fuel) }
             id
         }
         WidgetRefresher.refresh(context)

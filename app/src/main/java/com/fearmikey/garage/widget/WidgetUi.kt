@@ -459,6 +459,8 @@ internal fun StatWidget(
     caption: String,
     emptyText: String,
     @StringRes buttonLabel: Int,
+    /** What [value] belongs to (the tank of a two-tank vehicle), for the one-row size without a [caption]. */
+    valueName: String? = null,
     details: @Composable ColumnScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -486,7 +488,7 @@ internal fun StatWidget(
                             color = GlanceTheme.colors.onSurface,
                         ),
                     )
-                    WidgetSecondaryText(vehicle.label)
+                    WidgetSecondaryText(listOfNotNull(valueName, vehicle.label).joinToString(" · "))
                 }
                 // Two cells are too narrow for text and a button; the whole widget is the button then.
                 if (!narrow && (size.width >= 180.dp)) {

@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">Załącz zaświadczenie</string>
     <string name="insp_history">Historia</string>
     <string name="insp_history_empty">Tu pojawią się wcześniejsze przeglądy. Każdy jest też na osi czasu.</string>
-    <string name="insp_save">Zapisz przegląd</string>
     <string name="insp_task_locked">Wpisy przeglądów zachowują to zadanie, aby zostały w historii przeglądów w Dokumentach.</string>
     <plurals name="insp_every_years">
         <item quantity="one">Co %1$d rok</item>

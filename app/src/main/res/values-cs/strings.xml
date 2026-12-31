@@ -354,7 +354,6 @@
     <string name="license_notes_placeholder">Skupiny B, A1, kód 01, poznámky…</string>
     <string name="license_front_photo">Přední strana průkazu</string>
     <string name="license_back_photo">Zadní strana průkazu</string>
-    <string name="license_save">Uložit řidičský průkaz</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">Zatím nejsou zapsány žádné náklady.\nPřidejte záznamy o údržbě nebo tankování a sledujte náklady na vlastnictví.</string>
@@ -392,7 +391,6 @@
     <string name="fuel_est_range_soc">Odhad dojezdu při 100%% SoC (%1$s)</string>
     <string name="fuel_est_range_end">Odhad dojezdu na konci nabíjení</string>
     <string name="fuel_auto_calculate">Vypočítat automaticky</string>
-    <string name="fuel_save_charging">Uložit nabíjení</string>
     <string name="fuel_delete_fillup_title">Smazat tankování</string>
     <string name="fuel_delete_fillup_named">Smazat tankování ze dne %1$s (%2$s)?</string>
     <string name="fuel_fillup_deleted_snackbar">Tankování ze dne %1$s smazáno</string>
@@ -484,8 +482,6 @@
     <string name="specs_plant_city">Město závodu</string>
     <string name="specs_plant_state">Stát/region závodu</string>
     <string name="specs_plant_country">Země závodu</string>
-    <string name="specs_save">Uložit</string>
-    <string name="specs_cancel">Zrušit</string>
     <string name="specs_edit_hint">Ponecháním pole prázdného jej skryjete.</string>
     <string name="specs_group_engine">Motor a pohon</string>
     <string name="specs_group_weights">Hmotnosti a tažení</string>
@@ -545,7 +541,6 @@
     <string name="mods_cost_label">Cena (nepovinné)</string>
     <string name="mods_part_number_label">Číslo dílu</string>
     <string name="mods_url_label">Odkaz na produkt / URL (nepovinné)</string>
-    <string name="mods_save_btn">Uložit úpravu</string>
     <string name="mods_delete_btn">Smazat úpravu</string>
     <string name="mods_delete_confirm_title">Smazat úpravu?</string>
     <string name="mods_delete_confirm_msg">Opravdu chcete smazat „%1$s“? Tuto akci nelze vrátit zpět.</string>

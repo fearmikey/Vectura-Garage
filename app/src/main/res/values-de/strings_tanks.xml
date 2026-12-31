@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">Zweiter Kraftstofftank</string>
+    <string name="vehicle_second_tank_hint">Für Autos mit zwei Kraftstoffen, zum Beispiel Benzin und Autogas (LPG). Jeder Tank bekommt seinen eigenen Verbrauch.</string>
+    <string name="vehicle_tank1_fuel">Kraftstoff im Haupttank</string>
+    <string name="vehicle_tank2_fuel">Kraftstoff im zweiten Tank</string>
+    <string name="tank_main">Haupttank</string>
+    <string name="tank_second">Zweiter Tank</string>
+    <string name="tank_fuel_gasoline">Benzin</string>
+    <string name="tank_fuel_lpg">LPG</string>
+    <string name="tank_fuel_cng">CNG</string>
+    <string name="fuel_tank_title">Tank</string>
+    <string name="fuel_tank_note">Die App weiß nicht, mit welchem Kraftstoff Sie gefahren sind. Wenn Sie zwischen den Tankvorgängen beide nutzen, sieht der Verbrauch jedes Tanks besser aus, als er ist.</string>
+    <string name="fuel_cost_both">Kraftstoffkosten, beide Tanks</string>
+    <string name="import_preview_tanks">Vorhandene Tankungen, deren Tank ergänzt wird: %1$d</string>
+    <string name="import_preview_second_tank">Die Datei enthält zwei Kraftstofftanks. Der zweite Tank wird beim Fahrzeug eingeschaltet.</string>
+    <string name="import_done_tanks">Vorhandene Tankungen mit ergänztem Tank: %1$d.</string>
+</resources>

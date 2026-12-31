@@ -30,8 +30,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +42,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.fearmikey.garage.ui.components.FabListBottomPadding
+import com.fearmikey.garage.ui.components.FormLabel
+import com.fearmikey.garage.ui.components.FormPair
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.verticalScrollbar
 import com.fearmikey.garage.ui.navigation.Destinations
 import androidx.compose.material.icons.Icons
@@ -70,7 +71,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
@@ -81,7 +81,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -294,6 +293,8 @@ private fun DashboardContent(
                                         unitSystem = unitSystem,
                                         economyUnit = economyUnit,
                                         avgMpg = item.avgMpg,
+                                        tankAverages = item.tankAverages,
+                                        chartTank = item.chartTank,
                                         fuelEntries = if (showFuelTrendGraph) item.fuelEntries else emptyList(),
                                         overdueReminderCount = item.overdueReminderCount,
                                         upcomingReminderCount = item.upcomingReminderCount,
@@ -625,134 +626,115 @@ private fun EditDriversLicenseSheet(
 
     var showDatePicker by remember { mutableStateOf(false) }
 
-    val sheetState = rememberModalBottomSheetState()
+    val formFields = listOf(number, state, expiration, notes, pickedFrontUri, pickedBackUri, existingFrontFilename, existingBackFilename)
+    val openedWith = remember { formFields }
+    val save = {
+        onSave(
+            number,
+            state,
+            expiration,
+            notes,
+            pickedFrontUri,
+            pickedBackUri,
+            existingFrontFilename,
+            existingBackFilename,
+        )
+    }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    FormScreen(
+        title = stringResource(R.string.license_details_title),
+        isDirty = formFields != openedWith,
+        onDismiss = onDismiss,
+        onSave = save,
     ) {
-        Column(
+
+        OutlinedTextField(
+            value = expiration?.toDisplayDate().orEmpty(),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(com.fearmikey.garage.R.string.license_expiration_date)) },
+            placeholder = { Text(stringResource(com.fearmikey.garage.R.string.license_select_exp_date)) },
+            trailingIcon = {
+                IconButton(onClick = { showDatePicker = true }) {
+                    Icon(Icons.Default.CalendarToday, contentDescription = stringResource(R.string.doc_select_expiration_date))
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                text = stringResource(com.fearmikey.garage.R.string.license_details_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                .clickable { showDatePicker = true },
+        )
+
+        FormPair {
+            OutlinedTextField(
+                value = number,
+                onValueChange = { number = it },
+                label = { FormLabel(stringResource(com.fearmikey.garage.R.string.license_number_label)) },
+                placeholder = { Text(stringResource(com.fearmikey.garage.R.string.license_number_placeholder)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                modifier = Modifier.weight(1.4f),
             )
 
             OutlinedTextField(
-                value = expiration?.toDisplayDate().orEmpty(),
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(com.fearmikey.garage.R.string.license_expiration_date)) },
-                placeholder = { Text(stringResource(com.fearmikey.garage.R.string.license_select_exp_date)) },
-                trailingIcon = {
-                    IconButton(onClick = { showDatePicker = true }) {
-                        Icon(Icons.Default.CalendarToday, contentDescription = stringResource(R.string.doc_select_expiration_date))
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showDatePicker = true },
+                value = state,
+                onValueChange = { state = it },
+                label = { FormLabel(stringResource(com.fearmikey.garage.R.string.license_state_label)) },
+                placeholder = { Text(stringResource(com.fearmikey.garage.R.string.license_state_placeholder)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                modifier = Modifier.weight(1f),
             )
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedTextField(
-                    value = number,
-                    onValueChange = { number = it },
-                    label = { Text(stringResource(com.fearmikey.garage.R.string.license_number_label)) },
-                    placeholder = { Text(stringResource(com.fearmikey.garage.R.string.license_number_placeholder)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                    modifier = Modifier.weight(1.8f),
-                )
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text(stringResource(com.fearmikey.garage.R.string.license_notes)) },
+            placeholder = { Text(stringResource(com.fearmikey.garage.R.string.license_notes_placeholder)) },
+            maxLines = 3,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
 
-                OutlinedTextField(
-                    value = state,
-                    onValueChange = { state = it },
-                    label = { Text(stringResource(com.fearmikey.garage.R.string.license_state_label)) },
-                    placeholder = { Text(stringResource(com.fearmikey.garage.R.string.license_state_placeholder)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                    modifier = Modifier.weight(1f),
+        FormPair {
+            Box(modifier = Modifier.weight(1f)) {
+                ImagePickerBox(
+                    title = stringResource(com.fearmikey.garage.R.string.license_front_photo),
+                    pickedUri = pickedFrontUri,
+                    existingFilename = existingFrontFilename,
+                    imageFileProvider = imageFileProvider,
+                    onPickImage = {
+                        frontPhotoLauncher.launch(
+                            PickVisualMediaRequest(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly
+                            )
+                        )
+                    },
+                    onRemoveImage = {
+                        pickedFrontUri = null
+                        existingFrontFilename = null
+                    },
                 )
             }
-
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text(stringResource(com.fearmikey.garage.R.string.license_notes)) },
-                placeholder = { Text(stringResource(com.fearmikey.garage.R.string.license_notes_placeholder)) },
-                minLines = 2,
-                maxLines = 3,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            ImagePickerBox(
-                title = stringResource(com.fearmikey.garage.R.string.license_front_photo),
-                pickedUri = pickedFrontUri,
-                existingFilename = existingFrontFilename,
-                imageFileProvider = imageFileProvider,
-                onPickImage = {
-                    frontPhotoLauncher.launch(
-                        PickVisualMediaRequest(
-                            ActivityResultContracts.PickVisualMedia.ImageOnly
+            Box(modifier = Modifier.weight(1f)) {
+                com.fearmikey.garage.ui.vehicle.ImagePickerBox(
+                    title = stringResource(R.string.dash_license_back),
+                    pickedUri = pickedBackUri,
+                    existingFilename = existingBackFilename,
+                    imageFileProvider = imageFileProvider,
+                    onPickImage = {
+                        backPhotoLauncher.launch(
+                            androidx.activity.result.PickVisualMediaRequest(
+                                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
+                            )
                         )
-                    )
-                },
-                onRemoveImage = {
-                    pickedFrontUri = null
-                    existingFrontFilename = null
-                },
-            )
-
-            com.fearmikey.garage.ui.vehicle.ImagePickerBox(
-                title = stringResource(R.string.dash_license_back),
-                pickedUri = pickedBackUri,
-                existingFilename = existingBackFilename,
-                imageFileProvider = imageFileProvider,
-                onPickImage = {
-                    backPhotoLauncher.launch(
-                        androidx.activity.result.PickVisualMediaRequest(
-                            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
-                        )
-                    )
-                },
-                onRemoveImage = {
-                    pickedBackUri = null
-                    existingBackFilename = null
-                },
-            )
-
-            Button(
-                onClick = {
-                    onSave(
-                        number,
-                        state,
-                        expiration,
-                        notes,
-                        pickedFrontUri,
-                        pickedBackUri,
-                        existingFrontFilename,
-                        existingBackFilename,
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(com.fearmikey.garage.R.string.license_save))
+                    },
+                    onRemoveImage = {
+                        pickedBackUri = null
+                        existingBackFilename = null
+                    },
+                )
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 

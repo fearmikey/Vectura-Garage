@@ -61,6 +61,7 @@ class DashboardViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String) {}
         override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         val vehicleFlow = MutableStateFlow<List<Vehicle>>(
             listOf(
@@ -104,6 +105,7 @@ class DashboardViewModelTest {
     private class FakeFuelDao : FuelDao {
         override fun getRecordsForVehicle(vehicleId: Long): Flow<List<FuelRecord>> = MutableStateFlow(emptyList())
         override suspend fun upsert(record: FuelRecord): Long = 1L
+        override suspend fun fillInTank(id: Long, tank: Int) {}
         override suspend fun update(record: FuelRecord) {}
         override suspend fun delete(record: FuelRecord) {}
     }

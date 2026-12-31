@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Ti avvisa quando una sincronizzazione o un backup in background non raggiunge il tuo server.</string>
     <string name="local_network_notification_title">Accesso alla rete locale disattivato</string>
     <string name="local_network_notification_text">%1$s non riesce a raggiungere %2$s. Tocca per consentire Dispositivi nelle vicinanze nelle impostazioni di Android.</string>
+    <string name="local_network_notification_text_open_app">%1$s non riesce a raggiungere %2$s. Tocca per aprire Vectura Garage e attivarlo.</string>
     <string name="local_network_feature_sync">Sincronizzazione Vectura Garage Server</string>
     <string name="local_network_feature_webdav">Backup WebDAV</string>
     <string name="local_network_feature_lubelogger">Sincronizzazione LubeLogger</string>

@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">جب پس منظر میں ہم آہنگی یا بیک اپ آپ کے سرور تک نہ پہنچ سکے تو آپ کو بتاتا ہے۔</string>
     <string name="local_network_notification_title">مقامی نیٹ ورک تک رسائی بند ہے</string>
     <string name="local_network_notification_text">%1$s، %2$s تک نہیں پہنچ سکتا۔ Android کی ترتیبات میں قریبی آلات کی اجازت دینے کے لیے ٹیپ کریں۔</string>
+    <string name="local_network_notification_text_open_app">%1$s، %2$s تک نہیں پہنچ سکتا۔ Vectura Garage کھول کر رسائی آن کرنے کے لیے ٹیپ کریں۔</string>
     <string name="local_network_feature_sync">Vectura Garage Server ہم آہنگی</string>
     <string name="local_network_feature_webdav">WebDAV بیک اپ</string>
     <string name="local_network_feature_lubelogger">LubeLogger ہم آہنگی</string>

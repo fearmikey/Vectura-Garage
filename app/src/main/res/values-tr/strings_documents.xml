@@ -104,7 +104,6 @@
     <string name="custom_doc_notes_placeholder">Sağlayıcı, kapsam, telefon numarası…</string>
     <string name="custom_doc_replace_attachment">Fotoğrafı / PDF\'yi değiştir</string>
     <string name="custom_doc_attach">Fotoğraf / PDF ekle</string>
-    <string name="custom_doc_save">Belgeyi kaydet</string>
     <string name="custom_doc_delete">Belgeyi sil</string>
     <string name="custom_doc_delete_title">%1$s silinsin mi?</string>
     <string name="custom_doc_delete_message">Bu belge ve eki kalıcı olarak kaldırılacak.</string>
@@ -125,7 +124,6 @@
     <string name="recurring_cost_end_before_start">Son ödeme ilk ödemeden önce olamaz.</string>
     <string name="recurring_cost_clear_end">Son ödemeyi temizle</string>
     <string name="recurring_cost_select_date">Tarih seçin</string>
-    <string name="recurring_cost_save">Düzenli gideri kaydet</string>
     <string name="recurring_cost_delete">Düzenli gideri sil</string>
     <string name="recurring_cost_delete_message">Artık sahip olma maliyetine dahil edilmeyecek.</string>
     <string name="recurring_cost_amount">Tutar</string>

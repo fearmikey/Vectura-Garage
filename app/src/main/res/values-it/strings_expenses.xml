@@ -4,7 +4,6 @@
     <string name="expense_add_button">Aggiungi spesa</string>
     <string name="expense_add_title">Aggiungi spesa</string>
     <string name="expense_edit_title">Modifica spesa</string>
-    <string name="expense_type_label">Per cosa era?</string>
     <string name="expense_type_car_wash">Autolavaggio</string>
     <string name="expense_type_tolls">Pedaggi</string>
     <string name="expense_type_parking">Parcheggio</string>

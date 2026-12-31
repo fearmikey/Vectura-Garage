@@ -348,7 +348,6 @@
     <string name="license_notes_placeholder">准驾车型 C1、摩托车增驾、其他备注…</string>
     <string name="license_front_photo">驾驶证正面</string>
     <string name="license_back_photo">驾驶证背面</string>
-    <string name="license_save">保存驾驶证</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">尚未记录任何费用。\n添加保养或加油记录以统计用车成本。</string>
@@ -386,7 +385,6 @@
     <string name="fuel_est_range_soc">100%% SoC 时预估续航（%1$s）</string>
     <string name="fuel_est_range_end">充电结束时预估续航</string>
     <string name="fuel_auto_calculate">自动计算</string>
-    <string name="fuel_save_charging">保存充电记录</string>
     <string name="fuel_delete_fillup_title">删除加油记录</string>
     <string name="fuel_delete_fillup_named">删除 %1$s 的加油记录（%2$s）？</string>
     <string name="fuel_fillup_deleted_snackbar">已删除 %1$s 的加油记录</string>
@@ -475,8 +473,6 @@
     <string name="specs_plant_city">工厂所在城市</string>
     <string name="specs_plant_state">工厂所在州/地区</string>
     <string name="specs_plant_country">工厂所在国家</string>
-    <string name="specs_save">保存</string>
-    <string name="specs_cancel">取消</string>
     <string name="specs_edit_hint">留空即可隐藏该字段。</string>
     <string name="specs_group_engine">发动机与传动系统</string>
     <string name="specs_group_weights">重量与牵引</string>
@@ -536,7 +532,6 @@
     <string name="mods_cost_label">费用（可选）</string>
     <string name="mods_part_number_label">零件号</string>
     <string name="mods_url_label">商品链接 / URL（可选）</string>
-    <string name="mods_save_btn">保存改装</string>
     <string name="mods_delete_btn">删除改装</string>
     <string name="mods_delete_confirm_title">删除改装？</string>
     <string name="mods_delete_confirm_msg">确定要删除“%1$s”吗？此操作无法撤销。</string>

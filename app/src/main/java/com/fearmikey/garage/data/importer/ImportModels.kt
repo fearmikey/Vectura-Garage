@@ -1,5 +1,6 @@
 package com.fearmikey.garage.data.importer
 
+import com.fearmikey.garage.data.local.entity.FuelTank
 import com.fearmikey.garage.data.local.entity.MaintenanceCategory
 import java.time.LocalDate
 
@@ -28,6 +29,8 @@ data class ParsedFuel(
     val fuelGrade: String? = null,
     /** The source's notes for the fill-up, trimmed; empty when it has none. */
     val notes: String = "",
+    /** The tank the source names, a FuelTank value; UNSET when the file has one tank or doesn't say. */
+    val tank: Int = FuelTank.UNSET,
 )
 
 /** One service or expense entry as written in the source file. */
@@ -60,6 +63,11 @@ data class SourceVehicle(
     val model: String = "",
     val year: Int? = null,
     val vin: String = "",
+    /** The file has fill-ups or settings for a second fuel tank. */
+    val hasSecondTank: Boolean = false,
+    /** TankFuel names, or empty when the file doesn't say. */
+    val tank1Fuel: String = "",
+    val tank2Fuel: String = "",
 )
 
 data class ParsedImport(

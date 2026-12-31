@@ -11,6 +11,7 @@
     <string name="local_network_channel_description">Upozorní vás, když se synchronizace nebo záloha na pozadí nemůže spojit s vaším serverem.</string>
     <string name="local_network_notification_title">Přístup k místní síti je vypnutý</string>
     <string name="local_network_notification_text">%1$s se nemůže připojit k %2$s. Klepnutím povolíte Zařízení v okolí v nastavení Androidu.</string>
+    <string name="local_network_notification_text_open_app">%1$s se nemůže připojit k %2$s. Klepnutím otevřete Vectura Garage a přístup se zapne.</string>
     <string name="local_network_feature_sync">Synchronizace s Vectura Garage Server</string>
     <string name="local_network_feature_webdav">Záloha WebDAV</string>
     <string name="local_network_feature_lubelogger">Synchronizace s LubeLogger</string>

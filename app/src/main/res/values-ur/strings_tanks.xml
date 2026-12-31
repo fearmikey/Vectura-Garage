@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Second fuel tank (discussion #185): vehicle form, Fuel tab, import. -->
+    <string name="vehicle_second_tank">دوسرا فیول ٹینک</string>
+    <string name="vehicle_second_tank_hint">ان گاڑیوں کے لیے جو دو ایندھن پر چلتی ہیں، جیسے پیٹرول اور ایل پی جی۔ ہر ٹینک کی کارکردگی الگ دکھائی جاتی ہے۔</string>
+    <string name="vehicle_tank1_fuel">مرکزی ٹینک کا ایندھن</string>
+    <string name="vehicle_tank2_fuel">دوسرے ٹینک کا ایندھن</string>
+    <string name="tank_main">مرکزی ٹینک</string>
+    <string name="tank_second">دوسرا ٹینک</string>
+    <string name="tank_fuel_gasoline">پیٹرول</string>
+    <string name="tank_fuel_lpg">ایل پی جی</string>
+    <string name="tank_fuel_cng">سی این جی</string>
+    <string name="fuel_tank_title">ٹینک</string>
+    <string name="fuel_tank_note">ایپ نہیں جان سکتی کہ آپ کس ایندھن پر گاڑی چلا رہے تھے۔ اگر آپ فیولنگ کے درمیان دونوں استعمال کریں تو ہر ٹینک کی کارکردگی اصل سے بہتر نظر آتی ہے۔</string>
+    <string name="fuel_cost_both">ایندھن کی لاگت، دونوں ٹینک</string>
+    <string name="import_preview_tanks">موجودہ فیولنگ جن میں ٹینک درج ہوگا: %1$d</string>
+    <string name="import_preview_second_tank">فائل میں دو فیول ٹینک ہیں، اس لیے گاڑی کا دوسرا ٹینک آن ہو جائے گا۔</string>
+    <string name="import_done_tanks">موجودہ فیولنگ جن میں ٹینک درج ہوا: %1$d۔</string>
+</resources>

@@ -14,17 +14,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BatteryChargingFull
@@ -38,6 +34,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import com.fearmikey.garage.ui.components.FabListBottomPadding
+import com.fearmikey.garage.ui.components.FormLabel
+import com.fearmikey.garage.ui.components.FormPair
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.GarageDatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -46,7 +45,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -59,10 +57,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import com.fearmikey.garage.ui.components.DiscardChangesDialog
-import com.fearmikey.garage.ui.components.DiscardGuardBackHandler
-import com.fearmikey.garage.ui.components.discardGuardSheetProperties
-import com.fearmikey.garage.ui.components.rememberDiscardGuardedSheetState
 import com.fearmikey.garage.ui.components.rememberUndoableDelete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +84,7 @@ import com.fearmikey.garage.R
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -105,6 +100,9 @@ import com.fearmikey.garage.data.fuel.GpsInterval
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.local.entity.FuelGrade
+import com.fearmikey.garage.data.local.entity.FuelTank
+import com.fearmikey.garage.data.fuel.TankEconomy
+import com.fearmikey.garage.data.fuel.TankStats
 import com.fearmikey.garage.data.local.entity.FuelRecord
 import com.fearmikey.garage.data.local.entity.OdometerSource
 import com.fearmikey.garage.service.TripTrackingService
@@ -134,7 +132,9 @@ import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.formatMoney
 import com.fearmikey.garage.ui.util.formatMoneyPerUnit
 import com.fearmikey.garage.ui.util.saveIfChanged
+import com.fearmikey.garage.ui.util.TankFuels
 import com.fearmikey.garage.ui.util.UnitSystem
+import com.fearmikey.garage.ui.util.tankLabel
 import com.fearmikey.garage.ui.util.fromUtcDatePickerMillis
 import com.fearmikey.garage.ui.util.parseToDoubleOrNull
 import com.fearmikey.garage.ui.util.toMoneyInputText
@@ -220,6 +220,7 @@ fun FuelScreen(
                 tripDistanceMode = uiState.fuelTripDistanceMode,
                 onTripDistanceModeChange = viewModel::setFuelTripDistanceMode,
                 gpsOdometer = { date -> viewModel.gpsOdometerState(uiState, date, record.id, tripRecording) },
+                tankFuels = uiState.tankFuels.takeIf { uiState.hasSecondTank },
                 onDismiss = { editingFuelRecord = null },
                 onSave = { updated ->
                     viewModel.saveRecord(updated)
@@ -252,6 +253,11 @@ fun FuelScreen(
         AddEditFuelRecordSheet(
             // Most people buy the same grade every time, so pre-select the last one used.
             defaultFuelGrade = uiState.records.maxByOrNull { it.date }?.fuelGrade,
+            tankFuels = uiState.tankFuels.takeIf { uiState.hasSecondTank },
+            defaultTank = TankEconomy.lastUsedTank(uiState.records),
+            defaultGradeForTank = { tank ->
+                uiState.records.filter { FuelTank.of(it.tank) == tank }.maxByOrNull { it.date }?.fuelGrade
+            },
             unitSystem = uiState.unitSystem,
             currencySymbol = uiState.currencySymbol,
             odometerReadings = uiState.odometerReadings,
@@ -431,6 +437,10 @@ private fun FuelContent(
                                 totalSpent = uiState.totalSpent,
                                 economyUnit = uiState.economyUnit,
                                 currencySymbol = uiState.currencySymbol,
+                                tankStats = uiState.tankStats,
+                                tankFuels = uiState.tankFuels,
+                                fuelCostPerMile = uiState.fuelCostPerMile,
+                                unitSystem = uiState.unitSystem,
                             )
                         }
                         if (uiState.records.size >= 2) {
@@ -442,10 +452,13 @@ private fun FuelContent(
                                     economyUnit = uiState.economyUnit,
                                     currencySymbol = uiState.currencySymbol,
                                     onEditRecord = onEditFuelRecord,
+                                    tankFuels = uiState.tankFuels.takeIf { uiState.hasSecondTank },
                                 )
                             }
                         }
                         items(uiState.records, key = { it.id }) { record ->
+                            // Best and worst are colored within a tank, never across two fuels.
+                            val tankStats = uiState.tankStats.firstOrNull { it.tank == FuelTank.of(record.tank) }
                             FuelRecordRow(
                                 record = record,
                                 segmentMpg = uiState.mpgByRecordId[record.id],
@@ -456,8 +469,9 @@ private fun FuelContent(
                                 unitSystem = uiState.unitSystem,
                                 economyUnit = uiState.economyUnit,
                                 currencySymbol = uiState.currencySymbol,
-                                bestMpg = uiState.bestMpg,
-                                worstMpg = uiState.worstMpg,
+                                bestMpg = tankStats?.bestMpg ?: uiState.bestMpg,
+                                worstMpg = tankStats?.worstMpg ?: uiState.worstMpg,
+                                tankName = if (uiState.hasSecondTank) tankLabel(record.tank, uiState.tankFuels) else null,
                                 onEdit = { onEditFuelRecord(record) },
                                 onDelete = { onDeleteRecord(record) },
                             )
@@ -767,13 +781,6 @@ internal fun AddEditChargingRecordSheet(
     voltageTable: List<VoltagePoint> = emptyList(),
     onSaveVoltageTable: (List<VoltagePoint>) -> Unit = {},
 ) {
-    var showDiscardDialog by remember { mutableStateOf(false) }
-    var isFormDirty: () -> Boolean = { false }
-    // Back, a scrim tap or a swipe down with unsaved edits asks first instead of discarding (A10).
-    val sheetState = rememberDiscardGuardedSheetState(
-        isDirty = { isFormDirty() },
-        onDismissBlocked = { showDiscardDialog = true },
-    )
     var mileage by remember {
         mutableStateOf(
             initial?.let { UnitConverter.displayDistanceValue(it.mileage, unitSystem).toString() }.orEmpty()
@@ -812,16 +819,7 @@ internal fun AddEditChargingRecordSheet(
 
     val formFields = listOf(mileage, kwhAdded, chargerSpeed, vendorType, vendorName, percentStart, percentEnd, totalCost, pricePerKwh, estRange100, rangeAtEnd, date)
     val openedWith = remember { formFields }
-    isFormDirty = { formFields != openedWith }
-    if (showDiscardDialog) {
-        DiscardChangesDialog(
-            onKeepEditing = { showDiscardDialog = false },
-            onDiscard = {
-                showDiscardDialog = false
-                onDismiss()
-            },
-        )
-    }
+    val isDirty = formFields != openedWith
 
     val kwhValue = kwhAdded.parseToDoubleOrNull()
     val totalCostValue = totalCost.parseToDoubleOrNull()
@@ -894,32 +892,69 @@ internal fun AddEditChargingRecordSheet(
 
     val focusManager = LocalFocusManager.current
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        properties = discardGuardSheetProperties(isFormDirty()),
-    ) {
-        DiscardGuardBackHandler(isFormDirty()) { showDiscardDialog = true }
-        val sheetScrollState = rememberScrollState()
-        Column(
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(sheetScrollState)
-                .verticalScrollbar(sheetScrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(if (initial != null) stringResource(R.string.fuel_edit_charging) else stringResource(R.string.fuel_log_charging), style = MaterialTheme.typography.titleLarge)
+    val saveRecord = {
+        val inputMileage = mileage.parseToIntOrNull() ?: 0
+        // Unchanged fields keep their stored values (no unit-rounding drift).
+        val canonicalMileage = UnitConverter.canonicalMilesFromInput(inputMileage, unitSystem, initial?.mileage)
+        val canonicalKwh = kwhValue ?: 0.0
+        val finalTotalCost = totalCostValue ?: 0.0
+        val inputEstRange = estRange100.parseToIntOrNull()
+        val canonicalEstRange = inputEstRange?.let {
+            UnitConverter.canonicalWholeMilesFromInput(it, unitSystem, initial?.estimatedRangeAt100)
+        }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+        saveIfChanged(
+            initial = initial?.takeIf { it.id != 0L },
+            normalize = { it.copy(uuid = "", updatedAt = 0L) },
+            onSave = onSave,
+            onUnchanged = onDismiss,
+            edited = ChargingRecord(
+                id = initial?.id ?: 0,
+                vehicleId = initial?.vehicleId ?: 0,
+                date = date,
+                mileage = canonicalMileage,
+                kwhAdded = canonicalKwh,
+                chargerSpeed = chargerSpeed,
+                batteryPercentStart = percentStart.parseToIntOrNull() ?: 20,
+                batteryPercentEnd = percentEnd.parseToIntOrNull() ?: 80,
+                totalCost = finalTotalCost,
+                vendor = vendorName,
+                vendorType = vendorType,
+                estimatedRangeAt100 = canonicalEstRange,
+                lubeLoggerId = initial?.lubeLoggerId,
+                lubeLoggerSyncHash = initial?.lubeLoggerSyncHash,
+            ),
+        )
+    }
+
+    if (showConflictConfirm && odometerConflict != null && canonicalInput != null) {
+        OdometerConflictDialog(
+            conflict = odometerConflict,
+            newMiles = canonicalInput,
+            unitSystem = unitSystem,
+            onConfirm = {
+                showConflictConfirm = false
+                saveRecord()
+            },
+            onDismiss = { showConflictConfirm = false },
+        )
+    }
+
+    FormScreen(
+        title = stringResource(if (initial != null) R.string.fuel_edit_charging else R.string.fuel_log_charging),
+        isDirty = isDirty,
+        onDismiss = onDismiss,
+        onSave = { if (odometerConflict != null) showConflictConfirm = true else saveRecord() },
+        saveEnabled = canSave,
+    ) {
+        FormPair {
+            Box(modifier = Modifier.weight(1.15f)) {
                 OutlinedTextField(
                     value = date.toDisplayDate(),
                     onValueChange = {},
                     readOnly = true,
                     singleLine = true,
-                    label = { Text(stringResource(R.string.doc_select_date)) },
+                    label = { FormLabel(stringResource(R.string.doc_select_date)) },
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker = true }) {
                             Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.doc_select_date))
@@ -935,7 +970,6 @@ internal fun AddEditChargingRecordSheet(
                         .clickable { showDatePicker = true }
                 )
             }
-
             OutlinedTextField(
                 value = kwhAdded,
                 onValueChange = {
@@ -946,74 +980,76 @@ internal fun AddEditChargingRecordSheet(
                         totalCost = formatTotalCost(price * kwh)
                     }
                 },
-                label = { Text(stringResource(R.string.fuel_kwh_added)) },
+                label = { FormLabel(stringResource(R.string.fuel_kwh_added)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
+        }
 
-            Text(stringResource(R.string.fuel_charger_speed), style = MaterialTheme.typography.labelMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChargerSpeed.entries.forEach { speed ->
-                    FilterChip(
-                        selected = chargerSpeed == speed,
-                        onClick = { chargerSpeed = speed },
-                        label = { ChipLabel(speed.label()) },
-                    )
-                }
-            }
-
-            Text(stringResource(R.string.fuel_location_vendor), style = MaterialTheme.typography.labelMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChargerVendorType.entries.forEach { type ->
-                    FilterChip(
-                        selected = vendorType == type,
-                        onClick = { vendorType = type },
-                        label = { ChipLabel(type.label()) },
-                    )
-                }
-            }
-
-            OutlinedTextField(
-                value = vendorName,
-                onValueChange = { vendorName = it },
-                label = { Text(stringResource(R.string.fuel_vendor_placeholder)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                BatteryPercentField(
-                    value = percentStart,
-                    onValueChange = {
-                        percentStart = it
-                        startFromVoltage = false
-                    },
-                    label = stringResource(R.string.fuel_battery_start),
-                    estimated = startFromVoltage,
-                    onFromVoltage = { voltageForEnd = false },
-                    modifier = Modifier.weight(1f),
-                )
-                BatteryPercentField(
-                    value = percentEnd,
-                    onValueChange = {
-                        percentEnd = it
-                        endFromVoltage = false
-                    },
-                    label = stringResource(R.string.fuel_battery_end),
-                    estimated = endFromVoltage,
-                    onFromVoltage = { voltageForEnd = true },
-                    modifier = Modifier.weight(1f),
+        Text(stringResource(R.string.fuel_charger_speed), style = MaterialTheme.typography.labelMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChargerSpeed.entries.forEach { speed ->
+                FilterChip(
+                    selected = chargerSpeed == speed,
+                    onClick = { chargerSpeed = speed },
+                    label = { ChipLabel(speed.label()) },
                 )
             }
+        }
 
+        Text(stringResource(R.string.fuel_location_vendor), style = MaterialTheme.typography.labelMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChargerVendorType.entries.forEach { type ->
+                FilterChip(
+                    selected = vendorType == type,
+                    onClick = { vendorType = type },
+                    label = { ChipLabel(type.label()) },
+                )
+            }
+        }
+
+        OutlinedTextField(
+            value = vendorName,
+            onValueChange = { vendorName = it },
+            label = { Text(stringResource(R.string.fuel_vendor_placeholder)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        FormPair {
+            BatteryPercentField(
+                value = percentStart,
+                onValueChange = {
+                    percentStart = it
+                    startFromVoltage = false
+                },
+                label = stringResource(R.string.fuel_battery_start),
+                estimated = startFromVoltage,
+                onFromVoltage = { voltageForEnd = false },
+                modifier = Modifier.weight(1f),
+            )
+            BatteryPercentField(
+                value = percentEnd,
+                onValueChange = {
+                    percentEnd = it
+                    endFromVoltage = false
+                },
+                label = stringResource(R.string.fuel_battery_end),
+                estimated = endFromVoltage,
+                onFromVoltage = { voltageForEnd = true },
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        FormPair {
             OutlinedTextField(
                 value = pricePerKwh,
                 onValueChange = {
@@ -1023,15 +1059,14 @@ internal fun AddEditChargingRecordSheet(
                         totalCost = formatTotalCost(price * kwhValue)
                     }
                 },
-                label = { Text(stringResource(R.string.fuel_price_per_kwh, currencySymbol)) },
+                label = { FormLabel(stringResource(R.string.fuel_price_per_kwh, currencySymbol)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
-
             OutlinedTextField(
                 value = totalCost,
                 onValueChange = {
@@ -1041,124 +1076,66 @@ internal fun AddEditChargingRecordSheet(
                         pricePerKwh = formatPricePerKwh(cost / kwhValue)
                     }
                 },
-                label = { Text(stringResource(R.string.fuel_total_cost)) },
+                label = { FormLabel(stringResource(R.string.fuel_total_cost)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
+        }
 
+        OutlinedTextField(
+            value = mileage,
+            onValueChange = { mileage = sanitizeMileageInput(it) },
+            label = { Text(stringResource(R.string.fuel_odometer_reading, unitSystem.distanceUnit)) },
+            singleLine = true,
+            visualTransformation = ThousandsSeparatorVisualTransformation(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Decimal,
+                imeAction = ImeAction.Next,
+            ),
+            supportingText = odometerConflict?.let { conflict ->
+                { OdometerConflictHint(conflict, unitSystem) }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        HorizontalDivider()
+
+        Text(stringResource(R.string.fuel_battery_health_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+
+        OutlinedTextField(
+            value = estRange100,
+            onValueChange = { estRange100 = it.filter(Char::isDigit) },
+            label = { Text(stringResource(R.string.fuel_est_range_soc, unitSystem.distanceUnit)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                value = mileage,
-                onValueChange = { mileage = sanitizeMileageInput(it) },
-                label = { Text(stringResource(R.string.fuel_odometer_reading, unitSystem.distanceUnit)) },
+                value = rangeAtEnd,
+                onValueChange = { rangeAtEnd = it.filter(Char::isDigit) },
+                label = { Text(stringResource(R.string.fuel_est_range_end)) },
                 singleLine = true,
-                visualTransformation = ThousandsSeparatorVisualTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
-                    imeAction = ImeAction.Next,
-                ),
-                supportingText = odometerConflict?.let { conflict ->
-                    { OdometerConflictHint(conflict, unitSystem) }
-                },
-                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
             )
-
-            HorizontalDivider()
-
-            Text(stringResource(R.string.fuel_battery_health_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = estRange100,
-                    onValueChange = { estRange100 = it.filter(Char::isDigit) },
-                    label = { Text(stringResource(R.string.fuel_est_range_soc, unitSystem.distanceUnit)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = rangeAtEnd,
-                    onValueChange = { rangeAtEnd = it.filter(Char::isDigit) },
-                    label = { Text(stringResource(R.string.fuel_est_range_end)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f),
-                )
-                Button(
-                    onClick = {
-                        val endPct = percentEnd.toIntOrNull()
-                        val endRng = rangeAtEnd.toIntOrNull()
-                        if (endPct != null && endPct > 0 && endRng != null) {
-                            val calc100 = (endRng / (endPct / 100.0)).toInt()
-                            estRange100 = calc100.toString()
-                        }
-                    },
-                    enabled = percentEnd.toIntOrNull() != null && rangeAtEnd.toIntOrNull() != null,
-                ) {
-                    Text(stringResource(R.string.fuel_auto_calculate))
-                }
-            }
-
-            val saveRecord = {
-                val inputMileage = mileage.parseToIntOrNull() ?: 0
-                // Unchanged fields keep their stored values (no unit-rounding drift).
-                val canonicalMileage = UnitConverter.canonicalMilesFromInput(inputMileage, unitSystem, initial?.mileage)
-                val canonicalKwh = kwhValue ?: 0.0
-                val finalTotalCost = totalCostValue ?: 0.0
-                val inputEstRange = estRange100.parseToIntOrNull()
-                val canonicalEstRange = inputEstRange?.let {
-                    UnitConverter.canonicalWholeMilesFromInput(it, unitSystem, initial?.estimatedRangeAt100)
-                }
-
-                saveIfChanged(
-                    initial = initial?.takeIf { it.id != 0L },
-                    normalize = { it.copy(uuid = "", updatedAt = 0L) },
-                    onSave = onSave,
-                    onUnchanged = onDismiss,
-                    edited = ChargingRecord(
-                        id = initial?.id ?: 0,
-                        vehicleId = initial?.vehicleId ?: 0,
-                        date = date,
-                        mileage = canonicalMileage,
-                        kwhAdded = canonicalKwh,
-                        chargerSpeed = chargerSpeed,
-                        batteryPercentStart = percentStart.parseToIntOrNull() ?: 20,
-                        batteryPercentEnd = percentEnd.parseToIntOrNull() ?: 80,
-                        totalCost = finalTotalCost,
-                        vendor = vendorName,
-                        vendorType = vendorType,
-                        estimatedRangeAt100 = canonicalEstRange,
-                        lubeLoggerId = initial?.lubeLoggerId,
-                        lubeLoggerSyncHash = initial?.lubeLoggerSyncHash,
-                    ),
-                )
-            }
-
-            if (showConflictConfirm && odometerConflict != null && canonicalInput != null) {
-                OdometerConflictDialog(
-                    conflict = odometerConflict,
-                    newMiles = canonicalInput,
-                    unitSystem = unitSystem,
-                    onConfirm = {
-                        showConflictConfirm = false
-                        saveRecord()
-                    },
-                    onDismiss = { showConflictConfirm = false },
-                )
-            }
-
             Button(
-                onClick = { if (odometerConflict != null) showConflictConfirm = true else saveRecord() },
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    val endPct = percentEnd.toIntOrNull()
+                    val endRng = rangeAtEnd.toIntOrNull()
+                    if (endPct != null && endPct > 0 && endRng != null) {
+                        val calc100 = (endRng / (endPct / 100.0)).toInt()
+                        estRange100 = calc100.toString()
+                    }
+                },
+                enabled = percentEnd.toIntOrNull() != null && rangeAtEnd.toIntOrNull() != null,
             ) {
-                Text(stringResource(R.string.fuel_save_charging))
+                Text(stringResource(R.string.fuel_auto_calculate))
             }
         }
     }
@@ -1238,6 +1215,12 @@ private fun FuelSummaryCard(
     economyUnit: FuelEconomyUnit,
     modifier: Modifier = Modifier,
     currencySymbol: String = "$",
+    /** Per-tank figures of a vehicle with a second tank; empty for one tank (discussion #185). */
+    tankStats: List<TankStats> = emptyList(),
+    tankFuels: TankFuels = TankFuels(),
+    /** Cost of both fuels per mile, shown with [tankStats]. */
+    fuelCostPerMile: Double? = null,
+    unitSystem: UnitSystem = UnitSystem.IMPERIAL,
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -1249,38 +1232,52 @@ private fun FuelSummaryCard(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                val (bestBg, bestFg) = bestMpgColors()
-                val (avgBg, avgFg) = averageMpgColors()
-                val (worstBg, worstFg) = worstMpgColors()
-
-                MpgStatBox(
-                    label = stringResource(R.string.fuel_best),
-                    value = UnitConverter.formatFuelEconomy(bestMpg, economyUnit),
-                    containerColor = bestBg,
-                    contentColor = bestFg,
-                    modifier = Modifier.weight(1f),
-                )
-                MpgStatBox(
-                    label = stringResource(R.string.fuel_average),
-                    value = UnitConverter.formatFuelEconomy(averageMpg, economyUnit),
-                    containerColor = avgBg,
-                    contentColor = avgFg,
-                    modifier = Modifier.weight(1f),
-                )
-                MpgStatBox(
-                    label = stringResource(R.string.fuel_worst),
-                    value = UnitConverter.formatFuelEconomy(worstMpg, economyUnit),
-                    containerColor = worstBg,
-                    contentColor = worstFg,
-                    modifier = Modifier.weight(1f),
+            if (tankStats.isEmpty()) {
+                EconomyStats(bestMpg = bestMpg, averageMpg = averageMpg, worstMpg = worstMpg, economyUnit = economyUnit)
+            } else {
+                tankStats.forEachIndexed { index, stats ->
+                    Text(
+                        text = tankLabel(stats.tank, tankFuels),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = if (index == 0) 0.dp else 12.dp, bottom = 4.dp),
+                    )
+                    EconomyStats(
+                        bestMpg = stats.bestMpg,
+                        averageMpg = stats.averageMpg,
+                        worstMpg = stats.worstMpg,
+                        economyUnit = economyUnit,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.fuel_tank_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+
+            fuelCostPerMile?.let { perMile ->
+                val perUnit = if (unitSystem == UnitSystem.METRIC) perMile / UnitConverter.KM_PER_MILE else perMile
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.fuel_cost_both),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    )
+                    Text(
+                        text = formatMoneyPerUnit(perUnit, currencySymbol, unitSystem.distanceUnit),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1299,6 +1296,40 @@ private fun FuelSummaryCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun EconomyStats(bestMpg: Double?, averageMpg: Double?, worstMpg: Double?, economyUnit: FuelEconomyUnit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        val (bestBg, bestFg) = bestMpgColors()
+        val (avgBg, avgFg) = averageMpgColors()
+        val (worstBg, worstFg) = worstMpgColors()
+
+        MpgStatBox(
+            label = stringResource(R.string.fuel_best),
+            value = UnitConverter.formatFuelEconomy(bestMpg, economyUnit),
+            containerColor = bestBg,
+            contentColor = bestFg,
+            modifier = Modifier.weight(1f),
+        )
+        MpgStatBox(
+            label = stringResource(R.string.fuel_average),
+            value = UnitConverter.formatFuelEconomy(averageMpg, economyUnit),
+            containerColor = avgBg,
+            contentColor = avgFg,
+            modifier = Modifier.weight(1f),
+        )
+        MpgStatBox(
+            label = stringResource(R.string.fuel_worst),
+            value = UnitConverter.formatFuelEconomy(worstMpg, economyUnit),
+            containerColor = worstBg,
+            contentColor = worstFg,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -1352,6 +1383,8 @@ private fun FuelRecordRow(
     onMarkMissed: () -> Unit = {},
     gpsInterval: GpsInterval? = null,
     gpsEconomy: GpsEconomyEntry? = null,
+    /** The tank that was filled, on a vehicle with two. */
+    tankName: String? = null,
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -1404,7 +1437,11 @@ private fun FuelRecordRow(
                         UnitConverter.formatVolume(record.gallons, unitSystem),
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    fuelGradeLabel(record.fuelGrade)?.let { grade ->
+                    tankName?.let { name ->
+                        AssistChip(onClick = {}, enabled = false, label = { ChipLabel(name) })
+                    }
+                    // "LPG" twice says nothing: a grade that repeats the tank's name is left out.
+                    fuelGradeLabel(record.fuelGrade)?.takeUnless { it.equals(tankName, ignoreCase = true) }?.let { grade ->
                         AssistChip(onClick = {}, enabled = false, label = { ChipLabel(grade) })
                     }
                     if (!record.isFullTank) {
@@ -1534,14 +1571,13 @@ internal fun AddEditFuelRecordSheet(
     onTripDistanceModeChange: (Boolean) -> Unit = {},
     /** Issue #113 phase 2: estimating a blank odometer from trips, for the sheet's date. */
     gpsOdometer: (date: Long) -> GpsOdometerState = { GpsOdometerState() },
+    /** The fuels of a vehicle with two tanks (discussion #185); null hides the tank choice. */
+    tankFuels: TankFuels? = null,
+    /** Tank pre-selected for a new fill-up: the one filled last. */
+    defaultTank: Int = FuelTank.MAIN,
+    /** Grade last used in a tank, to pre-select when a new fill-up switches to it. */
+    defaultGradeForTank: (tank: Int) -> String? = { null },
 ) {
-    var showDiscardDialog by remember { mutableStateOf(false) }
-    var isFormDirty: () -> Boolean = { false }
-    // Back, a scrim tap or a swipe down with unsaved edits asks first instead of discarding (A10).
-    val sheetState = rememberDiscardGuardedSheetState(
-        isDirty = { isFormDirty() },
-        onDismissBlocked = { showDiscardDialog = true },
-    )
     // Decimal separator of the app language, for the trip distance field.
     val locale = LocalConfiguration.current.locales[0]
     var mileage by remember {
@@ -1568,25 +1604,24 @@ internal fun AddEditFuelRecordSheet(
     var isFullTank by remember { mutableStateOf(initial?.isFullTank ?: true) }
     var missedFuelUp by remember { mutableStateOf(initial?.missedFuelUp ?: false) }
     var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
-    val startGrade = if (initial != null) initial.fuelGrade else defaultFuelGrade
+    // Stays as stored until another tank is tapped, and while the vehicle has one tank.
+    var tank by remember {
+        mutableIntStateOf(initial?.tank ?: if (tankFuels != null) defaultTank else FuelTank.UNSET)
+    }
+    val startGrade = when {
+        initial != null -> initial.fuelGrade
+        tankFuels != null -> defaultGradeForTank(defaultTank)
+        else -> defaultFuelGrade
+    }
     var selectedGrade by remember { mutableStateOf(FuelGrade.fromStored(startGrade)) }
     var isCustomGrade by remember { mutableStateOf(!startGrade.isNullOrBlank() && (FuelGrade.fromStored(startGrade) == null)) }
     var customGrade by remember { mutableStateOf(if (FuelGrade.fromStored(startGrade) == null) startGrade.orEmpty() else "") }
     var date by remember { mutableLongStateOf(initial?.date ?: System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    val formFields = listOf(mileage, tripDistance, gallons, totalCost, isFullTank, missedFuelUp, notes, selectedGrade, isCustomGrade, customGrade, date)
+    val formFields = listOf(mileage, tripDistance, gallons, totalCost, isFullTank, missedFuelUp, notes, selectedGrade, isCustomGrade, customGrade, date, tank)
     val openedWith = remember { formFields }
-    isFormDirty = { formFields != openedWith }
-    if (showDiscardDialog) {
-        DiscardChangesDialog(
-            onKeepEditing = { showDiscardDialog = false },
-            onDiscard = {
-                showDiscardDialog = false
-                onDismiss()
-            },
-        )
-    }
+    val isDirty = formFields != openedWith
 
     // The vehicle's initial mileage counts as a reading, so the first fill-up can use trip distance too.
     val tripBase = remember(odometerReadings, date, initialMileage) {
@@ -1668,73 +1703,126 @@ internal fun AddEditFuelRecordSheet(
 
     val focusManager = LocalFocusManager.current
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        properties = discardGuardSheetProperties(isFormDirty()),
+    val saveRecord = {
+        val inputMileage = effectiveMileage.parseToIntOrNull() ?: 0
+        // Unchanged fields keep their stored values (no unit-rounding drift). A blank
+        // odometer takes the GPS estimate (latest reading + trips since), flagged as such.
+        // Trip distance keeps its decimals (base reading + distance, not rounded).
+        val canonicalMileage = gpsEstimate?.miles
+            ?: (if (useTripDistance) tripResult else null)
+            ?: UnitConverter.canonicalMilesFromInput(inputMileage, unitSystem, initial?.mileage)
+        val odometerSource = if ((gpsEstimate != null) || keepsStoredEstimate) OdometerSource.GPS_ESTIMATE else OdometerSource.MANUAL
+        val inputGallons = gallonsValue ?: 0.0
+        val canonicalGallons = UnitConverter.canonicalGallonsFromInput(inputGallons, unitSystem, initial?.gallons)
+        val finalTotalCost = totalCostValue ?: 0.0
+        val pricePerGallon = when {
+            (initial != null) && (canonicalGallons == initial.gallons) && (finalTotalCost == initial.totalCost) -> initial.pricePerGallon
+            canonicalGallons > 0.0 -> finalTotalCost / canonicalGallons
+            else -> 0.0
+        }
+        saveIfChanged(
+            initial = initial?.takeIf { it.id != 0L },
+            normalize = { it.copy(uuid = "", updatedAt = 0L) },
+            onSave = onSave,
+            onUnchanged = onDismiss,
+            edited = FuelRecord(
+                id = initial?.id ?: 0,
+                vehicleId = initial?.vehicleId ?: 0,
+                date = date,
+                mileage = canonicalMileage,
+                gallons = canonicalGallons,
+                totalCost = finalTotalCost,
+                pricePerGallon = pricePerGallon,
+                isFullTank = isFullTank,
+                missedFuelUp = missedFuelUp,
+                lubeLoggerId = initial?.lubeLoggerId,
+                lubeLoggerSyncHash = initial?.lubeLoggerSyncHash,
+                fuelGrade = when {
+                    isCustomGrade -> customGrade.trim().takeIf { it.isNotEmpty() }
+                    // An unchanged grade keeps its stored text ("Premium" from an import), so
+                    // saving without changes doesn't mark the fill-up as changed for sync.
+                    selectedGrade != null && selectedGrade == FuelGrade.fromStored(startGrade) -> startGrade
+                    else -> selectedGrade?.name
+                },
+                notes = notes.trim(),
+                odometerSource = odometerSource,
+                tank = tank,
+            ),
+        )
+    }
+
+    if (showConflictConfirm && odometerConflict != null && canonicalInput != null) {
+        OdometerConflictDialog(
+            conflict = odometerConflict,
+            newMiles = canonicalInput,
+            unitSystem = unitSystem,
+            onConfirm = {
+                showConflictConfirm = false
+                saveRecord()
+            },
+            onDismiss = { showConflictConfirm = false },
+        )
+    }
+
+    FormScreen(
+        title = stringResource(if (initial != null) R.string.fuel_edit_fillup else R.string.fuel_log_fillup),
+        isDirty = isDirty,
+        onDismiss = onDismiss,
+        onSave = { if (odometerConflict != null) showConflictConfirm = true else saveRecord() },
+        saveEnabled = canSave,
+        // A disabled Save says why (issue #113: it used to grey out silently).
+        saveHint = saveBlock?.let { stringResource(it.messageRes) },
     ) {
-        DiscardGuardBackHandler(isFormDirty()) { showDiscardDialog = true }
-        val sheetScrollState = rememberScrollState()
-        Column(
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(sheetScrollState)
-                .verticalScrollbar(sheetScrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(if (initial != null) stringResource(R.string.fuel_edit_fillup) else stringResource(R.string.fuel_log_fillup), style = MaterialTheme.typography.titleLarge)
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = date.toDisplayDate(),
-                    onValueChange = {},
-                    readOnly = true,
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.doc_select_date)) },
-                    trailingIcon = {
-                        IconButton(onClick = { showDatePicker = true }) {
-                            Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.doc_select_date))
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusProperties { canFocus = false },
-                )
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clickable { showDatePicker = true }
-                )
-            }
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                value = date.toDisplayDate(),
+                onValueChange = {},
+                readOnly = true,
+                singleLine = true,
+                label = { Text(stringResource(R.string.doc_select_date)) },
+                trailingIcon = {
+                    IconButton(onClick = { showDatePicker = true }) {
+                        Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.doc_select_date))
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusProperties { canFocus = false },
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable { showDatePicker = true }
+            )
+        }
 
+        FormPair {
             OutlinedTextField(
                 value = gallons,
                 onValueChange = { gallons = it.filter { c -> c.isDigit() || c == '.' || c == ',' } },
-                label = { Text(if (unitSystem == UnitSystem.IMPERIAL) stringResource(R.string.fuel_gallons) else stringResource(R.string.fuel_liters)) },
+                label = { FormLabel(if (unitSystem == UnitSystem.IMPERIAL) stringResource(R.string.fuel_gallons) else stringResource(R.string.fuel_liters)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
             OutlinedTextField(
                 value = totalCost,
                 onValueChange = { totalCost = it.filter { c -> c.isDigit() || c == '.' || c == ',' } },
-                label = { Text(stringResource(R.string.fuel_total_cost)) },
+                label = { FormLabel(stringResource(R.string.fuel_total_cost)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
                 ),
                 supportingText = {
                     if ((gallonsValue != null) && (gallonsValue > 0.0) && (totalCostValue != null)) {
@@ -1742,285 +1830,229 @@ internal fun AddEditFuelRecordSheet(
                         Text(formatMoneyPerUnit(totalCostValue / gallonsValue, currencySymbol, unitLabel))
                     }
                 },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            SegmentedButton(
+                selected = !useTripDistance,
+                onClick = {
+                    if (useTripDistance) {
+                        // Carry the computed reading over so switching modes doesn't lose it.
+                        tripResult?.let { mileage = UnitConverter.displayDistanceValue(it, unitSystem).toString() }
+                        isTripMode = false
+                        onTripDistanceModeChange(false)
+                    }
+                },
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                icon = {},
+            ) {
+                Text(stringResource(R.string.fuel_entry_mode_odometer), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            }
+            SegmentedButton(
+                selected = useTripDistance,
+                onClick = {
+                    if (!useTripDistance) {
+                        val typed = mileage.parseToIntOrNull()
+                        if ((typed != null) && (tripBaseDisplay != null) && (typed >= tripBaseDisplay)) {
+                            tripDistance = (typed - tripBaseDisplay).toString()
+                        }
+                        isTripMode = true
+                        onTripDistanceModeChange(true)
+                    }
+                },
+                enabled = tripBase != null,
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                icon = {},
+            ) {
+                Text(stringResource(R.string.fuel_entry_mode_trip), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            }
+        }
+        if (tripBase == null) {
+            Text(
+                stringResource(R.string.fuel_trip_needs_earlier_reading),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (useTripDistance) {
+            OutlinedTextField(
+                value = tripDistance,
+                onValueChange = { tripDistance = sanitizeDecimalInput(it, locale) },
+                label = { Text(stringResource(R.string.fuel_trip_distance, unitSystem.distanceUnit)) },
+                singleLine = true,
+                visualTransformation = DecimalGroupingVisualTransformation(locale),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = { focusManager.clearFocus() },
+                ),
+                supportingText = {
+                    val baseText = UnitConverter.formatDistance(tripBase ?: 0.0, unitSystem)
+                    if (tripResult != null) {
+                        Column {
+                            val resultText = UnitConverter.formatDistance(tripResult, unitSystem)
+                            Text(stringResource(R.string.fuel_trip_resulting_odometer, resultText, baseText))
+                            odometerConflict?.let { OdometerConflictHint(it, unitSystem) }
+                        }
+                    } else if (gpsEstimate != null) {
+                        // The estimate and, below it, the reading it doesn't fit (issue: persona E7).
+                        Column {
+                            GpsEstimateHint(gpsEstimate, unitSystem)
+                            odometerConflict?.let { OdometerConflictHint(it, unitSystem) }
+                        }
+                    } else {
+                        Text(stringResource(R.string.fuel_trip_last_reading, baseText))
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = !useTripDistance,
-                    onClick = {
-                        if (useTripDistance) {
-                            // Carry the computed reading over so switching modes doesn't lose it.
-                            tripResult?.let { mileage = UnitConverter.displayDistanceValue(it, unitSystem).toString() }
-                            isTripMode = false
-                            onTripDistanceModeChange(false)
-                        }
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    icon = {},
-                ) {
-                    Text(stringResource(R.string.fuel_entry_mode_odometer), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                SegmentedButton(
-                    selected = useTripDistance,
-                    onClick = {
-                        if (!useTripDistance) {
-                            val typed = mileage.parseToIntOrNull()
-                            if ((typed != null) && (tripBaseDisplay != null) && (typed >= tripBaseDisplay)) {
-                                tripDistance = (typed - tripBaseDisplay).toString()
-                            }
-                            isTripMode = true
-                            onTripDistanceModeChange(true)
-                        }
-                    },
-                    enabled = tripBase != null,
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    icon = {},
-                ) {
-                    Text(stringResource(R.string.fuel_entry_mode_trip), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            if (tripBase == null) {
-                Text(
-                    stringResource(R.string.fuel_trip_needs_earlier_reading),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            if (useTripDistance) {
-                OutlinedTextField(
-                    value = tripDistance,
-                    onValueChange = { tripDistance = sanitizeDecimalInput(it, locale) },
-                    label = { Text(stringResource(R.string.fuel_trip_distance, unitSystem.distanceUnit)) },
-                    singleLine = true,
-                    visualTransformation = DecimalGroupingVisualTransformation(locale),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() },
-                    ),
-                    supportingText = {
-                        val baseText = UnitConverter.formatDistance(tripBase ?: 0.0, unitSystem)
-                        if (tripResult != null) {
-                            Column {
-                                val resultText = UnitConverter.formatDistance(tripResult, unitSystem)
-                                Text(stringResource(R.string.fuel_trip_resulting_odometer, resultText, baseText))
-                                odometerConflict?.let { OdometerConflictHint(it, unitSystem) }
-                            }
-                        } else if (gpsEstimate != null) {
-                            // The estimate and, below it, the reading it doesn't fit (issue: persona E7).
+        } else {
+            OutlinedTextField(
+                value = mileage,
+                onValueChange = { mileage = sanitizeMileageInput(it) },
+                label = { Text(stringResource(R.string.fuel_odometer_reading, unitSystem.distanceUnit)) },
+                singleLine = true,
+                visualTransformation = ThousandsSeparatorVisualTransformation(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = { focusManager.clearFocus() },
+                ),
+                supportingText = when {
+                    gpsEstimate != null -> {
+                        // The estimate and, below it, the reading it doesn't fit (persona E7).
+                        {
                             Column {
                                 GpsEstimateHint(gpsEstimate, unitSystem)
                                 odometerConflict?.let { OdometerConflictHint(it, unitSystem) }
                             }
-                        } else {
-                            Text(stringResource(R.string.fuel_trip_last_reading, baseText))
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                OutlinedTextField(
-                    value = mileage,
-                    onValueChange = { mileage = sanitizeMileageInput(it) },
-                    label = { Text(stringResource(R.string.fuel_odometer_reading, unitSystem.distanceUnit)) },
-                    singleLine = true,
-                    visualTransformation = ThousandsSeparatorVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() },
-                    ),
-                    supportingText = when {
-                        gpsEstimate != null -> {
-                            // The estimate and, below it, the reading it doesn't fit (persona E7).
-                            {
-                                Column {
-                                    GpsEstimateHint(gpsEstimate, unitSystem)
-                                    odometerConflict?.let { OdometerConflictHint(it, unitSystem) }
-                                }
-                            }
-                        }
-                        odometerConflict != null -> {
-                            { OdometerConflictHint(odometerConflict, unitSystem) }
-                        }
-                        keepsStoredEstimate -> {
-                            { Text(stringResource(R.string.fuel_odometer_estimated_edit_hint)) }
-                        }
-                        else -> null
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            Text(stringResource(R.string.fuel_grade_title), style = MaterialTheme.typography.labelMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FuelGrade.entries.forEach { grade ->
-                    FilterChip(
-                        selected = selectedGrade == grade,
-                        // Tapping the selected chip again clears it: the grade is optional.
-                        onClick = {
-                            selectedGrade = if (selectedGrade == grade) null else grade
-                            isCustomGrade = false
-                        },
-                        label = { ChipLabel(grade.label()) },
-                    )
-                }
-                FilterChip(
-                    selected = isCustomGrade,
-                    onClick = {
-                        isCustomGrade = !isCustomGrade
-                        if (isCustomGrade) selectedGrade = null
-                    },
-                    label = { Text(stringResource(R.string.fuel_grade_other)) },
-                )
-            }
-            if (isCustomGrade) {
-                OutlinedTextField(
-                    value = customGrade,
-                    onValueChange = { customGrade = it.take(MAX_CUSTOM_GRADE_LENGTH) },
-                    label = { Text(stringResource(R.string.fuel_grade_custom_hint)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Characters,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() },
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            HorizontalDivider()
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { isFullTank = !isFullTank },
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column {
-                    Text(stringResource(R.string.fuel_filled_full), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.fuel_full_tank_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(checked = isFullTank, onCheckedChange = { isFullTank = it })
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { missedFuelUp = !missedFuelUp },
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(stringResource(R.string.fuel_missed_before), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.fuel_missed_before_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(checked = missedFuelUp, onCheckedChange = { missedFuelUp = it })
-            }
-
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text(stringResource(R.string.common_notes)) },
-                minLines = 2,
-                maxLines = 6,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    }
+                    odometerConflict != null -> {
+                        { OdometerConflictHint(odometerConflict, unitSystem) }
+                    }
+                    keepsStoredEstimate -> {
+                        { Text(stringResource(R.string.fuel_odometer_estimated_edit_hint)) }
+                    }
+                    else -> null
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
-
-            val saveRecord = {
-                val inputMileage = effectiveMileage.parseToIntOrNull() ?: 0
-                // Unchanged fields keep their stored values (no unit-rounding drift). A blank
-                // odometer takes the GPS estimate (latest reading + trips since), flagged as such.
-                // Trip distance keeps its decimals (base reading + distance, not rounded).
-                val canonicalMileage = gpsEstimate?.miles
-                    ?: (if (useTripDistance) tripResult else null)
-                    ?: UnitConverter.canonicalMilesFromInput(inputMileage, unitSystem, initial?.mileage)
-                val odometerSource = if ((gpsEstimate != null) || keepsStoredEstimate) OdometerSource.GPS_ESTIMATE else OdometerSource.MANUAL
-                val inputGallons = gallonsValue ?: 0.0
-                val canonicalGallons = UnitConverter.canonicalGallonsFromInput(inputGallons, unitSystem, initial?.gallons)
-                val finalTotalCost = totalCostValue ?: 0.0
-                val pricePerGallon = when {
-                    (initial != null) && (canonicalGallons == initial.gallons) && (finalTotalCost == initial.totalCost) -> initial.pricePerGallon
-                    canonicalGallons > 0.0 -> finalTotalCost / canonicalGallons
-                    else -> 0.0
-                }
-                saveIfChanged(
-                    initial = initial?.takeIf { it.id != 0L },
-                    normalize = { it.copy(uuid = "", updatedAt = 0L) },
-                    onSave = onSave,
-                    onUnchanged = onDismiss,
-                    edited = FuelRecord(
-                        id = initial?.id ?: 0,
-                        vehicleId = initial?.vehicleId ?: 0,
-                        date = date,
-                        mileage = canonicalMileage,
-                        gallons = canonicalGallons,
-                        totalCost = finalTotalCost,
-                        pricePerGallon = pricePerGallon,
-                        isFullTank = isFullTank,
-                        missedFuelUp = missedFuelUp,
-                        lubeLoggerId = initial?.lubeLoggerId,
-                        lubeLoggerSyncHash = initial?.lubeLoggerSyncHash,
-                        fuelGrade = when {
-                            isCustomGrade -> customGrade.trim().takeIf { it.isNotEmpty() }
-                            // An unchanged grade keeps its stored text ("Premium" from an import), so
-                            // saving without changes doesn't mark the fill-up as changed for sync.
-                            selectedGrade != null && selectedGrade == FuelGrade.fromStored(startGrade) -> startGrade
-                            else -> selectedGrade?.name
-                        },
-                        notes = notes.trim(),
-                        odometerSource = odometerSource,
-                    ),
-                )
-            }
-
-            if (showConflictConfirm && odometerConflict != null && canonicalInput != null) {
-                OdometerConflictDialog(
-                    conflict = odometerConflict,
-                    newMiles = canonicalInput,
-                    unitSystem = unitSystem,
-                    onConfirm = {
-                        showConflictConfirm = false
-                        saveRecord()
-                    },
-                    onDismiss = { showConflictConfirm = false },
-                )
-            }
-
-            Button(
-                onClick = { if (odometerConflict != null) showConflictConfirm = true else saveRecord() },
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.common_save))
-            }
-            // A disabled Save button says why (issue #113: it used to grey out silently).
-            saveBlock?.let { block ->
-                Text(
-                    stringResource(block.messageRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
         }
+
+        if (tankFuels != null) {
+            Text(stringResource(R.string.fuel_tank_title), style = MaterialTheme.typography.labelMedium)
+            TankPicker(
+                selected = FuelTank.of(tank),
+                fuels = tankFuels,
+                onSelect = { picked ->
+                    val previousGrade = defaultGradeForTank(FuelTank.of(tank))
+                    val enteredGrade = if (isCustomGrade) customGrade.ifBlank { null } else selectedGrade?.name
+                    // A new fill-up follows the tank's last grade, unless one was picked already.
+                    if ((initial == null) && (picked != FuelTank.of(tank)) &&
+                        (enteredGrade == (FuelGrade.fromStored(previousGrade)?.name ?: previousGrade))
+                    ) {
+                        val grade = defaultGradeForTank(picked)
+                        selectedGrade = FuelGrade.fromStored(grade)
+                        isCustomGrade = !grade.isNullOrBlank() && (selectedGrade == null)
+                        customGrade = if (isCustomGrade) grade.orEmpty() else ""
+                    }
+                    tank = picked
+                },
+            )
+        }
+
+        Text(stringResource(R.string.fuel_grade_title), style = MaterialTheme.typography.labelMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FuelGrade.entries.forEach { grade ->
+                FilterChip(
+                    selected = selectedGrade == grade,
+                    // Tapping the selected chip again clears it: the grade is optional.
+                    onClick = {
+                        selectedGrade = if (selectedGrade == grade) null else grade
+                        isCustomGrade = false
+                    },
+                    label = { ChipLabel(grade.label()) },
+                )
+            }
+            FilterChip(
+                selected = isCustomGrade,
+                onClick = {
+                    isCustomGrade = !isCustomGrade
+                    if (isCustomGrade) selectedGrade = null
+                },
+                label = { Text(stringResource(R.string.fuel_grade_other)) },
+            )
+        }
+        if (isCustomGrade) {
+            OutlinedTextField(
+                value = customGrade,
+                onValueChange = { customGrade = it.take(MAX_CUSTOM_GRADE_LENGTH) },
+                label = { Text(stringResource(R.string.fuel_grade_custom_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = { focusManager.clearFocus() },
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        HorizontalDivider()
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { isFullTank = !isFullTank },
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                Text(stringResource(R.string.fuel_filled_full), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.fuel_full_tank_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = isFullTank, onCheckedChange = { isFullTank = it })
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { missedFuelUp = !missedFuelUp },
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(R.string.fuel_missed_before), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.fuel_missed_before_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = missedFuelUp, onCheckedChange = { missedFuelUp = it })
+        }
+
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text(stringResource(R.string.common_notes)) },
+            maxLines = 6,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

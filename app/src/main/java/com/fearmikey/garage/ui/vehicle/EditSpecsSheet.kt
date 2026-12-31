@@ -11,11 +11,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,7 +39,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -80,10 +77,7 @@ import androidx.compose.ui.zIndex
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.entity.CustomSpecGroup
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
-import com.fearmikey.garage.ui.components.DiscardChangesDialog
-import com.fearmikey.garage.ui.components.DiscardGuardBackHandler
-import com.fearmikey.garage.ui.components.discardGuardSheetProperties
-import com.fearmikey.garage.ui.components.rememberDiscardGuardedSheetState
+import com.fearmikey.garage.ui.components.FormScreenFrame
 import com.fearmikey.garage.ui.components.verticalScrollbar
 import com.fearmikey.garage.ui.util.UnitSystem
 
@@ -196,7 +190,6 @@ private sealed interface EditorDialog {
     data class RenameSubgroup(val group: String, val subgroup: String) : EditorDialog
     data class DeleteSubgroup(val group: String, val subgroup: String) : EditorDialog
     data class Move(val row: SpecRow) : EditorDialog
-    data object Discard : EditorDialog
 }
 
 @Composable
@@ -246,100 +239,88 @@ internal fun EditSpecsSheet(
         scrollToKey = null
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberDiscardGuardedSheetState({ isDirty }) { dialog = EditorDialog.Discard },
-        properties = discardGuardSheetProperties(isDirty),
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+    FormScreenFrame(
+        title = stringResource(R.string.specs_edit_title),
+        isDirty = isDirty,
+        onDismiss = onDismiss,
+        onSave = {
+            onSave(
+                fields.copy(
+                    displacementL = fields.displacementL?.let { SpecUnits.displacementFromInput(it, isMotorcycle) },
+                    customSpecs = SpecRows.save(rows, openedRows, opened.customSpecs),
+                ),
+            )
+        },
     ) {
-        DiscardGuardBackHandler(isDirty) { dialog = EditorDialog.Discard }
-        Column(modifier = Modifier.navigationBarsPadding().imePadding()) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f, fill = false).verticalScrollbar(listState),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item(key = "intro") {
-                    EditorIntro(showSuggestions, onToggleSuggestions = { showSuggestions = !showSuggestions })
-                }
-                items(items, key = { it.key }, contentType = { it::class }) { item ->
-                    when (item) {
-                        is EditorItem.GroupHeader -> GroupHeader(
-                            group = item.group,
-                            isOpen = item.group in openGroups,
-                            filledCount = filledSpecCount(item.group, fields, rows),
-                            onToggle = {
-                                // A row being dragged with another finger leaves the list when its group closes.
-                                drag.stop()
-                                openGroups = if (item.group in openGroups) openGroups - item.group else openGroups + item.group
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "intro") {
+                EditorIntro(showSuggestions, onToggleSuggestions = { showSuggestions = !showSuggestions })
+            }
+            items(items, key = { it.key }, contentType = { it::class }) { item ->
+                when (item) {
+                    is EditorItem.GroupHeader -> GroupHeader(
+                        group = item.group,
+                        isOpen = item.group in openGroups,
+                        filledCount = filledSpecCount(item.group, fields, rows),
+                        onToggle = {
+                            // A row being dragged with another finger leaves the list when its group closes.
+                            drag.stop()
+                            openGroups = if (item.group in openGroups) openGroups - item.group else openGroups + item.group
+                        },
+                        onDialog = { dialog = it },
+                    )
+                    is EditorItem.Field -> StandardField(item.field, fields, unitSystem, isMotorcycle) { fields = it }
+                    is EditorItem.SubgroupHeader -> SubgroupHeader(item.group, item.subgroup, onDialog = { dialog = it })
+                    is EditorItem.Spec -> {
+                        val id = item.row.id
+                        val dragging = drag.draggedId == id
+                        val block = SpecRows.block(rows, id)
+                        CustomSpecRow(
+                            row = item.row,
+                            dragging = dragging,
+                            handleModifier = Modifier.pointerInput(id) {
+                                detectVerticalDragGestures(
+                                    onDragStart = { drag.start(id) },
+                                    onDragEnd = drag::stop,
+                                    onDragCancel = drag::stop,
+                                ) { change, amount ->
+                                    change.consume()
+                                    drag.dragBy(amount)
+                                }
                             },
-                            onDialog = { dialog = it },
-                        )
-                        is EditorItem.Field -> StandardField(item.field, fields, unitSystem, isMotorcycle) { fields = it }
-                        is EditorItem.SubgroupHeader -> SubgroupHeader(item.group, item.subgroup, onDialog = { dialog = it })
-                        is EditorItem.Spec -> {
-                            val id = item.row.id
-                            val dragging = drag.draggedId == id
-                            val block = SpecRows.block(rows, id)
-                            CustomSpecRow(
-                                row = item.row,
-                                dragging = dragging,
-                                handleModifier = Modifier.pointerInput(id) {
-                                    detectVerticalDragGestures(
-                                        onDragStart = { drag.start(id) },
-                                        onDragEnd = drag::stop,
-                                        onDragCancel = drag::stop,
-                                    ) { change, amount ->
-                                        change.consume()
-                                        drag.dragBy(amount)
-                                    }
-                                },
-                                onMoveUp = { rows = SpecRows.step(rows, id, -1) }.takeIf { block.first() != id },
-                                onMoveDown = { rows = SpecRows.step(rows, id, 1) }.takeIf { block.last() != id },
-                                onMoveToGroup = { dialog = EditorDialog.Move(item.row) },
-                                onLabelChange = { rows = SpecRows.setLabel(rows, id, it) },
-                                onValueChange = { rows = SpecRows.setValue(rows, id, it) },
-                                onRemove = { rows = SpecRows.remove(rows, id) },
-                                modifier = if (dragging) {
-                                    Modifier.zIndex(1f).graphicsLayer { translationY = drag.translationOf(id) }
-                                } else {
-                                    Modifier.animateItem()
-                                },
-                            )
-                        }
-                        is EditorItem.AddSpec -> AddSpec(
-                            suggestions = if (showSuggestions && item.subgroup == null) {
-                                presetSuggestions(item.group, rows, translations)
+                            onMoveUp = { rows = SpecRows.step(rows, id, -1) }.takeIf { block.first() != id },
+                            onMoveDown = { rows = SpecRows.step(rows, id, 1) }.takeIf { block.last() != id },
+                            onMoveToGroup = { dialog = EditorDialog.Move(item.row) },
+                            onLabelChange = { rows = SpecRows.setLabel(rows, id, it) },
+                            onValueChange = { rows = SpecRows.setValue(rows, id, it) },
+                            onRemove = { rows = SpecRows.remove(rows, id) },
+                            modifier = if (dragging) {
+                                Modifier.zIndex(1f).graphicsLayer { translationY = drag.translationOf(id) }
                             } else {
-                                emptyList()
+                                Modifier.animateItem()
                             },
-                            onAdd = { rows = SpecRows.add(rows, item.group, item.subgroup, it) },
                         )
                     }
-                }
-                item(key = "add-group") {
-                    OutlinedButton(onClick = { dialog = EditorDialog.AddGroup }) {
-                        Icon(Icons.Filled.Add, contentDescription = null)
-                        Text(stringResource(R.string.spec_group_add), modifier = Modifier.padding(start = 8.dp))
-                    }
+                    is EditorItem.AddSpec -> AddSpec(
+                        suggestions = if (showSuggestions && item.subgroup == null) {
+                            presetSuggestions(item.group, rows, translations)
+                        } else {
+                            emptyList()
+                        },
+                        onAdd = { rows = SpecRows.add(rows, item.group, item.subgroup, it) },
+                    )
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            ) {
-                TextButton(onClick = { if (isDirty) dialog = EditorDialog.Discard else onDismiss() }) { Text(stringResource(R.string.specs_cancel)) }
-                Button(
-                    onClick = {
-                        onSave(
-                            fields.copy(
-                                displacementL = fields.displacementL?.let { SpecUnits.displacementFromInput(it, isMotorcycle) },
-                                customSpecs = SpecRows.save(rows, openedRows, opened.customSpecs),
-                            ),
-                        )
-                    },
-                ) { Text(stringResource(R.string.specs_save)) }
+            item(key = "add-group") {
+                OutlinedButton(onClick = { dialog = EditorDialog.AddGroup }) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Text(stringResource(R.string.spec_group_add), modifier = Modifier.padding(start = 8.dp))
+                }
             }
         }
     }
@@ -355,7 +336,6 @@ internal fun EditSpecsSheet(
             scrollToKey = scrollTo
             dialog = null
         },
-        onDiscard = onDismiss,
     )
 }
 
@@ -366,15 +346,9 @@ private const val HEADER_ITEMS = 1
 private fun EditorIntro(showSuggestions: Boolean, onToggleSuggestions: () -> Unit) {
     Column {
         Text(
-            stringResource(R.string.specs_edit_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
             stringResource(R.string.specs_edit_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp),
         )
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -616,7 +590,6 @@ private fun EditorDialogs(
     openGroups: Set<String>,
     onDialog: (EditorDialog?) -> Unit,
     onRows: (rows: List<SpecRow>, openGroups: Set<String>, scrollToKey: String?) -> Unit,
-    onDiscard: () -> Unit,
 ) {
     val close = { onDialog(null) }
     when (dialog) {
@@ -666,7 +639,6 @@ private fun EditorDialogs(
             onDismiss = close,
             onNewGroup = { onDialog(EditorDialog.MoveToNewGroup(dialog.row.id)) },
         ) { group, subgroup -> onRows(SpecRows.moveTo(rows, dialog.row.id, group, subgroup), openGroups + group, null) }
-        EditorDialog.Discard -> DiscardChangesDialog(onKeepEditing = close, onDiscard = onDiscard)
     }
 }
 

@@ -12,21 +12,31 @@ import androidx.compose.runtime.getValue
 import com.fearmikey.garage.ui.util.rememberSafeUriHandler
 import com.fearmikey.garage.data.sync.ConnectLink
 import com.fearmikey.garage.data.sync.ConnectLinkInbox
+import com.fearmikey.garage.data.sync.GarageSyncPreferences
+import com.fearmikey.garage.notification.GarageSyncScheduler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.fearmikey.garage.ui.components.BuyMeACoffeeDialog
+import com.fearmikey.garage.ui.components.LocalNetworkGroupRepair
 import com.fearmikey.garage.ui.navigation.Destinations
 import com.fearmikey.garage.ui.navigation.GarageNavHost
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.work.ExistingWorkPolicy
 import com.fearmikey.garage.ui.theme.GarageTheme
 import com.fearmikey.garage.ui.util.AppLanguage
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val mainViewModel: MainViewModel by viewModels()
+
+    @Inject
+    lateinit var garageSyncPreferences: GarageSyncPreferences
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -80,6 +90,9 @@ class MainActivity : ComponentActivity() {
                     isOnboardingCompleted = isOnboardingCompleted,
                 )
 
+                // The setup guide asks for this permission itself.
+                if (isOnboardingCompleted == true) LocalNetworkGroupRepair(onRepaired = ::syncAfterRepair)
+
                 // Never stack the support prompt on top of the "What's new" dialog or over another screen.
                 if (showBuyMeACoffeePrompt && whatsNew == null && currentRoute == Destinations.DASHBOARD) {
                     BuyMeACoffeeDialog(
@@ -95,6 +108,16 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+            }
+        }
+    }
+
+    /** The sync queued at app start may have been blocked already: run another one after it. */
+    private fun syncAfterRepair() {
+        lifecycleScope.launch {
+            val sync = garageSyncPreferences.current()
+            if (sync.enabled && sync.configured) {
+                GarageSyncScheduler.syncSoon(applicationContext, ExistingWorkPolicy.APPEND_OR_REPLACE)
             }
         }
     }

@@ -132,6 +132,7 @@ class SettingsViewModelTest {
     }
 
     private class FakeVehicleDao : VehicleDao {
+        override suspend fun turnOnSecondTank(vehicleId: Long, tank1Fuel: String, tank2Fuel: String) {}
         override suspend fun updateBatteryVoltageTable(vehicleId: Long, table: List<VoltagePoint>) = error("not used")
         val vehiclesFlow = MutableStateFlow<List<Vehicle>>(emptyList())
         override fun getAllVehicles(): Flow<List<Vehicle>> = vehiclesFlow
@@ -296,6 +297,7 @@ class SettingsViewModelTest {
             override fun fuelDao(): FuelDao = object : FuelDao {
                 override fun getRecordsForVehicle(vehicleId: Long) = MutableStateFlow(emptyList<FuelRecord>())
                 override suspend fun upsert(record: FuelRecord) = 1L
+                override suspend fun fillInTank(id: Long, tank: Int) {}
                 override suspend fun update(record: FuelRecord) {}
                 override suspend fun delete(record: FuelRecord) {}
             }
@@ -397,6 +399,7 @@ class SettingsViewModelTest {
             override fun fuelDao(): FuelDao = object : FuelDao {
                 override fun getRecordsForVehicle(vehicleId: Long) = MutableStateFlow(emptyList<FuelRecord>())
                 override suspend fun upsert(record: FuelRecord) = 1L
+                override suspend fun fillInTank(id: Long, tank: Int) {}
                 override suspend fun update(record: FuelRecord) {}
                 override suspend fun delete(record: FuelRecord) {}
             }
@@ -531,6 +534,7 @@ class SettingsViewModelTest {
             override fun fuelDao(): FuelDao = object : FuelDao {
                 override fun getRecordsForVehicle(vehicleId: Long) = MutableStateFlow(emptyList<FuelRecord>())
                 override suspend fun upsert(record: FuelRecord) = 1L
+                override suspend fun fillInTank(id: Long, tank: Int) {}
                 override suspend fun update(record: FuelRecord) {}
                 override suspend fun delete(record: FuelRecord) {}
             }
@@ -636,6 +640,7 @@ class SettingsViewModelTest {
             override fun fuelDao(): FuelDao = object : FuelDao {
                 override fun getRecordsForVehicle(vehicleId: Long) = MutableStateFlow(emptyList<FuelRecord>())
                 override suspend fun upsert(record: FuelRecord) = 1L
+                override suspend fun fillInTank(id: Long, tank: Int) {}
                 override suspend fun update(record: FuelRecord) {}
                 override suspend fun delete(record: FuelRecord) {}
             }
@@ -756,6 +761,7 @@ class SettingsViewModelTest {
             override fun fuelDao(): FuelDao = object : FuelDao {
                 override fun getRecordsForVehicle(vehicleId: Long) = MutableStateFlow(emptyList<FuelRecord>())
                 override suspend fun upsert(record: FuelRecord) = 1L
+                override suspend fun fillInTank(id: Long, tank: Int) {}
                 override suspend fun update(record: FuelRecord) {}
                 override suspend fun delete(record: FuelRecord) {}
             }

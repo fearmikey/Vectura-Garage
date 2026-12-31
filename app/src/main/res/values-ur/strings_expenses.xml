@@ -4,7 +4,6 @@
     <string name="expense_add_button">خرچ شامل کریں</string>
     <string name="expense_add_title">خرچ شامل کریں</string>
     <string name="expense_edit_title">خرچ میں ترمیم</string>
-    <string name="expense_type_label">یہ کس لیے تھا؟</string>
     <string name="expense_type_car_wash">گاڑی دھلائی</string>
     <string name="expense_type_tolls">ٹول</string>
     <string name="expense_type_parking">پارکنگ</string>

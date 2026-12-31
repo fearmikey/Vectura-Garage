@@ -4,7 +4,6 @@
     <string name="expense_add_button">Přidat výdaj</string>
     <string name="expense_add_title">Přidat výdaj</string>
     <string name="expense_edit_title">Upravit výdaj</string>
-    <string name="expense_type_label">Za co to bylo?</string>
     <string name="expense_type_car_wash">Mytí auta</string>
     <string name="expense_type_tolls">Mýtné</string>
     <string name="expense_type_parking">Parkování</string>
