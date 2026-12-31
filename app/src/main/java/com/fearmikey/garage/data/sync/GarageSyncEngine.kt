@@ -421,7 +421,20 @@ class GarageSyncEngine(
 
     /** Forgets the server cursor, so the next sync is a first sync again (e.g. a different server). */
     fun reset() {
-        db().execSQL("DELETE FROM sync_state WHERE k = 'cursor'")
+        db().execSQL("DELETE FROM sync_state WHERE k IN ('cursor', '$OWN_GARAGE_ID')")
+    }
+
+    /**
+     * Remembers which garage on the server is this phone's own. When it isn't the one from last time (connected
+     * again as someone else, or with an app password for another garage), the cursor and the unsent changes
+     * belong to the old one: the next sync is a first sync, which asks before it combines anything.
+     */
+    fun noteOwnGarage(serverId: Long?) {
+        if (serverId == null) return
+        val before = state(OWN_GARAGE_ID)?.toLongOrNull()
+        if (before == serverId) return
+        if (before != null) reset()
+        setState(OWN_GARAGE_ID, serverId.toString())
     }
 
     // First sync with a server that already has data (SyncMerge)
@@ -530,6 +543,9 @@ class GarageSyncEngine(
     companion object {
         /** This phone's own garage: the one its app password is bound to. */
         const val OWN_GARAGE = 0L
+
+        /** `sync_state` key of [noteOwnGarage]. */
+        private const val OWN_GARAGE_ID = "own_garage_id"
 
         /** Tables without a vehicle: a household's custom task names aren't mixed into the phone's own. */
         private val OWN_ONLY = SyncSchema.TABLES.filter { it.name != "vehicles" && !it.hasVehicle }.map { it.name }.toSet()

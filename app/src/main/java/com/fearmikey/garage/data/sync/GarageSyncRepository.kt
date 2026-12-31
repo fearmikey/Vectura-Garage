@@ -220,6 +220,7 @@ class GarageSyncRepository @Inject constructor(
         val skew = info.serverTime - System.currentTimeMillis()
         // Tables the server can't take yet stay queued here until it lists their feature.
         val excluded = unsupportedTables(info.features)
+        engine.noteOwnGarage(info.garageId)
         var firstSync = engine.cursor() == null
         var pushedCount = 0
 

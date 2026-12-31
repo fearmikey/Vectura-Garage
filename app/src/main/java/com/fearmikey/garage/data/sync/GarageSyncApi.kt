@@ -45,6 +45,8 @@ data class ServerInfo(
     val features: Set<String> = emptySet(),
     /** The app password also reaches this person's household garages (feature "garages"). */
     val allGarages: Boolean = false,
+    /** The garage this answer is about (feature "garages"); null from an older server. */
+    val garageId: Long? = null,
 )
 
 /** One of the garages an app password for all garages can sync; [main] is the one it is bound to. */
@@ -124,6 +126,7 @@ class GarageSyncApi(
             o.get("serverTime").asLong, o.get("empty")?.asBoolean ?: false,
             o.get("features")?.takeIf { it.isJsonArray }?.asJsonArray?.mapNotNull { f -> f.takeIf { it.isJsonPrimitive }?.asString }?.toSet().orEmpty(),
             allGarages = o.get("scope")?.takeIf { it.isJsonPrimitive }?.asString == "all",
+            garageId = o.get("garageId")?.takeIf { it.isJsonPrimitive }?.asLong,
         )
     }
 

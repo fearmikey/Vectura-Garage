@@ -188,6 +188,20 @@ class HouseholdSyncTest {
     }
 
     @Test
+    fun `connecting to another own garage starts over instead of mixing the two`() {
+        engine.noteOwnGarage(null)
+        engine.noteOwnGarage(1)
+        engine.noteOwnGarage(1)
+        assertEquals("the first time only notes it", 3L, engine.cursor())
+        engine.noteOwnGarage(2)
+        assertNull(engine.cursor())
+        assertEquals(9L, engine.cursor(H))
+        engine.setCursor(5)
+        engine.noteOwnGarage(2)
+        assertEquals(5L, engine.cursor())
+    }
+
+    @Test
     fun `a new vehicle belongs to the phone's own garage`() {
         db.execSQL("INSERT INTO vehicles (vin, make, model, trim) VALUES ('', 'Ford', '', '')")
         assertEquals("Ford", engine.collectOutbox().single().fields.get("make").asString)
