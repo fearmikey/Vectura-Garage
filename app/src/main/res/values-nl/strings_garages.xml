@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">Garages</string>
+    <string name="garages_summary">Gedeelde garages waar je op de server lid van bent. Zet er een aan om de voertuigen op deze telefoon te zien.</string>
+    <string name="garages_empty">Je zit op deze server nog niet in een gedeelde garage.</string>
+    <string name="garages_role_editor">Kan bewerken</string>
+    <string name="garages_role_owner">Eigenaar</string>
+    <string name="garages_view_only_role">Alleen bekijken</string>
+    <string name="garages_currency">Bedragen zijn in %1$s en worden niet omgerekend.</string>
+    <string name="garages_off_title">%1$s van deze telefoon halen?</string>
+    <string name="garages_off_body">De voertuigen verdwijnen van deze telefoon. Op de server wordt niets verwijderd en je kunt de garage weer aanzetten.</string>
+    <string name="garages_off_unsent">Nog niet gesynchroniseerde wijzigingen die verloren gaan: %1$d</string>
+    <string name="garages_off_confirm">Weghalen</string>
+    <string name="garages_backup_note">Gedeelde voertuigen zitten niet in de back-ups van deze telefoon en niet in de LubeLogger-synchronisatie. De server bewaart ze.</string>
+    <string name="garages_filter_all">Alle</string>
+    <string name="garages_filter_own">Mijn garage</string>
+    <string name="garages_view_only">%1$s · alleen bekijken</string>
+    <string name="garages_view_only_tap">Je kunt dit voertuig alleen bekijken.</string>
+    <string name="garages_removed_title">Gedeelde garage niet meer op deze telefoon</string>
+    <string name="garages_removed_body">De voertuigen van deze gedeelde garages zijn van deze telefoon gehaald, omdat die ze niet meer kan synchroniseren: %1$s. Op de server is niets verwijderd.</string>
+</resources>

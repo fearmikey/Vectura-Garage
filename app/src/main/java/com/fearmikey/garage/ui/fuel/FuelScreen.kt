@@ -37,6 +37,10 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
+import com.fearmikey.garage.ui.components.EditIconButton
+import com.fearmikey.garage.ui.components.LocalViewOnly
+import com.fearmikey.garage.ui.components.editOnTap
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.ui.components.FabListBottomPadding
 import com.fearmikey.garage.ui.components.FormLabel
 import com.fearmikey.garage.ui.components.FormPair
@@ -331,7 +335,7 @@ private fun FuelContent(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             if (uiState.isEvOrPhev && !uiState.isPureEv) {
                 // PHEV: can add either charging or fuel
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -721,7 +725,7 @@ private fun ChargingRecordRow(
         )
     }
 
-    Card(modifier = modifier.fillMaxWidth(), onClick = onEdit) {
+    Card(modifier = modifier.fillMaxWidth(), onClick = editOnTap(onEdit)) {
         Row(
             modifier = Modifier.padding(12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -777,7 +781,7 @@ private fun ChargingRecordRow(
                     }
                 }
             }
-            IconButton(onClick = { showDeleteDialog = true }) {
+            EditIconButton(onClick = { showDeleteDialog = true }) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.fuel_cd_delete_charging))
             }
         }
@@ -1448,7 +1452,7 @@ private fun FuelRecordRow(
         )
     }
 
-    Card(modifier = modifier.fillMaxWidth(), onClick = onEdit) {
+    Card(modifier = modifier.fillMaxWidth(), onClick = editOnTap(onEdit)) {
         Row(
             modifier = Modifier.padding(12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -1545,7 +1549,9 @@ private fun FuelRecordRow(
                 }
                 GpsDistanceInfo(interval = gpsInterval, economy = gpsEconomy, unitSystem = unitSystem, economyUnit = economyUnit)
                 if (isLikelyMissed && !record.missedFuelUp) {
-                    LikelyMissedHint(onMarkMissed = onMarkMissed)
+                    if (!LocalViewOnly.current) {
+                        LikelyMissedHint(onMarkMissed = onMarkMissed)
+                    }
                 }
                 if (record.attachments.isNotEmpty()) {
                     MaintenanceAttachmentChips(
@@ -1555,7 +1561,7 @@ private fun FuelRecordRow(
                     )
                 }
             }
-            IconButton(onClick = { showDeleteDialog = true }) {
+            EditIconButton(onClick = { showDeleteDialog = true }) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.fuel_cd_delete_fillup))
             }
         }

@@ -1,5 +1,8 @@
 package com.fearmikey.garage.ui.trip
 
+import com.fearmikey.garage.ui.components.EditIconButton
+import com.fearmikey.garage.ui.components.LocalViewOnly
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.ui.util.formatMoney
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -142,13 +145,15 @@ fun TripLoggerScreen(
         if (result == SnackbarResult.ActionPerformed) editingTrip = saved
     }
 
+    val viewOnly = LocalViewOnly.current
+
     // Trips sharing a day show their time, so they can be told apart (E14).
     val tripsNeedingTime = remember(trips) { TripDates.idsNeedingTime(trips) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             FloatingActionButton(onClick = { showAddDialog = true }) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.trip_cd_add))
             }
@@ -198,12 +203,14 @@ fun TripLoggerScreen(
                 }
             }
 
-            item {
-                ActiveTripCard(viewModel = viewModel, distanceUnit = unitSystem.distanceUnit)
-            }
+            if (!viewOnly) {
+                item {
+                    ActiveTripCard(viewModel = viewModel, distanceUnit = unitSystem.distanceUnit)
+                }
 
-            item {
-                AutoTripCard()
+                item {
+                    AutoTripCard()
+                }
             }
 
             if (trips.isNotEmpty()) {
@@ -352,7 +359,7 @@ private fun TripRecordCard(
                     )
                 }
                 Column {
-                    IconButton(onClick = { expanded = true }) {
+                    EditIconButton(onClick = { expanded = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.trip_cd_more))
                     }
                     DropdownMenu(

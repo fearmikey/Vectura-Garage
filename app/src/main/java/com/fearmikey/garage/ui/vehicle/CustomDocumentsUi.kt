@@ -2,6 +2,7 @@
 
 package com.fearmikey.garage.ui.vehicle
 
+import com.fearmikey.garage.ui.components.EditIconButton
 import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.moneyPrefix
 import com.fearmikey.garage.ui.components.moneySuffix
@@ -144,7 +145,7 @@ internal fun CustomDocumentCard(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = onEdit) {
+                EditIconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.common_edit_item, document.title))
                 }
             }

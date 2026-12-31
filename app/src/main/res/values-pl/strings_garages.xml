@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">Garaże</string>
+    <string name="garages_summary">Wspólne garaże, do których należysz na serwerze. Włącz garaż, aby zobaczyć jego pojazdy na tym telefonie.</string>
+    <string name="garages_empty">Nie należysz jeszcze do żadnego wspólnego garażu na tym serwerze.</string>
+    <string name="garages_role_editor">Może edytować</string>
+    <string name="garages_role_owner">Właściciel</string>
+    <string name="garages_view_only_role">Tylko podgląd</string>
+    <string name="garages_currency">Kwoty są w %1$s i nie są przeliczane.</string>
+    <string name="garages_off_title">Usunąć %1$s z tego telefonu?</string>
+    <string name="garages_off_body">Pojazdy tego garażu znikną z telefonu. Na serwerze nic nie zostanie usunięte i możesz włączyć go ponownie.</string>
+    <string name="garages_off_unsent">Niezsynchronizowane zmiany, które przepadną: %1$d</string>
+    <string name="garages_off_confirm">Usuń z telefonu</string>
+    <string name="garages_backup_note">Pojazdów wspólnych garaży nie ma w kopiach zapasowych tego telefonu ani w synchronizacji z LubeLoggerem. Przechowuje je serwer.</string>
+    <string name="garages_filter_all">Wszystkie</string>
+    <string name="garages_filter_own">Mój garaż</string>
+    <string name="garages_view_only">%1$s · tylko podgląd</string>
+    <string name="garages_view_only_tap">Możesz tylko przeglądać ten pojazd.</string>
+    <string name="garages_removed_title">Wspólnego garażu nie ma już na tym telefonie</string>
+    <string name="garages_removed_body">Pojazdy tych wspólnych garaży usunięto z telefonu, bo nie może ich już synchronizować: %1$s. Na serwerze nic nie usunięto.</string>
+</resources>

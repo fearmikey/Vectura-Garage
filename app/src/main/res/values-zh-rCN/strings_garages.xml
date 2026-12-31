@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">车库</string>
+    <string name="garages_summary">您在服务器上加入的共享车库。打开后即可在此手机上查看其中的车辆。</string>
+    <string name="garages_empty">您尚未加入此服务器上的任何共享车库。</string>
+    <string name="garages_role_editor">可编辑</string>
+    <string name="garages_role_owner">所有者</string>
+    <string name="garages_view_only_role">仅查看</string>
+    <string name="garages_currency">金额以 %1$s 计，不会换算。</string>
+    <string name="garages_off_title">从此手机移除“%1$s”？</string>
+    <string name="garages_off_body">其中的车辆将从此手机移除。服务器上不会删除任何内容，您可以随时重新打开。</string>
+    <string name="garages_off_unsent">尚未同步、将会丢失的更改：%1$d</string>
+    <string name="garages_off_confirm">移除</string>
+    <string name="garages_backup_note">共享车库的车辆不包含在此手机的备份和 LubeLogger 同步中，由服务器保存。</string>
+    <string name="garages_filter_all">全部</string>
+    <string name="garages_filter_own">我的车库</string>
+    <string name="garages_view_only">%1$s · 仅查看</string>
+    <string name="garages_view_only_tap">您只能查看此车辆。</string>
+    <string name="garages_removed_title">共享车库已不在此手机上</string>
+    <string name="garages_removed_body">以下共享车库的车辆已从此手机移除，因为手机无法再同步它们：%1$s。服务器上没有删除任何内容。</string>
+</resources>

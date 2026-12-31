@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">گیراج</string>
+    <string name="garages_summary">سرور پر وہ مشترکہ گیراج جن میں آپ شامل ہیں۔ کسی کو آن کریں تاکہ اس کی گاڑیاں اس فون پر نظر آئیں۔</string>
+    <string name="garages_empty">آپ ابھی اس سرور پر کسی مشترکہ گیراج میں شامل نہیں ہیں۔</string>
+    <string name="garages_role_editor">ترمیم کر سکتے ہیں</string>
+    <string name="garages_role_owner">مالک</string>
+    <string name="garages_view_only_role">صرف دیکھنا</string>
+    <string name="garages_currency">رقمیں %1$s میں ہیں اور تبدیل نہیں کی جاتیں۔</string>
+    <string name="garages_off_title">%1$s کو اس فون سے ہٹائیں؟</string>
+    <string name="garages_off_body">اس کی گاڑیاں اس فون سے ہٹ جائیں گی۔ سرور پر کچھ حذف نہیں ہوتا اور آپ اسے دوبارہ آن کر سکتے ہیں۔</string>
+    <string name="garages_off_unsent">غیر مطابقت پذیر تبدیلیاں جو ضائع ہو جائیں گی: %1$d</string>
+    <string name="garages_off_confirm">ہٹائیں</string>
+    <string name="garages_backup_note">مشترکہ گاڑیاں اس فون کے بیک اپ یا LubeLogger کی مطابقت پذیری میں شامل نہیں ہیں۔ سرور انہیں محفوظ رکھتا ہے۔</string>
+    <string name="garages_filter_all">سب</string>
+    <string name="garages_filter_own">میرا گیراج</string>
+    <string name="garages_view_only">%1$s · صرف دیکھنا</string>
+    <string name="garages_view_only_tap">آپ اس گاڑی کو صرف دیکھ سکتے ہیں۔</string>
+    <string name="garages_removed_title">مشترکہ گیراج اب اس فون پر نہیں ہے</string>
+    <string name="garages_removed_body">ان مشترکہ گیراجوں کی گاڑیاں اس فون سے ہٹا دی گئیں کیونکہ یہ انہیں مزید مطابقت پذیر نہیں کر سکتا: %1$s۔ سرور پر کچھ حذف نہیں ہوا۔</string>
+</resources>

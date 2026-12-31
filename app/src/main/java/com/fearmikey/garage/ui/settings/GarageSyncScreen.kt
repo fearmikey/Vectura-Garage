@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fearmikey.garage.R
+import com.fearmikey.garage.data.local.entity.SyncGarage
 import com.fearmikey.garage.data.sync.ConflictEntry
 import com.fearmikey.garage.data.sync.ConnectLink
 import com.fearmikey.garage.data.sync.WebDavSyncOverlap
@@ -83,6 +84,8 @@ fun GarageSyncScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val households by viewModel.households.collectAsStateWithLifecycle()
+    val currency by viewModel.currency.collectAsStateWithLifecycle()
     LocalNetworkPermissionHandler(viewModel.localNetwork)
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -142,6 +145,20 @@ fun GarageSyncScreen(
                 }
             },
             dismissButton = { TextButton(onClick = viewModel::dismissConnectedAfterScan) { Text(stringResource(R.string.sync_scan_not_now)) } },
+        )
+    }
+    ui.turningOff?.let { off ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissTurnOff,
+            title = { Text(stringResource(R.string.garages_off_title, off.garage.name)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.garages_off_body))
+                    if (off.unsent > 0) Text(stringResource(R.string.garages_off_unsent, off.unsent), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = { TextButton(onClick = viewModel::confirmTurnOff) { Text(stringResource(R.string.garages_off_confirm)) } },
+            dismissButton = { TextButton(onClick = viewModel::dismissTurnOff) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
     val choosing = s.enabled && s.firstSyncChoicePending
@@ -311,6 +328,32 @@ fun GarageSyncScreen(
                     }
                 }
             }
+            // Only with a server and an app password that reach households: otherwise one garage syncs as before.
+            if (s.enabled && s.householdsAvailable) {
+                item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+                item { SettingsCategoryHeader(stringResource(R.string.garages_title)) }
+                item {
+                    Text(
+                        stringResource(if (households.isEmpty()) R.string.garages_empty else R.string.garages_summary),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+                items(households, key = { "household_${it.id}" }) { g ->
+                    HouseholdItem(g, currency = currency, enabled = !running, onChange = { viewModel.setHousehold(g, it) })
+                }
+                if (households.any { it.enabled }) {
+                    item {
+                        Text(
+                            stringResource(R.string.garages_backup_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
             if (s.configured) {
                 item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
                 item { SettingsCategoryHeader(stringResource(R.string.sync_conflicts)) }
@@ -402,6 +445,31 @@ private fun FirstSyncDialog(onReplace: () -> Unit, onMerge: () -> Unit, onCancel
                 TextButton(onClick = onCancel) { Text(stringResource(R.string.sync_first_cancel)) }
             }
         },
+    )
+}
+
+/** One household: its name, what this person may do there, and the switch. */
+@Composable
+private fun HouseholdItem(g: SyncGarage, currency: String, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    ListItem(
+        headlineContent = { Text(g.name) },
+        supportingContent = {
+            Column {
+                Text(
+                    stringResource(
+                        when {
+                            g.role == "owner" -> R.string.garages_role_owner
+                            g.canEdit -> R.string.garages_role_editor
+                            else -> R.string.garages_view_only_role
+                        },
+                    ),
+                )
+                if (g.currency.isNotBlank() && g.currency != currency) Text(stringResource(R.string.garages_currency, g.currency))
+                if (g.enabled && g.lastError != null) Text(g.lastError, color = MaterialTheme.colorScheme.error)
+            }
+        },
+        trailingContent = { Switch(checked = g.enabled, onCheckedChange = onChange, enabled = enabled) },
+        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(!g.enabled) },
     )
 }
 

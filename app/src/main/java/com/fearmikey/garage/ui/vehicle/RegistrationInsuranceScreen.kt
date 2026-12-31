@@ -3,6 +3,7 @@
 package com.fearmikey.garage.ui.vehicle
 
 import androidx.compose.ui.text.style.TextOverflow
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.ui.util.calendarDaysUntil
 import com.fearmikey.garage.ui.util.formatMoney
 import android.content.ClipData
@@ -200,7 +201,7 @@ private fun RegistrationInsuranceContent(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             Column(horizontalAlignment = Alignment.End) {
                 SmallFloatingActionButton(
                     onClick = {

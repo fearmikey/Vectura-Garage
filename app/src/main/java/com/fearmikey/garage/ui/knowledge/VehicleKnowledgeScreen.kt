@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.fearmikey.garage.ui.components.EditIconButton
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.R
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -62,7 +64,7 @@ fun VehicleKnowledgeScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             Column {
                 if (showMenu) {
                     DropdownMenu(
@@ -211,7 +213,7 @@ private fun TorqueSpecCard(
             ) {
                 Text(text = spec.component, style = MaterialTheme.typography.titleSmall)
                 Box {
-                    IconButton(onClick = { expanded = true }) {
+                    EditIconButton(onClick = { expanded = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.trip_cd_more))
                     }
                     DropdownMenu(
@@ -274,7 +276,7 @@ private fun VehicleNoteCard(
             ) {
                 Text(text = note.title, style = MaterialTheme.typography.titleSmall)
                 Box {
-                    IconButton(onClick = { expanded = true }) {
+                    EditIconButton(onClick = { expanded = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.trip_cd_more))
                     }
                     DropdownMenu(

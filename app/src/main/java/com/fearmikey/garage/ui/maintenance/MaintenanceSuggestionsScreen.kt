@@ -17,6 +17,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.ui.draw.clip
+import com.fearmikey.garage.ui.components.EditIconButton
+import com.fearmikey.garage.ui.components.EditOnly
+import com.fearmikey.garage.ui.components.editOnTap
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.ui.components.ChipLabel
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -273,7 +277,7 @@ private fun MaintenanceSuggestionsContent(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             FloatingActionButton(onClick = onAddCustomRule) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.sugg_cd_add_rule))
             }
@@ -370,7 +374,7 @@ private fun CustomMaintenanceRuleRow(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        onClick = onEdit,
+        onClick = editOnTap(onEdit),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(horizontalArrangement = Arrangement.SpaceBetween) {
@@ -385,10 +389,10 @@ private fun CustomMaintenanceRuleRow(
                     }
                 }
                 Row {
-                    IconButton(onClick = onEdit) {
+                    EditIconButton(onClick = onEdit) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.sugg_cd_edit_rule))
                     }
-                    IconButton(onClick = onDelete) {
+                    EditIconButton(onClick = onDelete) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.sugg_cd_delete_rule))
                     }
                 }
@@ -399,8 +403,10 @@ private fun CustomMaintenanceRuleRow(
                     .padding(top = 4.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                Button(onClick = onLogNow) {
-                    Text(stringResource(R.string.sugg_log_now))
+                EditOnly {
+                    Button(onClick = onLogNow) {
+                        Text(stringResource(R.string.sugg_log_now))
+                    }
                 }
             }
         }
@@ -421,7 +427,7 @@ private fun MaintenanceSuggestionRow(
     val isCustom = suggestion.rule.isCustom
     Card(
         modifier = modifier.fillMaxWidth(),
-        onClick = onEdit,
+        onClick = editOnTap(onEdit),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
@@ -447,11 +453,11 @@ private fun MaintenanceSuggestionRow(
                     }
                 }
                 Row {
-                    IconButton(onClick = onEdit) {
+                    EditIconButton(onClick = onEdit) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.sugg_cd_edit_rule))
                     }
                     if (onDeleteCustom != null) {
-                        IconButton(onClick = onDeleteCustom) {
+                        EditIconButton(onClick = onDeleteCustom) {
                             if (suggestion.overridesBuiltIn) {
                                 Icon(Icons.Filled.Restore, contentDescription = stringResource(R.string.sugg_cd_reset_rule))
                             } else {
@@ -487,7 +493,7 @@ private fun MaintenanceSuggestionRow(
                 status = {
                     if (suggestion.neverLogged) NoRecordChip() else StatusChip(status = suggestion.status)
                 },
-                actions = {
+                actions = editOnly {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = onIgnore) {
                             Text(stringResource(R.string.sugg_ignore), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -579,8 +585,10 @@ private fun IgnoredRuleRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onRestore) {
-                Text(stringResource(R.string.sugg_restore))
+            EditOnly {
+                TextButton(onClick = onRestore) {
+                    Text(stringResource(R.string.sugg_restore))
+                }
             }
         }
     }

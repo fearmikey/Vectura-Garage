@@ -30,7 +30,7 @@ class TripStartActivity : ComponentActivity() {
             .takeIf { it != MainActivity.NO_VEHICLE_ID_EXTRA }
         lifecycleScope.launch {
             val entryPoint = EntryPointAccessors.fromApplication<GarageWidgetEntryPoint>(applicationContext)
-            val ids = entryPoint.vehicleRepository().getAllVehicles().first().map { it.id }
+            val ids = entryPoint.vehicleRepository().getEditableVehicles().first().map { it.id }
             val vehicleId = TripLaunch.vehicleFor(requested, ids)
             val decision = TripLaunch.decide(
                 recording = TripTrackingService.tripState.value is TripTrackingService.TripState.Active,

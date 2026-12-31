@@ -13,7 +13,9 @@ import com.fearmikey.garage.data.local.entity.CustomMaintenanceRule
 import com.fearmikey.garage.data.local.entity.FuelRecord
 import com.fearmikey.garage.data.local.entity.IgnoredMaintenanceRule
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
+import com.fearmikey.garage.data.local.entity.SyncGarage
 import com.fearmikey.garage.data.local.entity.Vehicle
+import com.fearmikey.garage.data.sync.GarageSyncPreferences
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
 import com.fearmikey.garage.data.remote.lubelogger.LubeLoggerCredentialsManager
 import com.fearmikey.garage.data.remote.lubelogger.LubeLoggerSyncStatus
@@ -68,7 +70,23 @@ data class VehicleListItem(
     val overdueReminderCount: Int = 0,
     val upcomingReminderCount: Int = 0,
     val fuelEntries: List<FuelEconomyEntry> = emptyList(),
+    /** The household the vehicle belongs to, null for this phone's own (Vectura-Garage-Server#105). */
+    val household: SyncGarage? = null,
 )
+
+/** Which garages the vehicle list shows: all, the own one, or a household by its id on the server. */
+object GarageFilter {
+    const val ALL = -1L
+    const val OWN = 0L
+
+    /** The garages to offer: none with only the phone's own, so nothing changes for most people. */
+    fun choices(households: List<SyncGarage>): List<SyncGarage> = households.filter { it.enabled }
+
+    /** [filter] applied; a household that is gone shows everything again. */
+    fun apply(items: List<VehicleListItem>, filter: Long, households: List<SyncGarage>): List<VehicleListItem> =
+        if (filter == ALL || choices(households).none { filter == OWN || it.id == filter }) items
+        else items.filter { it.vehicle.garageId == filter }
+}
 
 data class DriversLicenseState(
     val number: String = "",
@@ -103,6 +121,7 @@ class DashboardViewModel @Inject constructor(
     private val webDavBackupRepository: WebDavBackupRepository,
     private val cloudBackupPreferencesManager: CloudBackupPreferencesManager,
     customDocumentRepository: CustomDocumentRepository? = null,
+    private val garageSyncPreferences: GarageSyncPreferences? = null,
 ) : ViewModel() {
 
     private val _isRefreshing = MutableStateFlow(false)
@@ -159,6 +178,18 @@ class DashboardViewModel @Inject constructor(
 
     val showFleetOverview: StateFlow<Boolean> = preferencesRepository.showFleetOverview
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Household garages this account is in, for the filter and the names on the cards. */
+    val households: StateFlow<List<SyncGarage>> = vehicleRepository.getHouseholds()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Households that left this phone, to say so once. */
+    val removedHouseholds: StateFlow<Set<String>> = (garageSyncPreferences?.settings?.map { it.removedHouseholds } ?: flowOf(emptySet()))
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun onRemovedHouseholdsSeen() {
+        viewModelScope.launch { garageSyncPreferences?.clearRemovedHouseholds() }
+    }
 
     val vehicles: StateFlow<List<VehicleListItem>> = vehicleRepository.getAllVehicles()
         .flatMapLatest { vehicles ->
@@ -239,6 +270,10 @@ class DashboardViewModel @Inject constructor(
                     }
                 ) { items -> items.toList() }
             }
+        }
+        .combine(vehicleRepository.getHouseholds()) { items, households ->
+            val byId = households.associateBy { it.id }
+            items.map { it.copy(household = byId[it.vehicle.garageId]) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 

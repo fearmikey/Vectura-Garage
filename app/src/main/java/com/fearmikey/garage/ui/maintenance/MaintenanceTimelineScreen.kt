@@ -24,6 +24,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import com.fearmikey.garage.ui.components.EditIconButton
+import com.fearmikey.garage.ui.components.editOnTap
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.ui.components.FabStackListBottomPadding
 import com.fearmikey.garage.ui.components.FormHint
 import com.fearmikey.garage.ui.components.FormLabel
@@ -257,7 +260,7 @@ private fun MaintenanceTimelineContent(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             Column(horizontalAlignment = Alignment.End) {
                 SmallFloatingActionButton(
                     onClick = onAddOdometerClicked,
@@ -357,7 +360,7 @@ private fun MaintenanceRecordRow(
     }
 
     // The whole card opens the editor, like fuel rows (tapping a record did nothing before).
-    Card(modifier = modifier.fillMaxWidth(), onClick = onEdit) {
+    Card(modifier = modifier.fillMaxWidth(), onClick = editOnTap(onEdit)) {
         Row(
             modifier = Modifier.padding(12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -396,10 +399,10 @@ private fun MaintenanceRecordRow(
                 }
             }
             Row {
-                IconButton(onClick = onEdit) {
+                EditIconButton(onClick = onEdit) {
                     Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.maint_cd_edit_record))
                 }
-                IconButton(onClick = { showDeleteDialog = true }) {
+                EditIconButton(onClick = { showDeleteDialog = true }) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.maint_cd_delete_record))
                 }
             }

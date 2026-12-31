@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">Garajes</string>
+    <string name="garages_summary">Garajes compartidos en los que estás en el servidor. Activa uno para ver sus vehículos en este teléfono.</string>
+    <string name="garages_empty">Todavía no estás en ningún garaje compartido de este servidor.</string>
+    <string name="garages_role_editor">Puede editar</string>
+    <string name="garages_role_owner">Propietario</string>
+    <string name="garages_view_only_role">Solo ver</string>
+    <string name="garages_currency">Los importes están en %1$s y no se convierten.</string>
+    <string name="garages_off_title">¿Quitar %1$s de este teléfono?</string>
+    <string name="garages_off_body">Sus vehículos se quitan de este teléfono. No se borra nada en el servidor y puedes volver a activarlo.</string>
+    <string name="garages_off_unsent">Cambios sin sincronizar que se perderán: %1$d</string>
+    <string name="garages_off_confirm">Quitar</string>
+    <string name="garages_backup_note">Los vehículos compartidos no están en las copias de seguridad de este teléfono ni en la sincronización con LubeLogger. El servidor los conserva.</string>
+    <string name="garages_filter_all">Todos</string>
+    <string name="garages_filter_own">Mi garaje</string>
+    <string name="garages_view_only">%1$s · solo ver</string>
+    <string name="garages_view_only_tap">Solo puedes ver este vehículo.</string>
+    <string name="garages_removed_title">Garaje compartido fuera de este teléfono</string>
+    <string name="garages_removed_body">Los vehículos de estos garajes compartidos se quitaron de este teléfono porque ya no puede sincronizarlos: %1$s. No se borró nada en el servidor.</string>
+</resources>

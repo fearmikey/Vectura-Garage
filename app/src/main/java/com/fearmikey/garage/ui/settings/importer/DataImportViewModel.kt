@@ -86,7 +86,7 @@ class DataImportViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            vehicleRepository.getAllVehicles().collect { vehicles ->
+            vehicleRepository.getEditableVehicles().collect { vehicles ->
                 _uiState.update { state ->
                     val keep = state.vehicleId?.takeIf { id -> id == DataImportUiState.NEW_VEHICLE || vehicles.any { it.id == id } }
                     state.copy(vehicles = vehicles, vehicleId = keep ?: vehicles.firstOrNull()?.id ?: DataImportUiState.NEW_VEHICLE)

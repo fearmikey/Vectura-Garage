@@ -3,6 +3,7 @@ package com.fearmikey.garage.ui.vehicle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fearmikey.garage.data.local.entity.SyncGarage
 import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.repository.CustomDocumentRepository
 import com.fearmikey.garage.data.repository.CustomMaintenanceRuleRepository
@@ -66,6 +67,11 @@ class VehicleDetailViewModel @Inject constructor(
 
     val vehicle: StateFlow<Vehicle?> = vehicleRepository.getVehicleById(vehicleId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The household the vehicle belongs to, null for this phone's own garage (Vectura-Garage-Server#105). */
+    val household: StateFlow<SyncGarage?> = combine(vehicle, vehicleRepository.getHouseholds()) { v, households ->
+        households.firstOrNull { it.id == v?.garageId }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Tabs the user has hidden for this vehicle. */
     val hiddenTabs: StateFlow<Set<VehicleTab>> = vehicle

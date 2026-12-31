@@ -66,7 +66,7 @@ class MainViewModel @Inject constructor(
     private val _supportPromptArmed = MutableStateFlow(value = false)
     private var supportPromptDecided = false
 
-    val allVehicles: StateFlow<List<Vehicle>> = vehicleRepository.getAllVehicles().stateIn(
+    val allVehicles: StateFlow<List<Vehicle>> = vehicleRepository.getEditableVehicles().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList(),
@@ -220,7 +220,7 @@ class MainViewModel @Inject constructor(
     fun handleDeepLinkIntent(action: String?, vehicleIdExtra: Long) {
         if (action == MainActivity.ACTION_START_TRIP) {
             viewModelScope.launch {
-                val ids = vehicleRepository.getAllVehicles().first().map { it.id }
+                val ids = vehicleRepository.getEditableVehicles().first().map { it.id }
                 val requested = vehicleIdExtra.takeIf { it != MainActivity.NO_VEHICLE_ID_EXTRA }
                 // Several vehicles and none requested: StartTripFlow asks, preselecting the default.
                 val chosen = TripLaunch.vehicleFor(requested, ids)
@@ -249,7 +249,7 @@ class MainViewModel @Inject constructor(
 
         if (action == MainActivity.ACTION_UPDATE_ODOMETER) {
             viewModelScope.launch {
-                val vehicles = vehicleRepository.getAllVehicles().first()
+                val vehicles = vehicleRepository.getEditableVehicles().first()
                 val defaultId = preferencesRepository.defaultVehicleId.first()
                 val vehicleId = vehicleIdExtra.takeIf { (it != MainActivity.NO_VEHICLE_ID_EXTRA) && vehicles.any { v -> v.id == it } }
                     ?: defaultId.takeIf { id -> vehicles.any { v -> v.id == id } }
@@ -273,7 +273,7 @@ class MainViewModel @Inject constructor(
             else -> return
         }
         viewModelScope.launch {
-            val vehicles = vehicleRepository.getAllVehicles().first()
+            val vehicles = (if (openAdd) vehicleRepository.getEditableVehicles() else vehicleRepository.getAllVehicles()).first()
             val defaultId = preferencesRepository.defaultVehicleId.first()
             val vehicleId = vehicleIdExtra.takeIf { (it != MainActivity.NO_VEHICLE_ID_EXTRA) && vehicles.any { v -> v.id == it } }
                 ?: defaultId.takeIf { id -> vehicles.any { v -> v.id == id } }

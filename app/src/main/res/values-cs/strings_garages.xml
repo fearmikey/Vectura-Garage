@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">Garáže</string>
+    <string name="garages_summary">Společné garáže, ve kterých na serveru jste. Zapněte některou a uvidíte její vozidla v tomto telefonu.</string>
+    <string name="garages_empty">Na tomto serveru zatím nejste v žádné společné garáži.</string>
+    <string name="garages_role_editor">Může upravovat</string>
+    <string name="garages_role_owner">Vlastník</string>
+    <string name="garages_view_only_role">Jen zobrazení</string>
+    <string name="garages_currency">Částky jsou v %1$s a nepřepočítávají se.</string>
+    <string name="garages_off_title">Odebrat %1$s z tohoto telefonu?</string>
+    <string name="garages_off_body">Její vozidla z telefonu zmizí. Na serveru se nic nesmaže a garáž můžete znovu zapnout.</string>
+    <string name="garages_off_unsent">Nesynchronizované změny, které se ztratí: %1$d</string>
+    <string name="garages_off_confirm">Odebrat</string>
+    <string name="garages_backup_note">Vozidla společných garáží nejsou v zálohách tohoto telefonu ani v synchronizaci s LubeLoggerem. Uchovává je server.</string>
+    <string name="garages_filter_all">Vše</string>
+    <string name="garages_filter_own">Moje garáž</string>
+    <string name="garages_view_only">%1$s · jen zobrazení</string>
+    <string name="garages_view_only_tap">Toto vozidlo můžete jen prohlížet.</string>
+    <string name="garages_removed_title">Společná garáž už není v tomto telefonu</string>
+    <string name="garages_removed_body">Vozidla těchto společných garáží byla z telefonu odebrána, protože je už nemůže synchronizovat: %1$s. Na serveru se nic nesmazalo.</string>
+</resources>

@@ -2,6 +2,10 @@
 
 package com.fearmikey.garage.ui.dashboard
 
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.fearmikey.garage.data.local.entity.SyncGarage
 import androidx.compose.ui.text.style.TextOverflow
 import com.fearmikey.garage.ui.util.FuelEconomyUnit
 import com.fearmikey.garage.ui.util.calendarDaysUntil
@@ -142,10 +146,22 @@ fun DashboardScreen(
     val showFleetOverview by viewModel.showFleetOverview.collectAsStateWithLifecycle()
     val driversLicenseState by viewModel.driversLicenseState.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val households by viewModel.households.collectAsStateWithLifecycle()
+    val removedHouseholds by viewModel.removedHouseholds.collectAsStateWithLifecycle()
+
+    if (removedHouseholds.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = viewModel::onRemovedHouseholdsSeen,
+            title = { Text(stringResource(R.string.garages_removed_title)) },
+            text = { Text(stringResource(R.string.garages_removed_body, removedHouseholds.sorted().joinToString())) },
+            confirmButton = { TextButton(onClick = viewModel::onRemovedHouseholdsSeen) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
 
     DashboardContent(
         initialTab = initialTab,
         vehicles = vehicles,
+        households = households,
         fleetSummary = fleetSummary,
         unitSystem = unitSystem,
         economyUnit = economyUnit,
@@ -172,6 +188,7 @@ fun DashboardScreen(
 private fun DashboardContent(
     initialTab: Int,
     vehicles: List<VehicleListItem>,
+    households: List<SyncGarage> = emptyList(),
     fleetSummary: FleetSummary,
     unitSystem: UnitSystem,
     economyUnit: FuelEconomyUnit,
@@ -201,6 +218,9 @@ private fun DashboardContent(
     animatedVisibilityScope: AnimatedContentScope,
 ) {
     var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab) }
+    var garageFilter by rememberSaveable { mutableLongStateOf(GarageFilter.ALL) }
+    val garageChoices = GarageFilter.choices(households)
+    val shownVehicles = GarageFilter.apply(vehicles, garageFilter, households)
 
     Scaffold(
         topBar = {
@@ -285,7 +305,13 @@ private fun DashboardContent(
                                     }
                                 }
 
-                                items(vehicles, key = { it.vehicle.id }) { item ->
+                                if (garageChoices.isNotEmpty()) {
+                                    item(key = "garage_filter") {
+                                        GarageFilterRow(garageChoices, garageFilter, onSelect = { garageFilter = it })
+                                    }
+                                }
+
+                                items(shownVehicles, key = { it.vehicle.id }) { item ->
                                     VehicleCard(
                                         vehicle = item.vehicle,
                                         latestMileage = item.latestMileage,
@@ -303,7 +329,8 @@ private fun DashboardContent(
                                         onClick = { onOpenVehicle(item.vehicle.id, Destinations.VEHICLE_DETAIL_LAST_TAB, false) },
                                         onOpenReminders = { onOpenVehicle(item.vehicle.id, VehicleTab.SCHEDULE.ordinal, false) },
                                         onFuelGraphClick = { onOpenVehicle(item.vehicle.id, VehicleTab.FUEL.ordinal, false) },
-                                        onUpdateMileage = { onUpdateMileage(item.vehicle.id) },
+                                        onUpdateMileage = if (item.household?.canEdit != false) ({ onUpdateMileage(item.vehicle.id) }) else null,
+                                        garageName = item.household?.name,
                                         onOpenFuel = { onOpenVehicle(item.vehicle.id, VehicleTab.FUEL.ordinal, false) },
                                     )
                                 }
@@ -325,6 +352,19 @@ private fun DashboardContent(
                     }
                 }
             }
+        }
+    }
+}
+
+/** All / My garage / each household on this phone. */
+@Composable
+private fun GarageFilterRow(households: List<SyncGarage>, selected: Long, onSelect: (Long) -> Unit) {
+    val current = selected.takeIf { s -> s == GarageFilter.OWN || households.any { it.id == s } } ?: GarageFilter.ALL
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(current == GarageFilter.ALL, onClick = { onSelect(GarageFilter.ALL) }, label = { Text(stringResource(R.string.garages_filter_all)) })
+        FilterChip(current == GarageFilter.OWN, onClick = { onSelect(GarageFilter.OWN) }, label = { Text(stringResource(R.string.garages_filter_own)) })
+        households.forEach { g ->
+            FilterChip(current == g.id, onClick = { onSelect(g.id) }, label = { Text(g.name, maxLines = 1, overflow = TextOverflow.Ellipsis) })
         }
     }
 }

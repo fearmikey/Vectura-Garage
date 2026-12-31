@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">Гаражи</string>
+    <string name="garages_summary">Общие гаражи на сервере, в которых вы состоите. Включите гараж, чтобы видеть его автомобили на этом телефоне.</string>
+    <string name="garages_empty">На этом сервере вы пока не состоите ни в одном общем гараже.</string>
+    <string name="garages_role_editor">Может изменять</string>
+    <string name="garages_role_owner">Владелец</string>
+    <string name="garages_view_only_role">Только просмотр</string>
+    <string name="garages_currency">Суммы указаны в %1$s и не пересчитываются.</string>
+    <string name="garages_off_title">Убрать «%1$s» с этого телефона?</string>
+    <string name="garages_off_body">Его автомобили исчезнут с телефона. На сервере ничего не удалится, и гараж можно включить снова.</string>
+    <string name="garages_off_unsent">Несинхронизированные изменения, которые будут потеряны: %1$d</string>
+    <string name="garages_off_confirm">Убрать</string>
+    <string name="garages_backup_note">Автомобили общих гаражей не входят в резервные копии этого телефона и в синхронизацию с LubeLogger. Они хранятся на сервере.</string>
+    <string name="garages_filter_all">Все</string>
+    <string name="garages_filter_own">Мой гараж</string>
+    <string name="garages_view_only">%1$s · только просмотр</string>
+    <string name="garages_view_only_tap">Этот автомобиль можно только просматривать.</string>
+    <string name="garages_removed_title">Общего гаража больше нет на этом телефоне</string>
+    <string name="garages_removed_body">Автомобили этих общих гаражей убраны с телефона, потому что он больше не может их синхронизировать: %1$s. На сервере ничего не удалено.</string>
+</resources>
