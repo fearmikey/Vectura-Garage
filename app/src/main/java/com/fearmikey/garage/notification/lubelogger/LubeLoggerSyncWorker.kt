@@ -170,7 +170,7 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
             }
 
             var remoteVehicles = vehiclesResponse.body() ?: emptyList()
-            var localVehicles = vehicleRepository.getAllVehicles().first()
+            var localVehicles = vehicleRepository.getOwnVehicles().first()
 
             // A) PUSH LOCAL VEHICLES TO LUBELOGGER IF NOT MAPPED / NOT MATCHED
             for (local in localVehicles) {
@@ -225,7 +225,7 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
             if (updatedRemoteVehiclesResponse.isSuccessful) {
                 remoteVehicles = updatedRemoteVehiclesResponse.body() ?: emptyList()
             }
-            localVehicles = vehicleRepository.getAllVehicles().first()
+            localVehicles = vehicleRepository.getOwnVehicles().first()
 
             // B) PULL REMOTE VEHICLES FROM LUBELOGGER IF NOT IN GARAGE
             for (remote in remoteVehicles) {
@@ -277,7 +277,7 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
             }
 
             // Refetch local vehicles to ensure all mapped vehicles participate in record sync
-            localVehicles = vehicleRepository.getAllVehicles().first()
+            localVehicles = vehicleRepository.getOwnVehicles().first()
 
             val unitSystem = credentialsManager.getUnitSystem()
 

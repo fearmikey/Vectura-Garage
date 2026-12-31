@@ -81,7 +81,7 @@ class LubeLoggerDuplicatesViewModel @Inject constructor(
     fun loadDuplicates() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val vehicles = vehicleRepository.getAllVehicles().first()
+            val vehicles = vehicleRepository.getOwnVehicles().first()
             val vehicleMap = vehicles.associateBy { it.id }
 
             val duplicateGroups = mutableListOf<DuplicateGroup>()

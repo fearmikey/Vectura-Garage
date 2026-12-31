@@ -18,6 +18,7 @@ import com.fearmikey.garage.data.local.dao.ModificationDao
 import com.fearmikey.garage.data.local.dao.RecallCampaignStateDao
 import com.fearmikey.garage.data.local.dao.RecurringCostDao
 import com.fearmikey.garage.data.local.dao.SupplyDao
+import com.fearmikey.garage.data.local.dao.SyncGarageDao
 import com.fearmikey.garage.data.local.dao.TripDao
 import com.fearmikey.garage.data.local.dao.KnowledgeDao
 import com.fearmikey.garage.data.local.dao.VehicleDao
@@ -36,6 +37,7 @@ import com.fearmikey.garage.data.local.entity.ModificationRecord
 import com.fearmikey.garage.data.local.entity.RecallCampaignState
 import com.fearmikey.garage.data.local.entity.RecurringCost
 import com.fearmikey.garage.data.local.entity.SupplyRecord
+import com.fearmikey.garage.data.local.entity.SyncGarage
 import com.fearmikey.garage.data.local.entity.TorqueSpec
 import com.fearmikey.garage.data.local.entity.TripRecord
 import com.fearmikey.garage.data.local.entity.Vehicle
@@ -51,7 +53,7 @@ const val GARAGE_DATABASE_NAME = "garage.db"
  * The current Room schema version, kept as a standalone constant so it can be
  * compared against a backup's on-disk schema version before restoring it.
  */
-const val GARAGE_DATABASE_VERSION = 54
+const val GARAGE_DATABASE_VERSION = 55
 
 @DeleteTable.Entries(value = [DeleteTable(tableName = "reminders")])
 class DeleteRemindersTableSpec : AutoMigrationSpec
@@ -62,7 +64,7 @@ class DeleteRemindersTableSpec : AutoMigrationSpec
         VehiclePartsInfo::class, CustomMaintenanceRule::class, ModificationRecord::class, VehicleRegistrationInsurance::class,
         ChargingRecord::class, IgnoredMaintenanceRule::class, RecallCampaignState::class, LubeLoggerPendingDelete::class,
         TorqueSpec::class, VehicleNote::class, TripRecord::class, CustomDocument::class,
-        SupplyRecord::class, CustomTask::class, RecurringCost::class,
+        SupplyRecord::class, CustomTask::class, RecurringCost::class, SyncGarage::class,
     ],
     version = GARAGE_DATABASE_VERSION,
     exportSchema = true,
@@ -151,6 +153,7 @@ class DeleteRemindersTableSpec : AutoMigrationSpec
         // 51 -> 52 is manual (MIGRATION_51_52): second fuel tank on vehicles and fuel_records (discussion #185).
         // 52 -> 53 is manual (MIGRATION_52_53): measured tire pressures on maintenance_records (discussion #188).
         // 53 -> 54 is manual (MIGRATION_53_54): fuel_records.attachments and lubeLoggerFileLocations (discussion #191).
+        // 54 -> 55 is manual (MIGRATION_54_55): vehicles.garageId and sync_garages (Vectura-Garage-Server#105).
     ],
 )
 @TypeConverters(Converters::class)
@@ -173,4 +176,5 @@ abstract class GarageDatabase : RoomDatabase() {
     abstract fun supplyDao(): SupplyDao
     abstract fun customTaskDao(): CustomTaskDao
     abstract fun recurringCostDao(): RecurringCostDao
+    abstract fun syncGarageDao(): SyncGarageDao
 }

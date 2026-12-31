@@ -407,9 +407,9 @@ class AddEditVehicleViewModel @Inject constructor(
                     VehicleTab.serializeHidden(VehicleTab.parseHidden(preferencesRepository.defaultHiddenTabs.first()))
                 }
 
-                // Edited from the charging form, not here: carry over what is stored now.
-                val batteryVoltageTable =
-                    if (isEditing) vehicleRepository.getVehicleByIdOnce(vehicleId)?.batteryVoltageTable.orEmpty() else emptyList()
+                // Edited from the charging form (voltage table) or set by the sync (garage), not here: carry over what is stored now.
+                val stored = if (isEditing) vehicleRepository.getVehicleByIdOnce(vehicleId) else null
+                val batteryVoltageTable = stored?.batteryVoltageTable.orEmpty()
 
                 val newOrUpdatedId = vehicleRepository.saveVehicle(
                     Vehicle(
@@ -435,6 +435,7 @@ class AddEditVehicleViewModel @Inject constructor(
                         hasSecondTank = state.hasSecondTank,
                         tank1Fuel = state.tank1Fuel,
                         tank2Fuel = state.tank2Fuel,
+                        garageId = stored?.garageId ?: 0,
                     ),
                 )
                 val targetVehicleId = if (isEditing) vehicleId else newOrUpdatedId

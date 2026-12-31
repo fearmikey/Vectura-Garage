@@ -24,6 +24,7 @@ class SyncRoundTripTest {
         // Queue of LubeLogger deletions still to send to the user's LubeLogger server; meaningless
         // on another device (each phone talks to LubeLogger itself).
         "lubelogger_pending_deletes" to "per-device LubeLogger work queue",
+        "sync_garages" to "which households this phone shows, and how far each one is synced",
     )
 
     /** Columns whose name looks like a file but that hold no file name, with the reason. */

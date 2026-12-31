@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.fearmikey.garage.data.local.SecurePreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -35,6 +36,10 @@ data class GarageSyncSettings(
     val syncSettings: Boolean = true,
     /** Whether the server listed the "settings" feature at the last sync; null before the first one. */
     val serverSupportsSettings: Boolean? = null,
+    /** The server and the app password can sync household garages too (at the last sync). */
+    val householdsAvailable: Boolean = false,
+    /** Households that left this phone since the user last saw [clearRemovedHouseholds]'s notice, by name. */
+    val removedHouseholds: Set<String> = emptySet(),
 ) {
     val configured: Boolean get() = serverUrl.isNotBlank() && username.isNotBlank()
 }
@@ -65,6 +70,8 @@ open class GarageSyncPreferences @Inject constructor(
             firstSyncChoicePending = p[FIRST_SYNC_CHOICE] ?: false,
             syncSettings = p[SYNC_SETTINGS] ?: true,
             serverSupportsSettings = p[SERVER_SETTINGS_FEATURE],
+            householdsAvailable = p[HOUSEHOLDS_AVAILABLE] ?: false,
+            removedHouseholds = p[REMOVED_HOUSEHOLDS].orEmpty(),
         )
     }
 
@@ -82,6 +89,7 @@ open class GarageSyncPreferences @Inject constructor(
             p[DEVICE_NAME] = deviceName.trim().ifBlank { defaultDeviceName() }
             if (serverChanged) {
                 p.remove(LAST_SUCCESS); p.remove(LAST_ERROR); p.remove(FIRST_SYNC_CHOICE); p.remove(SERVER_SETTINGS_FEATURE)
+                p.remove(HOUSEHOLDS_AVAILABLE)
             }
         }
         if (password.isNotEmpty()) secure.edit().putString(PASSWORD, password).apply()
@@ -102,6 +110,20 @@ open class GarageSyncPreferences @Inject constructor(
 
     open suspend fun setServerSupportsSettings(supported: Boolean) {
         store.edit { it[SERVER_SETTINGS_FEATURE] = supported }
+    }
+
+    open suspend fun setHouseholdsAvailable(available: Boolean) {
+        store.edit { it[HOUSEHOLDS_AVAILABLE] = available }
+    }
+
+    /** Remembers that household [name] was taken off this phone, to tell the user once. */
+    open suspend fun addRemovedHousehold(name: String) {
+        store.edit { it[REMOVED_HOUSEHOLDS] = it[REMOVED_HOUSEHOLDS].orEmpty() + name }
+    }
+
+    /** The user saw the notice. */
+    open suspend fun clearRemovedHouseholds() {
+        store.edit { it.remove(REMOVED_HOUSEHOLDS) }
     }
 
     open suspend fun setAllowMassDelete(allow: Boolean) {
@@ -142,6 +164,8 @@ open class GarageSyncPreferences @Inject constructor(
         private val FIRST_SYNC_CHOICE = booleanPreferencesKey("first_sync_choice_pending")
         private val SYNC_SETTINGS = booleanPreferencesKey("sync_settings")
         private val SERVER_SETTINGS_FEATURE = booleanPreferencesKey("server_settings_feature")
+        private val HOUSEHOLDS_AVAILABLE = booleanPreferencesKey("households_available")
+        private val REMOVED_HOUSEHOLDS = stringSetPreferencesKey("removed_households")
         private const val PASSWORD = "app_password"
 
         fun defaultDeviceName(): String = listOf(Build.MANUFACTURER, Build.MODEL)

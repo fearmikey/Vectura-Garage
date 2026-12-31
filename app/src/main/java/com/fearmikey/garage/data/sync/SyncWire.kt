@@ -18,7 +18,7 @@ import com.google.gson.JsonPrimitive
  */
 object SyncWire {
     /** Columns that never travel as fields. */
-    val LOCAL_COLUMNS = setOf("id", "uuid", "updatedAt", "vehicleId")
+    val LOCAL_COLUMNS = setOf("id", "uuid", "updatedAt", "vehicleId", "garageId")
 
     /** A column as reported by `PRAGMA table_info`. */
     data class Column(val name: String, val type: String, val notNull: Boolean, val default: String?, val pk: Boolean)

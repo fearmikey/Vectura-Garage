@@ -6,6 +6,7 @@ import com.fearmikey.garage.BuildConfig
 import com.fearmikey.garage.data.local.GARAGE_DATABASE_VERSION
 import com.fearmikey.garage.data.local.GarageDatabase
 import com.fearmikey.garage.data.local.SyncSchema
+import com.fearmikey.garage.data.local.entity.SyncGarage
 import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.repository.AppearanceRepository
 import com.fearmikey.garage.data.repository.ImageStorageManager
@@ -88,10 +89,11 @@ class GarageSyncRepository @Inject constructor(
 
     fun outboxSignature(): OutboxSignature = engine.outboxSignature()
 
-    suspend fun api(): GarageSyncApi? {
+    /** @param garage a household to work on, or null for the garage the app password is bound to. */
+    suspend fun api(garage: Long? = null): GarageSyncApi? {
         val s = preferences.current()
         if (!s.configured) return null
-        return GarageSyncApi(baseClient, s.serverUrl, s.username, preferences.password(), preferences.deviceId(), GARAGE_DATABASE_VERSION, BuildConfig.VERSION_NAME)
+        return GarageSyncApi(baseClient, s.serverUrl, s.username, preferences.password(), preferences.deviceId(), GARAGE_DATABASE_VERSION, BuildConfig.VERSION_NAME, garage)
     }
 
     /** "Test connection": checks the URL, the app password and API compatibility without syncing. */
@@ -117,8 +119,43 @@ class GarageSyncRepository @Inject constructor(
 
     suspend fun conflicts(): List<ConflictEntry> = withContext(Dispatchers.IO) { api()?.conflicts().orEmpty() }
 
-    /** Forgets the server cursor (the server address changed): the next sync is a first sync. */
-    fun resetCursor() = engine.reset()
+    /**
+     * Forgets the server cursor (the server address changed): the next sync is a first sync. Households are
+     * taken off the phone, because their ids mean something else on another server; they were never only here.
+     */
+    suspend fun resetCursor() = mutex.withLock {
+        engine.reset()
+        for (g in engine.households()) removeHousehold(g)
+    }
+
+    /** Unsent changes of a household, which switching it off would lose. */
+    fun pendingChanges(garage: Long): Int = engine.pendingCount(garage)
+
+    /**
+     * Shows a household on this phone from the next sync on, or takes it off again: its vehicles and unsent
+     * changes leave the phone, nothing changes on the server.
+     */
+    suspend fun setHouseholdEnabled(garage: Long, enabled: Boolean) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            if (!enabled) deletingUnusedFiles(garage) { engine.wipeForReplace(garage) }
+            engine.setHouseholdEnabled(garage, enabled)
+        }
+    }
+
+    /** Takes a household off the phone and remembers to say so, if it was shown here. */
+    private suspend fun removeHousehold(g: SyncGarage) {
+        val shown = g.enabled || engine.vehicleCount(g.id) > 0
+        deletingUnusedFiles(g.id) { engine.removeHousehold(g.id) }
+        if (shown) preferences.addRemovedHousehold(g.name)
+    }
+
+    /** Runs [remove], then deletes the photos and files only [garage] used. */
+    private fun deletingUnusedFiles(garage: Long, remove: () -> Unit) {
+        val files = engine.referencedFiles(garage = garage)
+        remove()
+        val used = engine.referencedFiles() + engine.households().flatMap { engine.referencedFiles(garage = it.id) }
+        for (name in files - used) imageStorageManager.deleteImage(name)
+    }
 
     /** True when this phone never finished a sync with the configured server. */
     fun neverSynced(): Boolean = engine.cursor() == null
@@ -230,14 +267,83 @@ class GarageSyncRepository @Inject constructor(
         if (s.serverSupportsSettings != settingsFeature) preferences.setServerSupportsSettings(settingsFeature)
         if (settingsFeature && s.syncSettings) syncSettings(api, skew)
         preferences.recordSuccess(System.currentTimeMillis(), skew)
-        return GarageSyncResult.Success(pushedCount, pulled)
+
+        // 3. The household garages, each on its own: one that fails never holds up the others.
+        val households = syncHouseholds(s, info, api, excluded)
+        if (households.deletesWaiting > 0) return GarageSyncResult.DeletesNeedConfirmation(households.deletesWaiting)
+        return GarageSyncResult.Success(pushedCount + households.pushed, pulled + households.pulled)
+    }
+
+    private class HouseholdTotals(var pushed: Int = 0, var pulled: Int = 0, var deletesWaiting: Int = 0)
+
+    /**
+     * Vectura-Garage-Server#105. Updates the list of households, takes the ones this person is no longer in off
+     * the phone, and syncs the ones that are switched on. A server without the feature leaves everything as it is.
+     */
+    private suspend fun syncHouseholds(s: GarageSyncSettings, info: ServerInfo, api: GarageSyncApi, excluded: Set<String>): HouseholdTotals {
+        val totals = HouseholdTotals()
+        val available = FEATURE_GARAGES in info.features && info.allGarages
+        if (s.householdsAvailable != available) preferences.setHouseholdsAvailable(available)
+        if (FEATURE_GARAGES !in info.features) return totals
+        try {
+            // An app password for one garage: the user connected again without the households.
+            val remote = if (available) api.garages() else emptyList()
+            // Only a list that has the phone's own garage in it is proof that another one is gone.
+            if (available && remote.none { it.main }) return totals
+            val others = remote.filter { !it.main && it.id > 0 }
+            for (g in engine.households()) if (others.none { it.id == g.id }) removeHousehold(g)
+            for (g in others) engine.saveHousehold(g)
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.w(TAG, "Could not read the list of garages", e)
+            return totals
+        }
+        for (g in engine.households().filter { it.enabled }) {
+            val error = try {
+                syncHousehold(s, g, excluded, totals)
+                null
+            } catch (e: MassDeleteRefusedException) {
+                totals.deletesWaiting += e.deletes
+                "${e.deletes} deletions are waiting."
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Log.w(TAG, "Could not sync garage ${g.id}", e)
+                if (e is SyncHttpException && (e.code == 403 || e.code == 404)) "Your access to this garage changed. The next sync checks it again."
+                else failure(e, s.serverUrl).message
+            }
+            engine.setHouseholdError(g.id, error)
+        }
+        return totals
+    }
+
+    private suspend fun syncHousehold(s: GarageSyncSettings, g: SyncGarage, excluded: Set<String>, totals: HouseholdTotals) {
+        val api = api(g.id) ?: return
+        val pending = engine.pendingCount(g.id)
+        if (pending > 0 && !g.canEdit) {
+            // Changed here while this person could edit, and refused since: back to the server's version.
+            Log.w(TAG, "Dropping $pending changes to garage ${g.id}, which is read-only")
+            val server = pullAll(api)
+            engine.wipeForReplace(g.id)
+            engine.apply(server.records, force = false, garage = g.id)
+            engine.setCursor(server.lastSeq, g.id)
+        } else if (pending > 0) {
+            val outgoing = engine.collectOutbox(excluded, g.id)
+            val deletes = outgoing.count { it.deletedAt != null }
+            if (!s.allowMassDelete && deletes >= MASS_DELETE_MIN && deletes > engine.liveRowCount(excluded, g.id)) throw MassDeleteRefusedException(deletes)
+            push(s, api, outgoing, engine.maxOutboxSeq(), g.id)
+            totals.pushed += outgoing.size
+        }
+        val pull = engine.pull(g.id) { since -> api.changes(since, deviceName = s.deviceName) }
+        totals.pulled += pull.applied
+        if (pull.otherGarage > 0) Log.w(TAG, "${pull.otherGarage} records of garage ${g.id} are in another garage on this phone; skipped")
+        downloadFiles(api, pull.files + engine.referencedFiles(excluded, g.id))
     }
 
     /**
      * @param outboxTop the outbox's highest seq when [outgoing] was collected: what a record
      *   without its own outbox seq (a full push) counts as sent.
      */
-    private fun push(s: GarageSyncSettings, api: GarageSyncApi, outgoing: List<OutgoingRecord>, outboxTop: Long) {
+    private fun push(s: GarageSyncSettings, api: GarageSyncApi, outgoing: List<OutgoingRecord>, outboxTop: Long, garage: Long = GarageSyncEngine.OWN_GARAGE) {
         uploadFiles(api, outgoing)
         for (batch in outgoing.chunked(PUSH_BATCH)) {
             val results = api.push(UUID.randomUUID().toString(), s.deviceName, batch, confirmDeletes = s.allowMassDelete)
@@ -248,7 +354,7 @@ class GarageSyncRepository @Inject constructor(
             val adopt = results.filter { r -> !r.accepted || sent[r.entity to r.uuid]?.updatedAt != r.record.updatedAt }.map { it.record }
             if (adopt.isNotEmpty()) {
                 val sentSeqs = batch.associate { (it.entity to it.uuid) to (it.outboxSeq ?: outboxTop) }
-                downloadFiles(api, engine.apply(adopt, force = true, sentSeqs = sentSeqs).files)
+                downloadFiles(api, engine.apply(adopt, force = true, sentSeqs = sentSeqs, garage = garage).files)
             }
             engine.markPushed(batch)
         }
@@ -382,6 +488,9 @@ class GarageSyncRepository @Inject constructor(
         const val CLIENT_API_VERSION = 1
         const val FEATURE_APPEARANCE = "appearance"
         const val FEATURE_SETTINGS = "settings"
+
+        /** Vectura Garage Server can sync household garages too (`GET /garages`, `X-Garage-Id`; #105 there). */
+        const val FEATURE_GARAGES = "garages"
 
         /** Garage Server takes the `custom_tasks` table (issue #75). */
         const val FEATURE_CUSTOM_TASKS = "customTasks"
