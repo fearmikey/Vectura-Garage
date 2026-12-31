@@ -665,3 +665,32 @@ app the button isn't shown. The photo waits in `cache/captured` until the form i
 in `rememberSaveable`, and `VehicleDetailScreen` composes its tabs from one place for both orientations.
 
 Not included: charging sessions, reading amounts from a photo, and fuel receipts in the Service history report.
+
+## D26. Household garages next to the phone's own (Vectura-Garage-Server#105)
+
+**What.** One phone syncs its own garage and the household garages its account is in. Server side and contract: Vectura Garage Server's
+docs/MULTI-USER-DESIGN.md, section 15.
+
+**Which garage a row is in.** MIGRATION_54_55 adds `vehicles.garageId` (0 = the phone's own garage, else the household's id on the server) and
+the device-local table `sync_garages` (name, role, currency, switch, cursor per household). A record belongs to its vehicle's garage. The own
+garage's cursor stays in `sync_state`, so a phone with one garage syncs exactly as before and nothing is read again. `garageId` never travels.
+A deleted row's household is kept in `sync_household_deletes`, because its vehicle may be gone by the time the delete is sent.
+
+**Keeping them apart.** `GarageSyncEngine` works on one garage per call. The own garage always syncs first and without `X-Garage-Id`; each household
+then syncs on its own, so one that fails never holds up the rest. "Replace this phone's data" and switching a household off touch only that garage.
+A record the phone already has in another garage is skipped, and read again once the other garage leaves the phone. An edit can't move a vehicle
+to another garage (trigger). `/info` names the phone's own garage: when it changes (another account, or an app password for another garage),
+the next sync is a first sync, which asks before combining anything.
+
+**View only.** Triggers make every write to a household this person may only view do nothing, so no screen can leave a change behind that the
+server would refuse. Changes made before a demotion are dropped and the server's version is loaded again.
+
+**Leaving.** When the server's list no longer has a household, its vehicles and the files only they used leave the phone, and the app says so once.
+The list counts only when the phone's own garage is in it. An older server without the feature changes nothing: the household stays as it was.
+
+**Left out of** backups (export, folder, WebDAV) and LubeLogger sync: they aren't this phone's own data. A restored phone loads them again.
+
+**The next migration that adds a synced column** runs `SyncSchema.REREAD_EVERYTHING` instead of resetting only the own cursor.
+
+Not included: a household's custom task names and settings, currency conversion, adding a vehicle to a household on the phone, and moving a
+vehicle between garages (all on the server's web pages).
