@@ -350,7 +350,6 @@
     <string name="license_notes_placeholder">کلاس، موٹر سائیکل کی توثیق، دیگر نوٹس…</string>
     <string name="license_front_photo">لائسنس کا سامنے والا رخ</string>
     <string name="license_back_photo">لائسنس کا پچھلا رخ</string>
-    <string name="license_save">ڈرائیونگ لائسنس محفوظ کریں</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">ابھی تک اخراجات کا کوئی ریکارڈ درج نہیں۔\nملکیت کی لاگت ٹریک کرنے کے لیے دیکھ بھال یا ایندھن کے اندراجات شامل کریں۔</string>
@@ -388,7 +387,6 @@
     <string name="fuel_est_range_soc">100%% SoC پر تخمینی رینج (%1$s)</string>
     <string name="fuel_est_range_end">چارج کے اختتام پر تخمینی رینج</string>
     <string name="fuel_auto_calculate">خودکار حساب</string>
-    <string name="fuel_save_charging">چارجنگ سیشن محفوظ کریں</string>
     <string name="fuel_delete_fillup_title">ایندھن کا اندراج حذف کریں</string>
     <string name="fuel_delete_fillup_named">%1$s کی ایندھن بھرائی (%2$s) حذف کریں؟</string>
     <string name="fuel_fillup_deleted_snackbar">%1$s کی ایندھن بھرائی حذف ہو گئی</string>
@@ -478,8 +476,6 @@
     <string name="specs_plant_city">پلانٹ کا شہر</string>
     <string name="specs_plant_state">پلانٹ کا صوبہ/علاقہ</string>
     <string name="specs_plant_country">پلانٹ کا ملک</string>
-    <string name="specs_save">محفوظ کریں</string>
-    <string name="specs_cancel">منسوخ کریں</string>
     <string name="specs_edit_hint">کسی خانے کو چھپانے کے لیے اسے خالی چھوڑ دیں۔</string>
     <string name="specs_group_engine">انجن اور ڈرائیو ٹرین</string>
     <string name="specs_group_weights">وزن اور ٹوئنگ</string>
@@ -539,7 +535,6 @@
     <string name="mods_cost_label">لاگت (اختیاری)</string>
     <string name="mods_part_number_label">پارٹ نمبر</string>
     <string name="mods_url_label">پروڈکٹ لنک / URL (اختیاری)</string>
-    <string name="mods_save_btn">ترمیم محفوظ کریں</string>
     <string name="mods_delete_btn">ترمیم حذف کریں</string>
     <string name="mods_delete_confirm_title">ترمیم حذف کریں؟</string>
     <string name="mods_delete_confirm_msg">کیا آپ واقعی \'%1$s\' حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو سکتا۔</string>

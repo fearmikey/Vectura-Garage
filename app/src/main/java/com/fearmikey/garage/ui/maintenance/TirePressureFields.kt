@@ -1,10 +1,8 @@
 package com.fearmikey.garage.ui.maintenance
 
 import android.content.res.Resources
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +28,8 @@ import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
 import com.fearmikey.garage.data.repository.VehicleRepository
+import com.fearmikey.garage.ui.components.FormLabel
+import com.fearmikey.garage.ui.components.FormPair
 import com.fearmikey.garage.ui.navigation.Destinations
 import com.fearmikey.garage.ui.util.UnitConverter
 import com.fearmikey.garage.ui.util.UnitSystem
@@ -76,7 +76,7 @@ internal fun TirePressureFields(
     parts: VehiclePartsInfo?,
     unitSystem: UnitSystem,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FormPair {
         PressureField(front, onFrontChange, stringResource(R.string.tire_pressure_front_label), parts?.tirePsiFront, unitSystem, Modifier.weight(1f))
         PressureField(rear, onRearChange, stringResource(R.string.tire_pressure_rear_label), parts?.tirePsiRear, unitSystem, Modifier.weight(1f))
     }
@@ -95,7 +95,7 @@ private fun PressureField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { FormLabel(label) },
         suffix = { Text(UnitConverter.tirePressureUnit(unitSystem)) },
         supportingText = formattedTarget?.let { { Text(stringResource(R.string.tire_pressure_target, it)) } },
         singleLine = true,

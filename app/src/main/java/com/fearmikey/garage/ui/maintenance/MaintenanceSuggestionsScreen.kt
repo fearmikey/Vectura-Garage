@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,11 +21,12 @@ import com.fearmikey.garage.ui.components.ChipLabel
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import com.fearmikey.garage.ui.components.FabListBottomPadding
+import com.fearmikey.garage.ui.components.FormLabel
+import com.fearmikey.garage.ui.components.FormPair
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.verticalScrollbar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -47,7 +46,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -61,7 +59,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -91,7 +88,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fearmikey.garage.data.local.entity.CustomMaintenanceRule
 import com.fearmikey.garage.data.local.entity.IgnoredMaintenanceRule
 import com.fearmikey.garage.data.local.entity.MaintenanceCategory
-import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.local.entity.VehicleType
 import com.fearmikey.garage.data.schedule.CustomTaskNames
 import com.fearmikey.garage.data.schedule.MaintenanceRule
@@ -602,7 +598,6 @@ private fun AddCustomMaintenanceRuleSheet(
     onSave: (CustomMaintenanceRule) -> Unit,
 ) {
     val customTasks by customTasksViewModel.tasks.collectAsStateWithLifecycle()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // Built-in task names and preset notes are stored in English; show them translated and map an
     // unchanged translation back to the stored English text on save (see keepStoredIfUnchanged).
     val shownTaskName = initialRule?.taskName?.let { formatTaskName(it) }
@@ -641,138 +636,157 @@ private fun AddCustomMaintenanceRuleSheet(
 
     val focusManager = LocalFocusManager.current
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+    val formFields = listOf(taskName, category, intervalMiles, intervalMonths, notes)
+    val openedWith = remember(initialRule) { formFields }
+    val save = {
+        val inputMiles = intervalMiles.filter(Char::isDigit).toIntOrNull()
+        val canonicalIntervalMiles = inputMiles?.let { UnitConverter.canonicalMilesFromInput(it, unitSystem, initialRule?.intervalMiles) }
+        // A picked (translated) entry is stored under its English name, like Timeline.
+        val typedTaskKey = CustomTaskNames.key(taskName)
+        val pickedTask = taskOptions.firstOrNull { CustomTaskNames.key(localizedTaskOptions[it] ?: it) == typedTaskKey }
+        val enteredTask = pickedTask ?: keepStoredIfUnchanged(taskName, initialRule?.taskName, shownTaskName).trim()
+        val storedTaskName = CustomTaskNames.existingName(enteredTask, category, customTasks)
+            ?: enteredTask.replace(Regex("\\s+"), " ")
+        // Issue #127: a new name also joins the category's custom tasks, so Timeline lists it.
+        if (CustomTaskNames.shouldCreateCustomTask(storedTaskName, category, customTasks)) {
+            customTasksViewModel.add(category, storedTaskName)
+        }
+        onSave(
+            CustomMaintenanceRule(
+                vehicleId = 0,
+                taskName = storedTaskName,
+                category = category,
+                intervalMiles = canonicalIntervalMiles,
+                intervalMonths = intervalMonths.toIntOrNull(),
+                notes = keepStoredIfUnchanged(notes, initialRule?.notes, shownNotes).ifBlank { null },
+            ),
+        )
+    }
+
+    FormScreen(
+        title = stringResource(if (initialRule != null) R.string.sugg_edit_title else R.string.sugg_add_title),
+        isDirty = formFields != openedWith,
+        onDismiss = onDismiss,
+        onSave = save,
+        saveEnabled = canSave,
     ) {
-        val sheetScrollState = rememberScrollState()
-        Column(
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(sheetScrollState)
-                .verticalScrollbar(sheetScrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+
+        if (initialRule == null) {
+            Card(
+                onClick = onOpenApplyTemplate,
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.sugg_presets),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = stringResource(R.string.sugg_presets_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+
+        ExposedDropdownMenuBox(
+            expanded = categoryMenuExpanded,
+            onExpandedChange = { categoryMenuExpanded = it },
         ) {
-            Text(stringResource(if (initialRule != null) R.string.sugg_edit_title else R.string.sugg_add_title), style = MaterialTheme.typography.titleLarge)
-
-            if (initialRule == null) {
-                Card(
-                    onClick = onOpenApplyTemplate,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.sugg_presets),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                text = stringResource(R.string.sugg_presets_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.Outlined.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
-
-            ExposedDropdownMenuBox(
+            OutlinedTextField(
+                value = category.label(),
+                onValueChange = {},
+                readOnly = true,
+                singleLine = true,
+                label = { Text(stringResource(R.string.mods_category_label)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .focusProperties { canFocus = false },
+            )
+            ExposedDropdownMenu(
                 expanded = categoryMenuExpanded,
-                onExpandedChange = { categoryMenuExpanded = it },
+                onDismissRequest = { categoryMenuExpanded = false },
             ) {
-                OutlinedTextField(
-                    value = category.label(),
-                    onValueChange = {},
-                    readOnly = true,
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.mods_category_label)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                        .focusProperties { canFocus = false },
-                )
-                ExposedDropdownMenu(
-                    expanded = categoryMenuExpanded,
-                    onDismissRequest = { categoryMenuExpanded = false },
-                ) {
-                    MaintenanceCategory.entries.forEach { entry ->
-                        DropdownMenuItem(
-                            text = { Text(entry.label()) },
-                            onClick = {
-                                category = entry
-                                categoryMenuExpanded = false
-                            },
-                        )
-                    }
-                }
-            }
-
-            // Changing the category keeps whatever was typed here.
-            ExposedDropdownMenuBox(
-                expanded = taskMenuExpanded && shownTaskOptions.isNotEmpty(),
-                onExpandedChange = { taskMenuExpanded = it },
-            ) {
-                OutlinedTextField(
-                    value = taskField,
-                    onValueChange = {
-                        if (it.text != taskField.text) taskMenuExpanded = true
-                        taskField = it
-                    },
-                    label = { Text(stringResource(R.string.maint_specific_task)) },
-                    singleLine = true,
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = taskMenuExpanded && shownTaskOptions.isNotEmpty()) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(
-                        onNext = {
-                            taskMenuExpanded = false
-                            focusManager.moveFocus(FocusDirection.Down)
+                MaintenanceCategory.entries.forEach { entry ->
+                    DropdownMenuItem(
+                        text = { Text(entry.label()) },
+                        onClick = {
+                            category = entry
+                            categoryMenuExpanded = false
                         },
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
-                )
-                ExposedDropdownMenu(
-                    expanded = taskMenuExpanded && shownTaskOptions.isNotEmpty(),
-                    onDismissRequest = { taskMenuExpanded = false },
-                ) {
-                    shownTaskOptions.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(localizedTaskOptions[option] ?: option) },
-                            onClick = {
-                                val picked = localizedTaskOptions[option] ?: option
-                                taskField = TextFieldValue(picked, TextRange(picked.length))
-                                taskMenuExpanded = false
-                            },
-                        )
-                    }
+                    )
                 }
             }
+        }
 
+        // Changing the category keeps whatever was typed here.
+        ExposedDropdownMenuBox(
+            expanded = taskMenuExpanded && shownTaskOptions.isNotEmpty(),
+            onExpandedChange = { taskMenuExpanded = it },
+        ) {
+            OutlinedTextField(
+                value = taskField,
+                onValueChange = {
+                    if (it.text != taskField.text) taskMenuExpanded = true
+                    taskField = it
+                },
+                label = { Text(stringResource(R.string.maint_specific_task)) },
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = taskMenuExpanded && shownTaskOptions.isNotEmpty()) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(
+                    onNext = {
+                        taskMenuExpanded = false
+                        focusManager.moveFocus(FocusDirection.Next)
+                    },
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+            )
+            ExposedDropdownMenu(
+                expanded = taskMenuExpanded && shownTaskOptions.isNotEmpty(),
+                onDismissRequest = { taskMenuExpanded = false },
+            ) {
+                shownTaskOptions.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(localizedTaskOptions[option] ?: option) },
+                        onClick = {
+                            val picked = localizedTaskOptions[option] ?: option
+                            taskField = TextFieldValue(picked, TextRange(picked.length))
+                            taskMenuExpanded = false
+                        },
+                    )
+                }
+            }
+        }
+
+        FormPair {
             OutlinedTextField(
                 value = intervalMiles,
                 onValueChange = { intervalMiles = sanitizeMileageInput(it) },
-                label = { Text(stringResource(R.string.sugg_interval_distance, unitSystem.distanceUnit)) },
+                label = { FormLabel(stringResource(R.string.sugg_interval_distance, unitSystem.distanceUnit)) },
                 singleLine = true,
                 visualTransformation = ThousandsSeparatorVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
@@ -780,67 +794,36 @@ private fun AddCustomMaintenanceRuleSheet(
                     imeAction = ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
             OutlinedTextField(
                 value = intervalMonths,
                 onValueChange = { intervalMonths = it.filter(Char::isDigit) },
-                label = { Text(stringResource(R.string.sugg_interval_months)) },
+                label = { FormLabel(stringResource(R.string.sugg_interval_months)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text(stringResource(R.string.common_notes)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(
-                    onDone = { focusManager.clearFocus() },
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Button(
-                onClick = {
-                    val inputMiles = intervalMiles.filter(Char::isDigit).toIntOrNull()
-                    val canonicalIntervalMiles = inputMiles?.let { UnitConverter.canonicalMilesFromInput(it, unitSystem, initialRule?.intervalMiles) }
-                    // A picked (translated) entry is stored under its English name, like Timeline.
-                    val typedTaskKey = CustomTaskNames.key(taskName)
-                    val pickedTask = taskOptions.firstOrNull { CustomTaskNames.key(localizedTaskOptions[it] ?: it) == typedTaskKey }
-                    val enteredTask = pickedTask ?: keepStoredIfUnchanged(taskName, initialRule?.taskName, shownTaskName).trim()
-                    val storedTaskName = CustomTaskNames.existingName(enteredTask, category, customTasks)
-                        ?: enteredTask.replace(Regex("\\s+"), " ")
-                    // Issue #127: a new name also joins the category's custom tasks, so Timeline lists it.
-                    if (CustomTaskNames.shouldCreateCustomTask(storedTaskName, category, customTasks)) {
-                        customTasksViewModel.add(category, storedTaskName)
-                    }
-                    onSave(
-                        CustomMaintenanceRule(
-                            vehicleId = 0,
-                            taskName = storedTaskName,
-                            category = category,
-                            intervalMiles = canonicalIntervalMiles,
-                            intervalMonths = intervalMonths.toIntOrNull(),
-                            notes = keepStoredIfUnchanged(notes, initialRule?.notes, shownNotes).ifBlank { null },
-                        ),
-                    )
-                },
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.common_save))
-            }
         }
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text(stringResource(R.string.common_notes)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(
+                onDone = { focusManager.clearFocus() },
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

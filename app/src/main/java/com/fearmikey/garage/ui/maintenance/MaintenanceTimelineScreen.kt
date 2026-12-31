@@ -16,19 +16,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import com.fearmikey.garage.ui.components.FabStackListBottomPadding
+import com.fearmikey.garage.ui.components.FormHint
+import com.fearmikey.garage.ui.components.FormLabel
+import com.fearmikey.garage.ui.components.FormPair
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.verticalScrollbar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -53,7 +53,6 @@ import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -64,10 +63,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import android.content.res.Resources
 import androidx.compose.ui.platform.LocalResources
-import com.fearmikey.garage.ui.components.DiscardChangesDialog
-import com.fearmikey.garage.ui.components.DiscardGuardBackHandler
-import com.fearmikey.garage.ui.components.discardGuardSheetProperties
-import com.fearmikey.garage.ui.components.rememberDiscardGuardedSheetState
 import com.fearmikey.garage.ui.components.rememberUndoableDelete
 import com.fearmikey.garage.ui.util.formatMoney
 import com.fearmikey.garage.ui.util.labelRes
@@ -441,13 +436,6 @@ internal fun AddEditMaintenanceRecordSheet(
     // Only a brand-new record takes the visit's values; an edit or a "Log now" prefill keeps its own.
     val visit = visitPrefill?.takeIf { initial == null }
     var showAddTaskDialog by remember { mutableStateOf(value = false) }
-    var showDiscardDialog by remember { mutableStateOf(value = false) }
-    var isFormDirty: () -> Boolean = { false }
-    // Back, a scrim tap or a swipe down with unsaved edits asks first instead of discarding (A10).
-    val sheetState = rememberDiscardGuardedSheetState(
-        isDirty = { isFormDirty() },
-        onDismissBlocked = { showDiscardDialog = true },
-    )
     var description by remember { mutableStateOf(initial?.description.orEmpty()) }
     var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
     var mileage by remember {
@@ -516,16 +504,7 @@ internal fun AddEditMaintenanceRecordSheet(
 
     val formFields = listOf(description, notes, mileage, cost, category, taskName, date, isDeferred, deferredMiles, deferredMonths, shop, tirePressureFront, tirePressureRear)
     val openedWith = remember { formFields }
-    isFormDirty = { (formFields != openedWith) || pickedFiles.isNotEmpty() || removedAttachments.isNotEmpty() }
-    if (showDiscardDialog) {
-        DiscardChangesDialog(
-            onKeepEditing = { showDiscardDialog = false },
-            onDiscard = {
-                showDiscardDialog = false
-                onDismiss()
-            },
-        )
-    }
+    val isDirty = (formFields != openedWith) || pickedFiles.isNotEmpty() || removedAttachments.isNotEmpty()
 
     val documentPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments(),
@@ -598,36 +577,84 @@ internal fun AddEditMaintenanceRecordSheet(
 
     val focusManager = LocalFocusManager.current
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        properties = discardGuardSheetProperties(isFormDirty()),
-    ) {
-        DiscardGuardBackHandler(isFormDirty()) { showDiscardDialog = true }
-        val sheetScrollState = rememberScrollState()
-        Column(
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(sheetScrollState)
-                .verticalScrollbar(sheetScrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            val isEditingRecord = (initial != null) && (initial.id != 0L)
-            Text(
-                stringResource(if (isEditingRecord) R.string.maint_edit_title else R.string.maint_add_title),
-                style = MaterialTheme.typography.titleLarge,
-            )
+    val isEditingRecord = (initial != null) && (initial.id != 0L)
+    val canSave = category != null && description.isNotBlank() && (!isDeferred || (deferredMiles.parseToIntOrNull() != null && deferredMonths.parseToIntOrNull() != null))
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+    var addAnotherAfterSave by remember { mutableStateOf(value = false) }
+    val saveRecord = {
+        val inputMileage = mileage.parseToIntOrNull() ?: 0
+        // Unchanged fields keep their stored values (no unit-rounding drift).
+        val stored = initial?.takeIf { it.id != 0L }
+        val canonicalMileage = UnitConverter.canonicalMilesFromInput(inputMileage, unitSystem, stored?.mileage)
+        val edited =
+            MaintenanceRecord(
+                id = initial?.id ?: 0,
+                vehicleId = initial?.vehicleId ?: 0,
+                date = date,
+                mileage = canonicalMileage,
+                description = description,
+                cost = cost.parseToDoubleOrNull() ?: 0.0,
+                category = category!!,
+                taskName = taskName,
+                notes = notes.trimEnd(),
+                // An unchanged shop keeps its stored text byte for byte (no re-spelling).
+                shop = if (shop == initial?.shop) shop else ShopNames.canonical(shop, knownShops),
+                tirePressureFront = tirePressureToStore(
+                    tirePressureFront, openedTirePressureFront, initial?.tirePressureFront.orEmpty(), isTirePressureCheck, unitSystem,
+                ),
+                tirePressureRear = tirePressureToStore(
+                    tirePressureRear, openedTirePressureRear, initial?.tirePressureRear.orEmpty(), isTirePressureCheck, unitSystem,
+                ),
+                attachments = keptAttachments,
+                isDeferred = isDeferred,
+                deferredMiles = deferredMiles.parseToIntOrNull()?.let { UnitConverter.canonicalMilesFromInput(it, unitSystem, stored?.deferredMiles) },
+                deferredMonths = deferredMonths.parseToIntOrNull(),
+                lubeLoggerId = initial?.lubeLoggerId,
+                lubeLoggerSyncHash = initial?.lubeLoggerSyncHash,
+                lubeLoggerRecordType = initial?.lubeLoggerRecordType,
+                lubeLoggerFileLocations = initial?.lubeLoggerFileLocations.orEmpty(),
+            )
+        val unchanged = pickedFiles.isEmpty() && removedAttachments.isEmpty() &&
+            isUnchangedEdit(stored, edited) { it.copy(uuid = "", updatedAt = 0L) }
+        val addAnother = onSaveAndAddAnother?.takeIf { addAnotherAfterSave }
+        when {
+            addAnother != null -> addAnother(edited, pickedFiles, removedAttachments)
+            unchanged -> onDismiss()
+            else -> onSave(edited, pickedFiles, removedAttachments)
+        }
+    }
+
+    if (showConflictConfirm && odometerConflict != null && canonicalInput != null) {
+        OdometerConflictDialog(
+            conflict = odometerConflict,
+            newMiles = canonicalInput,
+            unitSystem = unitSystem,
+            onConfirm = {
+                showConflictConfirm = false
+                saveRecord()
+            },
+            onDismiss = { showConflictConfirm = false },
+        )
+    }
+
+    FormScreen(
+        title = stringResource(if (isEditingRecord) R.string.maint_edit_title else R.string.maint_add_title),
+        isDirty = isDirty,
+        onDismiss = onDismiss,
+        onSave = {
+            addAnotherAfterSave = false
+            if (odometerConflict != null) showConflictConfirm = true else saveRecord()
+        },
+        saveEnabled = canSave,
+    ) {
+        FormPair {
+            Box(modifier = Modifier.weight(1.15f)) {
                 OutlinedTextField(
                     value = date.toDisplayDate(),
                     onValueChange = {},
                     readOnly = true,
                     singleLine = true,
-                    label = { Text(stringResource(R.string.maint_date)) },
+                    label = { FormLabel(stringResource(R.string.maint_date)) },
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker = true }) {
                             Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.doc_select_date))
@@ -643,144 +670,10 @@ internal fun AddEditMaintenanceRecordSheet(
                         .clickable { showDatePicker = true },
                 )
             }
-
-            ExposedDropdownMenuBox(
-                expanded = categoryMenuExpanded,
-                onExpandedChange = { if (!inspectionLocked) categoryMenuExpanded = it },
-            ) {
-                OutlinedTextField(
-                    value = category?.label() ?: "",
-                    onValueChange = {},
-                    readOnly = true,
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.mods_category_label)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                        .focusProperties { canFocus = false },
-                )
-                ExposedDropdownMenu(
-                    expanded = categoryMenuExpanded,
-                    onDismissRequest = { categoryMenuExpanded = false },
-                ) {
-                    MaintenanceCategory.entries.forEach { entry ->
-                        DropdownMenuItem(
-                            text = { Text(entry.label()) },
-                            onClick = {
-                                category = entry
-                                taskName = null
-                                categoryMenuExpanded = false
-                            },
-                        )
-                    }
-                }
-            }
-
-            // Shown for every category, so a custom task can be added even where no built-in task exists.
-            if (category != null) {
-                ExposedDropdownMenuBox(
-                    expanded = taskMenuExpanded,
-                    onExpandedChange = { if (!inspectionLocked) taskMenuExpanded = it },
-                ) {
-                    OutlinedTextField(
-                        value = taskName?.let { formatTaskName(it) } ?: stringResource(R.string.maint_task_other),
-                        onValueChange = {},
-                        readOnly = true,
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.maint_specific_task)) },
-                        supportingText = if (inspectionLocked) {
-                            { Text(stringResource(R.string.insp_task_locked)) }
-                        } else {
-                            null
-                        },
-                        trailingIcon = { if (!inspectionLocked) ExposedDropdownMenuDefaults.TrailingIcon(expanded = taskMenuExpanded) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                            .focusProperties { canFocus = false },
-                    )
-                    ExposedDropdownMenu(
-                        expanded = taskMenuExpanded,
-                        onDismissRequest = { taskMenuExpanded = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.maint_task_other)) },
-                            onClick = {
-                                taskName = null
-                                taskMenuExpanded = false
-                            },
-                        )
-                        taskOptions.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(formatTaskName(option)) },
-                                onClick = {
-                                    taskName = option
-                                    val isOptionDeferrable = MaintenanceScheduleRules.rules.any { it.category == category && it.taskName == option && it.isDeferrable }
-                                    if (!isOptionDeferrable) {
-                                        isDeferred = false
-                                    }
-                                    
-                                    // Only auto-update the description if it's blank or currently matches another known task (or its deferred variant)
-                                    val isKnownDescription = description.isBlank() || taskOptions.any { 
-                                        it.equals(description, ignoreCase = true) || 
-                                        localizedTaskOptions[it].equals(description, ignoreCase = true) || 
-                                        it.replace("replacement", "inspection", ignoreCase = true)
-                                          .replace("replace", "inspect", ignoreCase = true)
-                                          .equals(description, ignoreCase = true)
-                                    }
-                                    
-                                    if (isKnownDescription) {
-                                        description = localizedTaskOptions[option] ?: option
-                                        if (isDeferred && isOptionDeferrable) {
-                                            description = description.replace("replacement", "inspection", ignoreCase = true)
-                                                .replace("replace", "inspect", ignoreCase = true)
-                                        }
-                                    }
-                                    taskMenuExpanded = false
-                                },
-                            )
-                        }
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.maint_task_add_custom)) },
-                            leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                            onClick = {
-                                taskMenuExpanded = false
-                                showAddTaskDialog = true
-                            },
-                        )
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text(stringResource(R.string.maint_description)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (isTirePressureCheck) {
-                val parts by tirePressureTargetsViewModel.parts.collectAsStateWithLifecycle()
-                TirePressureFields(
-                    front = tirePressureFront,
-                    rear = tirePressureRear,
-                    onFrontChange = { tirePressureFront = it },
-                    onRearChange = { tirePressureRear = it },
-                    parts = parts,
-                    unitSystem = unitSystem,
-                )
-            }
-            MaintenanceNotesField(value = notes, onValueChange = { notes = it })
             OutlinedTextField(
                 value = mileage,
                 onValueChange = { mileage = sanitizeMileageInput(it) },
-                label = { Text(stringResource(R.string.maint_mileage_unit, unitSystem.distanceUnit)) },
+                label = { FormLabel(stringResource(R.string.maint_mileage_unit, unitSystem.distanceUnit)) },
                 singleLine = true,
                 visualTransformation = ThousandsSeparatorVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
@@ -788,40 +681,171 @@ internal fun AddEditMaintenanceRecordSheet(
                     imeAction = ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
                 ),
-                supportingText = when {
-                    odometerConflict != null -> {
-                        { OdometerConflictHint(odometerConflict, unitSystem) }
-                    }
-                    // Blank is allowed and means "unknown": say what that does, so nobody types 0.
-                    mileage.isBlank() -> {
-                        { Text(stringResource(R.string.maint_mileage_blank_hint)) }
-                    }
-                    else -> null
-                },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
+        }
+        if (odometerConflict != null) {
+            FormHint { OdometerConflictHint(odometerConflict, unitSystem) }
+        } else if (mileage.isBlank()) {
+            // Blank is allowed and means "unknown": say what that does, so nobody types 0.
+            FormHint { Text(stringResource(R.string.maint_mileage_blank_hint)) }
+        }
+        ExposedDropdownMenuBox(
+            expanded = categoryMenuExpanded,
+            onExpandedChange = { if (!inspectionLocked) categoryMenuExpanded = it },
+        ) {
+            OutlinedTextField(
+                value = category?.label() ?: "",
+                onValueChange = {},
+                readOnly = true,
+                singleLine = true,
+                label = { Text(stringResource(R.string.mods_category_label)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .focusProperties { canFocus = false },
+            )
+            ExposedDropdownMenu(
+                expanded = categoryMenuExpanded,
+                onDismissRequest = { categoryMenuExpanded = false },
+            ) {
+                MaintenanceCategory.entries.forEach { entry ->
+                    DropdownMenuItem(
+                        text = { Text(entry.label()) },
+                        onClick = {
+                            category = entry
+                            taskName = null
+                            categoryMenuExpanded = false
+                        },
+                    )
+                }
+            }
+        }
+
+        // Shown for every category, so a custom task can be added even where no built-in task exists.
+        if (category != null) {
+            ExposedDropdownMenuBox(
+                expanded = taskMenuExpanded,
+                onExpandedChange = { if (!inspectionLocked) taskMenuExpanded = it },
+            ) {
+                OutlinedTextField(
+                    value = taskName?.let { formatTaskName(it) } ?: stringResource(R.string.maint_task_other),
+                    onValueChange = {},
+                    readOnly = true,
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.maint_specific_task)) },
+                    supportingText = if (inspectionLocked) {
+                        { Text(stringResource(R.string.insp_task_locked)) }
+                    } else {
+                        null
+                    },
+                    trailingIcon = { if (!inspectionLocked) ExposedDropdownMenuDefaults.TrailingIcon(expanded = taskMenuExpanded) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                        .focusProperties { canFocus = false },
+                )
+                ExposedDropdownMenu(
+                    expanded = taskMenuExpanded,
+                    onDismissRequest = { taskMenuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.maint_task_other)) },
+                        onClick = {
+                            taskName = null
+                            taskMenuExpanded = false
+                        },
+                    )
+                    taskOptions.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(formatTaskName(option)) },
+                            onClick = {
+                                taskName = option
+                                val isOptionDeferrable = MaintenanceScheduleRules.rules.any { it.category == category && it.taskName == option && it.isDeferrable }
+                                if (!isOptionDeferrable) {
+                                    isDeferred = false
+                                }
+                                
+                                // Only auto-update the description if it's blank or currently matches another known task (or its deferred variant)
+                                val isKnownDescription = description.isBlank() || taskOptions.any { 
+                                    it.equals(description, ignoreCase = true) || 
+                                    localizedTaskOptions[it].equals(description, ignoreCase = true) || 
+                                    it.replace("replacement", "inspection", ignoreCase = true)
+                                      .replace("replace", "inspect", ignoreCase = true)
+                                      .equals(description, ignoreCase = true)
+                                }
+                                
+                                if (isKnownDescription) {
+                                    description = localizedTaskOptions[option] ?: option
+                                    if (isDeferred && isOptionDeferrable) {
+                                        description = description.replace("replacement", "inspection", ignoreCase = true)
+                                            .replace("replace", "inspect", ignoreCase = true)
+                                    }
+                                }
+                                taskMenuExpanded = false
+                            },
+                        )
+                    }
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.maint_task_add_custom)) },
+                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                        onClick = {
+                            taskMenuExpanded = false
+                            showAddTaskDialog = true
+                        },
+                    )
+                }
+            }
+        }
+
+        OutlinedTextField(
+            value = description,
+            onValueChange = { description = it },
+            label = { Text(stringResource(R.string.maint_description)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(
+                onNext = { focusManager.moveFocus(FocusDirection.Next) },
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (isTirePressureCheck) {
+            val parts by tirePressureTargetsViewModel.parts.collectAsStateWithLifecycle()
+            TirePressureFields(
+                front = tirePressureFront,
+                rear = tirePressureRear,
+                onFrontChange = { tirePressureFront = it },
+                onRearChange = { tirePressureRear = it },
+                parts = parts,
+                unitSystem = unitSystem,
+            )
+        }
+
+        // Who did the work (discussion #131), with shops used before as suggestions.
+        val shopSuggestions = remember(knownShops, shop) { ShopNames.suggestions(knownShops, shop) }
+        FormPair {
             OutlinedTextField(
                 value = cost,
                 onValueChange = { cost = it.filter { c -> c.isDigit() || c == '.' || c == ',' } },
-                label = { Text(stringResource(R.string.maint_cost_unit, currencySymbol)) },
+                label = { FormLabel(stringResource(R.string.maint_cost_unit, currencySymbol)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
-                    imeAction = ImeAction.Done,
+                    imeAction = ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(
-                    onDone = { focusManager.clearFocus() },
+                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
-
-            // Who did the work (discussion #131), with shops used before as suggestions.
-            val shopSuggestions = remember(knownShops, shop) { ShopNames.suggestions(knownShops, shop) }
             ExposedDropdownMenuBox(
                 expanded = shopMenuExpanded && shopSuggestions.isNotEmpty(),
                 onExpandedChange = { shopMenuExpanded = it },
+                modifier = Modifier.weight(1.15f),
             ) {
                 OutlinedTextField(
                     value = shop,
@@ -829,8 +853,7 @@ internal fun AddEditMaintenanceRecordSheet(
                         shop = it
                         shopMenuExpanded = true
                     },
-                    label = { Text(stringResource(R.string.maint_shop_label)) },
-                    leadingIcon = { Icon(Icons.Outlined.Storefront, contentDescription = null) },
+                    label = { FormLabel(stringResource(R.string.maint_shop_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
@@ -862,172 +885,105 @@ internal fun AddEditMaintenanceRecordSheet(
                     }
                 }
             }
+        }
 
-            val isDeferrable = remember(category, taskName) {
-                MaintenanceScheduleRules.rules.any { it.category == category && it.taskName == taskName && it.isDeferrable }
-            }
+        val isDeferrable = remember(category, taskName) {
+            MaintenanceScheduleRules.rules.any { it.category == category && it.taskName == taskName && it.isDeferrable }
+        }
 
-            if (isDeferrable) {
-                val toggleDeferred: (Boolean) -> Unit = { deferred ->
-                    isDeferred = deferred
-                    if (deferred) {
-                        description = description.replace("replacement", "inspection", ignoreCase = true)
-                            .replace("replace", "inspect", ignoreCase = true)
-                    } else {
-                        description = description.replace("inspection", "replacement", ignoreCase = true)
-                            .replace("inspect", "replace", ignoreCase = true)
-                    }
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { toggleDeferred(!isDeferred) }
-                        .padding(vertical = 4.dp),
-                ) {
-                    Checkbox(
-                        checked = isDeferred,
-                        onCheckedChange = toggleDeferred
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.maint_inspected_only))
-                }
-
-                if (isDeferred) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = deferredMiles,
-                            onValueChange = { deferredMiles = sanitizeMileageInput(it) },
-                            label = { Text(stringResource(R.string.maint_remind_in_distance, unitSystem.distanceUnit)) },
-                            isError = deferredMiles.isBlank(),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Next,
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onNext = { focusManager.moveFocus(FocusDirection.Down) },
-                            ),
-                            modifier = Modifier.weight(1f),
-                        )
-                        OutlinedTextField(
-                            value = deferredMonths,
-                            onValueChange = { deferredMonths = sanitizeMileageInput(it) },
-                            label = { Text(stringResource(R.string.maint_remind_in_months)) },
-                            isError = deferredMonths.isBlank(),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Next,
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onNext = { focusManager.moveFocus(FocusDirection.Down) },
-                            ),
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+        if (isDeferrable) {
+            val toggleDeferred: (Boolean) -> Unit = { deferred ->
+                isDeferred = deferred
+                if (deferred) {
+                    description = description.replace("replacement", "inspection", ignoreCase = true)
+                        .replace("replace", "inspect", ignoreCase = true)
+                } else {
+                    description = description.replace("inspection", "replacement", ignoreCase = true)
+                        .replace("inspect", "replace", ignoreCase = true)
                 }
             }
 
-            // Receipts / invoices / other attachments
-            MaintenanceAttachmentsEditor(
-                kept = keptAttachments,
-                picked = pickedFiles,
-                fileProvider = receiptFileProvider,
-                onPickFiles = { documentPickerLauncher.launch(ATTACHMENT_PICKER_TYPES) },
-                onRemoveKept = { attachment ->
-                    keptAttachments = keptAttachments - attachment
-                    removedAttachments = removedAttachments + attachment
-                },
-                onRemovePicked = { uri -> pickedFiles = pickedFiles - uri },
-            )
-
-            val canSave = category != null && description.isNotBlank() && (!isDeferred || (deferredMiles.parseToIntOrNull() != null && deferredMonths.parseToIntOrNull() != null))
-
-            var addAnotherAfterSave by remember { mutableStateOf(value = false) }
-            val saveRecord = {
-                val inputMileage = mileage.parseToIntOrNull() ?: 0
-                // Unchanged fields keep their stored values (no unit-rounding drift).
-                val stored = initial?.takeIf { it.id != 0L }
-                val canonicalMileage = UnitConverter.canonicalMilesFromInput(inputMileage, unitSystem, stored?.mileage)
-                val edited =
-                    MaintenanceRecord(
-                        id = initial?.id ?: 0,
-                        vehicleId = initial?.vehicleId ?: 0,
-                        date = date,
-                        mileage = canonicalMileage,
-                        description = description,
-                        cost = cost.parseToDoubleOrNull() ?: 0.0,
-                        category = category!!,
-                        taskName = taskName,
-                        notes = notes.trimEnd(),
-                        // An unchanged shop keeps its stored text byte for byte (no re-spelling).
-                        shop = if (shop == initial?.shop) shop else ShopNames.canonical(shop, knownShops),
-                        tirePressureFront = tirePressureToStore(
-                            tirePressureFront, openedTirePressureFront, initial?.tirePressureFront.orEmpty(), isTirePressureCheck, unitSystem,
-                        ),
-                        tirePressureRear = tirePressureToStore(
-                            tirePressureRear, openedTirePressureRear, initial?.tirePressureRear.orEmpty(), isTirePressureCheck, unitSystem,
-                        ),
-                        attachments = keptAttachments,
-                        isDeferred = isDeferred,
-                        deferredMiles = deferredMiles.parseToIntOrNull()?.let { UnitConverter.canonicalMilesFromInput(it, unitSystem, stored?.deferredMiles) },
-                        deferredMonths = deferredMonths.parseToIntOrNull(),
-                        lubeLoggerId = initial?.lubeLoggerId,
-                        lubeLoggerSyncHash = initial?.lubeLoggerSyncHash,
-                        lubeLoggerRecordType = initial?.lubeLoggerRecordType,
-                        lubeLoggerFileLocations = initial?.lubeLoggerFileLocations.orEmpty(),
-                    )
-                val unchanged = pickedFiles.isEmpty() && removedAttachments.isEmpty() &&
-                    isUnchangedEdit(stored, edited) { it.copy(uuid = "", updatedAt = 0L) }
-                val addAnother = onSaveAndAddAnother?.takeIf { addAnotherAfterSave }
-                when {
-                    addAnother != null -> addAnother(edited, pickedFiles, removedAttachments)
-                    unchanged -> onDismiss()
-                    else -> onSave(edited, pickedFiles, removedAttachments)
-                }
-            }
-
-            if (showConflictConfirm && odometerConflict != null && canonicalInput != null) {
-                OdometerConflictDialog(
-                    conflict = odometerConflict,
-                    newMiles = canonicalInput,
-                    unitSystem = unitSystem,
-                    onConfirm = {
-                        showConflictConfirm = false
-                        saveRecord()
-                    },
-                    onDismiss = { showConflictConfirm = false },
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { toggleDeferred(!isDeferred) }
+                    .padding(vertical = 4.dp),
+            ) {
+                Checkbox(
+                    checked = isDeferred,
+                    onCheckedChange = toggleDeferred
                 )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.maint_inspected_only))
             }
 
-            Button(
+            if (isDeferred) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = deferredMiles,
+                        onValueChange = { deferredMiles = sanitizeMileageInput(it) },
+                        label = { Text(stringResource(R.string.maint_remind_in_distance, unitSystem.distanceUnit)) },
+                        isError = deferredMiles.isBlank(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedTextField(
+                        value = deferredMonths,
+                        onValueChange = { deferredMonths = sanitizeMileageInput(it) },
+                        label = { Text(stringResource(R.string.maint_remind_in_months)) },
+                        isError = deferredMonths.isBlank(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+
+        MaintenanceNotesField(value = notes, onValueChange = { notes = it })
+
+        // Receipts / invoices / other attachments
+        MaintenanceAttachmentsEditor(
+            kept = keptAttachments,
+            picked = pickedFiles,
+            fileProvider = receiptFileProvider,
+            onPickFiles = { documentPickerLauncher.launch(ATTACHMENT_PICKER_TYPES) },
+            onRemoveKept = { attachment ->
+                keptAttachments = keptAttachments - attachment
+                removedAttachments = removedAttachments + attachment
+            },
+            onRemovePicked = { uri -> pickedFiles = pickedFiles - uri },
+        )
+
+        // One visit, several jobs (discussion #131): each job stays its own record, and the next
+        // form starts with this one's date, odometer and shop.
+        if (onSaveAndAddAnother != null && !isEditingRecord) {
+            OutlinedButton(
                 onClick = {
-                    addAnotherAfterSave = false
+                    addAnotherAfterSave = true
                     if (odometerConflict != null) showConflictConfirm = true else saveRecord()
                 },
                 enabled = canSave,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(R.string.common_save))
-            }
-            // One visit, several jobs (discussion #131): each job stays its own record, and the next
-            // form starts with this one's date, odometer and shop.
-            if (onSaveAndAddAnother != null && !isEditingRecord) {
-                OutlinedButton(
-                    onClick = {
-                        addAnotherAfterSave = true
-                        if (odometerConflict != null) showConflictConfirm = true else saveRecord()
-                    },
-                    enabled = canSave,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.maint_save_and_add_another))
-                }
+                Text(stringResource(R.string.maint_save_and_add_another))
             }
         }
     }

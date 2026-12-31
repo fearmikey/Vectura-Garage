@@ -13,15 +13,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FactCheck
 import androidx.compose.material.icons.filled.Add
@@ -29,7 +25,6 @@ import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -37,7 +32,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -71,16 +65,16 @@ import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
 import com.fearmikey.garage.obd.ObdAdapterType
 import com.fearmikey.garage.obd.ObdOdometer
 import com.fearmikey.garage.obd.OdometerReadResult
-import com.fearmikey.garage.ui.components.DiscardChangesDialog
-import com.fearmikey.garage.ui.components.DiscardGuardBackHandler
+import com.fearmikey.garage.ui.components.FormHint
+import com.fearmikey.garage.ui.components.FormLabel
+import com.fearmikey.garage.ui.components.FormPair
+import com.fearmikey.garage.ui.components.FormScreen
 import com.fearmikey.garage.ui.components.GarageDatePickerDialog
 import com.fearmikey.garage.ui.components.OdometerConflictDialog
 import com.fearmikey.garage.ui.components.OdometerConflictHint
 import com.fearmikey.garage.ui.components.OdometerReadings
-import com.fearmikey.garage.ui.components.discardGuardSheetProperties
 import com.fearmikey.garage.ui.components.moneyPrefix
 import com.fearmikey.garage.ui.components.moneySuffix
-import com.fearmikey.garage.ui.components.rememberDiscardGuardedSheetState
 import com.fearmikey.garage.ui.maintenance.ATTACHMENT_PICKER_TYPES
 import com.fearmikey.garage.ui.maintenance.MaintenanceAttachmentChips
 import com.fearmikey.garage.ui.maintenance.MaintenanceAttachmentsEditor
@@ -242,12 +236,6 @@ internal fun InspectionDoneSheet(
     obdViewModel: ObdOdometerViewModel = hiltViewModel(),
 ) {
     val unitSystem = odometer.unitSystem
-    var showDiscardDialog by remember { mutableStateOf(false) }
-    var isFormDirty: () -> Boolean = { false }
-    val sheetState = rememberDiscardGuardedSheetState(
-        isDirty = { isFormDirty() },
-        onDismissBlocked = { showDiscardDialog = true },
-    )
 
     val today = remember { InspectionRecords.startOfDay(LocalDate.now()) }
     var date by remember { mutableLongStateOf(if (pastOnly) record?.inspectionDate ?: today else today) }
@@ -281,7 +269,7 @@ internal fun InspectionDoneSheet(
 
     val formFields = listOf(date, mileage, passed, result, cost, notes, years, dueOverride)
     val openedWith = remember { formFields }
-    isFormDirty = { (formFields != openedWith) || pickedFiles.isNotEmpty() }
+    val isDirty = (formFields != openedWith) || pickedFiles.isNotEmpty()
 
     // OBD2 odometer (issue #113 phase 4), as in the Update odometer dialog: a reading only prefills the field.
     val obdAdapter by obdViewModel.savedAdapter.collectAsStateWithLifecycle()
@@ -311,15 +299,6 @@ internal fun InspectionDoneSheet(
         )
     }
 
-    if (showDiscardDialog) {
-        DiscardChangesDialog(
-            onKeepEditing = { showDiscardDialog = false },
-            onDiscard = {
-                showDiscardDialog = false
-                onDismiss()
-            },
-        )
-    }
     if (showConflictConfirm && conflict != null && miles != null) {
         OdometerConflictDialog(
             conflict = conflict,
@@ -337,39 +316,28 @@ internal fun InspectionDoneSheet(
         if (uris.isNotEmpty()) pickedFiles = (pickedFiles + uris).distinct()
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        properties = discardGuardSheetProperties(isFormDirty()),
+    FormScreen(
+        title = stringResource(if (pastOnly) R.string.insp_past_title else R.string.insp_done_title),
+        isDirty = isDirty,
+        onDismiss = onDismiss,
+        onSave = { if (conflict != null) showConflictConfirm = true else save() },
+        saveEnabled = canSave,
     ) {
-        DiscardGuardBackHandler(isFormDirty()) { showDiscardDialog = true }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .navigationBarsPadding()
-                .imePadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        if (pastOnly) {
             Text(
-                text = stringResource(if (pastOnly) R.string.insp_past_title else R.string.insp_done_title),
-                style = MaterialTheme.typography.titleLarge,
+                text = stringResource(R.string.insp_past_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (pastOnly) {
-                Text(
-                    text = stringResource(R.string.insp_past_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+        FormPair {
+            Box(modifier = Modifier.weight(1.15f)) {
                 OutlinedTextField(
                     value = date.toDisplayDate(),
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text(stringResource(R.string.insp_date_label)) },
+                    label = { FormLabel(stringResource(R.string.insp_date_label)) },
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker = true }) {
                             Icon(Icons.Default.Event, contentDescription = stringResource(R.string.insp_date_label))
@@ -379,182 +347,171 @@ internal fun InspectionDoneSheet(
                 )
                 Box(modifier = Modifier.matchParentSize().clickable { showDatePicker = true })
             }
-
             OutlinedTextField(
                 value = mileage,
                 onValueChange = { mileage = sanitizeMileageInput(it) },
-                label = { Text(stringResource(R.string.insp_odometer_label, unitSystem.distanceUnit)) },
+                label = { FormLabel(stringResource(R.string.insp_odometer_label, unitSystem.distanceUnit)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 visualTransformation = ThousandsSeparatorVisualTransformation(),
                 singleLine = true,
                 isError = mileage.isNotEmpty() && miles == null,
-                supportingText = {
-                    if (conflict != null) {
-                        OdometerConflictHint(conflict, unitSystem)
-                    } else if (prefillMiles != null) {
-                        Text(stringResource(R.string.insp_odometer_hint))
-                    }
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (conflict != null) {
+            FormHint { OdometerConflictHint(conflict, unitSystem) }
+        } else if (prefillMiles != null) {
+            FormHint { Text(stringResource(R.string.insp_odometer_hint)) }
+        }
+        if (obdAdapter != null || obdState is ObdOdometerViewModel.State.Done) {
+            ObdOdometerReadRow(
+                state = obdState,
+                showButton = obdAdapter != null,
+                needsBluetooth = obdAdapter?.type?.requiresBluetooth == true,
+                unitSystem = unitSystem,
+                vehicleVin = odometer.vehicleVin,
+                onRead = obdViewModel::read,
+                onPermissionDenied = obdViewModel::onPermissionDenied,
+                wifiAddress = obdAdapter?.takeIf { it.type == ObdAdapterType.WIFI }?.address,
+            )
+        }
+
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = passed,
+                onClick = {
+                    if (!passed && result.trim() == failedText) result = passedText
+                    passed = true
                 },
-                modifier = Modifier.fillMaxWidth(),
+                label = { Text(passedText) },
             )
-            if (obdAdapter != null || obdState is ObdOdometerViewModel.State.Done) {
-                ObdOdometerReadRow(
-                    state = obdState,
-                    showButton = obdAdapter != null,
-                    needsBluetooth = obdAdapter?.type?.requiresBluetooth == true,
-                    unitSystem = unitSystem,
-                    vehicleVin = odometer.vehicleVin,
-                    onRead = obdViewModel::read,
-                    onPermissionDenied = obdViewModel::onPermissionDenied,
-                    wifiAddress = obdAdapter?.takeIf { it.type == ObdAdapterType.WIFI }?.address,
+            FilterChip(
+                selected = !passed,
+                onClick = {
+                    if (passed && result.trim() == passedText) result = failedText
+                    passed = false
+                },
+                label = { Text(failedText) },
+            )
+        }
+
+        OutlinedTextField(
+            value = result,
+            onValueChange = { result = it },
+            label = { Text(stringResource(R.string.insp_result_label)) },
+            supportingText = { Text(stringResource(R.string.insp_result_hint)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        OutlinedTextField(
+            value = cost,
+            onValueChange = { value -> cost = value.filter { it.isDigit() || it == '.' || it == ',' } },
+            label = { Text(stringResource(R.string.common_cost_optional)) },
+            prefix = moneyPrefix(currencySymbol),
+            suffix = moneySuffix(currencySymbol),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text(stringResource(R.string.common_notes)) },
+            maxLines = 4,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        MaintenanceAttachmentsEditor(
+            kept = emptyList(),
+            picked = pickedFiles,
+            fileProvider = fileProvider,
+            onPickFiles = { attachmentPicker.launch(ATTACHMENT_PICKER_TYPES) },
+            onRemoveKept = {},
+            onRemovePicked = { uri -> pickedFiles = pickedFiles - uri },
+            forDocuments = true,
+        )
+
+        if (!pastOnly) {
+            Text(stringResource(R.string.insp_next_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (record?.inspectionDate != null || record?.inspectionExpiration != null) {
+                Text(
+                    text = stringResource(
+                        R.string.insp_current_dates,
+                        record?.inspectionDate?.toDisplayDate() ?: "–",
+                        record?.inspectionExpiration?.toDisplayDate() ?: "–",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = passed,
-                    onClick = {
-                        if (!passed && result.trim() == failedText) result = passedText
-                        passed = true
-                    },
-                    label = { Text(passedText) },
-                )
-                FilterChip(
-                    selected = !passed,
-                    onClick = {
-                        if (passed && result.trim() == passedText) result = failedText
-                        passed = false
-                    },
-                    label = { Text(failedText) },
-                )
-            }
-
-            OutlinedTextField(
-                value = result,
-                onValueChange = { result = it },
-                label = { Text(stringResource(R.string.insp_result_label)) },
-                supportingText = { Text(stringResource(R.string.insp_result_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = cost,
-                onValueChange = { value -> cost = value.filter { it.isDigit() || it == '.' || it == ',' } },
-                label = { Text(stringResource(R.string.common_cost_optional)) },
-                prefix = moneyPrefix(currencySymbol),
-                suffix = moneySuffix(currencySymbol),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text(stringResource(R.string.common_notes)) },
-                minLines = 2,
-                maxLines = 4,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            MaintenanceAttachmentsEditor(
-                kept = emptyList(),
-                picked = pickedFiles,
-                fileProvider = fileProvider,
-                onPickFiles = { attachmentPicker.launch(ATTACHMENT_PICKER_TYPES) },
-                onRemoveKept = {},
-                onRemovePicked = { uri -> pickedFiles = pickedFiles - uri },
-                forDocuments = true,
-            )
-
-            if (!pastOnly) {
-                Text(stringResource(R.string.insp_next_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                if (record?.inspectionDate != null || record?.inspectionExpiration != null) {
-                    Text(
-                        text = stringResource(
-                            R.string.insp_current_dates,
-                            record?.inspectionDate?.toDisplayDate() ?: "–",
-                            record?.inspectionExpiration?.toDisplayDate() ?: "–",
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (passed) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (InspectionInterval.CHOICES + guess.years).distinct().sorted().forEach { option ->
-                            FilterChip(
-                                selected = years == option && dueOverride == null,
-                                onClick = {
-                                    years = option
-                                    dueOverride = null
-                                },
-                                label = { Text(pluralStringResource(R.plurals.insp_every_years, option, option)) },
-                            )
-                        }
-                    }
-                    Text(
-                        text = stringResource(
-                            when (guess.source) {
-                                InspectionInterval.Source.RECORDS -> R.string.insp_source_records
-                                InspectionInterval.Source.SECTION -> R.string.insp_source_section
-                                InspectionInterval.Source.DEFAULT -> R.string.insp_source_default
+            if (passed) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (InspectionInterval.CHOICES + guess.years).distinct().sorted().forEach { option ->
+                        FilterChip(
+                            selected = years == option && dueOverride == null,
+                            onClick = {
+                                years = option
+                                dueOverride = null
                             },
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.fillMaxWidth(),
+                            label = { Text(pluralStringResource(R.plurals.insp_every_years, option, option)) },
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(
+                        when (guess.source) {
+                            InspectionInterval.Source.RECORDS -> R.string.insp_source_records
+                            InspectionInterval.Source.SECTION -> R.string.insp_source_section
+                            InspectionInterval.Source.DEFAULT -> R.string.insp_source_default
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.insp_next_due, due.toDisplayDate()),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                            if (dueOverride == null) {
                                 Text(
-                                    text = stringResource(R.string.insp_next_due, due.toDisplayDate()),
-                                    style = MaterialTheme.typography.titleMedium,
+                                    text = pluralStringResource(R.plurals.insp_every_years, years, years) + " · " + stringResource(
+                                        if (oldExpiration != null && InspectionInterval.isMonthEnd(oldExpiration)) R.string.insp_due_month_end else R.string.insp_due_from_date,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
-                                if (dueOverride == null) {
-                                    Text(
-                                        text = pluralStringResource(R.plurals.insp_every_years, years, years) + " · " + stringResource(
-                                            if (oldExpiration != null && InspectionInterval.isMonthEnd(oldExpiration)) R.string.insp_due_month_end else R.string.insp_due_from_date,
-                                        ),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    )
-                                }
-                            }
-                            IconButton(onClick = { showDuePicker = true }) {
-                                Icon(Icons.Default.Event, contentDescription = stringResource(R.string.insp_pick_due), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                             }
                         }
+                        IconButton(onClick = { showDuePicker = true }) {
+                            Icon(Icons.Default.Event, contentDescription = stringResource(R.string.insp_pick_due), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
                     }
-                } else {
-                    val oldDue = record?.inspectionExpiration
-                    Text(
-                        text = if (oldDue != null) stringResource(R.string.insp_failed_note, oldDue.toDisplayDate()) else stringResource(R.string.insp_failed_note_no_date),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
+            } else {
+                val oldDue = record?.inspectionExpiration
+                Text(
+                    text = if (oldDue != null) stringResource(R.string.insp_failed_note, oldDue.toDisplayDate()) else stringResource(R.string.insp_failed_note_no_date),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-
-            Button(
-                onClick = { if (conflict != null) showConflictConfirm = true else save() },
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.insp_save)) }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 

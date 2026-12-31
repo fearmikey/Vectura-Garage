@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">Prüfbericht anhängen</string>
     <string name="insp_history">Verlauf</string>
     <string name="insp_history_empty">Frühere Untersuchungen erscheinen hier. Jede steht auch in der Zeitleiste.</string>
-    <string name="insp_save">Untersuchung speichern</string>
     <string name="insp_task_locked">Untersuchungseinträge behalten diese Aufgabe, damit sie im Untersuchungsverlauf unter Dokumente bleiben.</string>
     <plurals name="insp_every_years">
         <item quantity="one">Alle %1$d Jahr</item>

@@ -30,7 +30,6 @@
     <string name="insp_attach_certificate">سرٹیفکیٹ منسلک کریں</string>
     <string name="insp_history">تاریخچہ</string>
     <string name="insp_history_empty">پچھلے معائنے یہاں نظر آتے ہیں۔ ہر ایک ٹائم لائن پر بھی ہے۔</string>
-    <string name="insp_save">معائنہ محفوظ کریں</string>
     <string name="insp_task_locked">معائنے کے ریکارڈ یہی کام رکھتے ہیں تاکہ دستاویزات میں معائنے کے تاریخچے میں رہیں۔</string>
     <plurals name="insp_every_years">
         <item quantity="one">ہر %1$d سال</item>

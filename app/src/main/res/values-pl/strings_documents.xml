@@ -104,7 +104,6 @@
     <string name="custom_doc_notes_placeholder">Dostawca, zakres, numer telefonu…</string>
     <string name="custom_doc_replace_attachment">Zastąp zdjęcie / PDF</string>
     <string name="custom_doc_attach">Dołącz zdjęcie / PDF</string>
-    <string name="custom_doc_save">Zapisz dokument</string>
     <string name="custom_doc_delete">Usuń dokument</string>
     <string name="custom_doc_delete_title">Usunąć: %1$s?</string>
     <string name="custom_doc_delete_message">Ten dokument i jego załącznik zostaną trwale usunięte.</string>
@@ -125,7 +124,6 @@
     <string name="recurring_cost_end_before_start">Ostatnia płatność nie może być przed pierwszą.</string>
     <string name="recurring_cost_clear_end">Wyczyść ostatnią płatność</string>
     <string name="recurring_cost_select_date">Wybierz datę</string>
-    <string name="recurring_cost_save">Zapisz koszt cykliczny</string>
     <string name="recurring_cost_delete">Usuń koszt cykliczny</string>
     <string name="recurring_cost_delete_message">Nie będzie już wliczany do kosztu posiadania.</string>
     <string name="recurring_cost_amount">Kwota</string>

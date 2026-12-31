@@ -351,7 +351,6 @@
     <string name="license_notes_placeholder">Kategoria B, kod 95, uwagi…</string>
     <string name="license_front_photo">Przód dokumentu</string>
     <string name="license_back_photo">Tył dokumentu</string>
-    <string name="license_save">Zapisz prawo jazdy</string>
 
     <!-- Cost of Ownership -->
     <string name="cost_empty_message">Brak zarejestrowanych kosztów.\nDodaj wpisy serwisowe lub paliwa, aby śledzić całkowity koszt posiadania.</string>
@@ -389,7 +388,6 @@
     <string name="fuel_est_range_soc">Szac. Zasięg przy 100%% (%1$s)</string>
     <string name="fuel_est_range_end">Szac. Zasięg na koniec ładowania</string>
     <string name="fuel_auto_calculate">Oblicz automatycznie</string>
-    <string name="fuel_save_charging">Zapisz sesję ładowania</string>
     <string name="fuel_delete_fillup_title">Usunąć tankowanie?</string>
     <string name="fuel_delete_fillup_named">Usunąć tankowanie z %1$s (%2$s)?</string>
     <string name="fuel_fillup_deleted_snackbar">Usunięto tankowanie z %1$s</string>
@@ -481,8 +479,6 @@
     <string name="specs_plant_city">Miasto fabryki</string>
     <string name="specs_plant_state">Województwo/region fabryki</string>
     <string name="specs_plant_country">Kraj fabryki</string>
-    <string name="specs_save">Zapisz</string>
-    <string name="specs_cancel">Anuluj</string>
     <string name="specs_edit_hint">Pozostaw pole puste, aby je ukryć.</string>
     <string name="specs_group_engine">Silnik i Układ napędowy</string>
     <string name="specs_group_weights">Masa i Holowanie</string>
@@ -542,7 +538,6 @@
     <string name="mods_cost_label">Koszt (Opcjonalnie)</string>
     <string name="mods_part_number_label">Nr części</string>
     <string name="mods_url_label">Link do produktu / URL (Opcjonalnie)</string>
-    <string name="mods_save_btn">Zapisz modyfikację</string>
     <string name="mods_delete_btn">Usuń modyfikację</string>
     <string name="mods_delete_confirm_title">Usunąć modyfikację?</string>
     <string name="mods_delete_confirm_msg">Czy na pewno chcesz usunąć \'%1$s\'? Ta operacja jest nieodwracalna.</string>
