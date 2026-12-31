@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tire pressure check and its measured pressures (discussion #188) -->
+<resources>
+    <string name="task_tire_pressure_check">Reifendruck prüfen</string>
+    <string name="tire_pressure_label">Reifendruck</string>
+    <string name="tire_pressure_front_label">Reifen vorne</string>
+    <string name="tire_pressure_rear_label">Reifen hinten</string>
+    <string name="tire_pressure_target">Sollwert: %1$s</string>
+    <string name="tire_pressure_front_value">Vorne %1$s</string>
+    <string name="tire_pressure_rear_value">Hinten %1$s</string>
+</resources>

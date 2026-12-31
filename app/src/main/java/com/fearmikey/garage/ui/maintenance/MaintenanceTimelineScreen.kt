@@ -103,6 +103,7 @@ import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.remote.lubelogger.odometerCheckInRecord
 import com.fearmikey.garage.data.local.entity.VehicleType
 import com.fearmikey.garage.data.schedule.MaintenanceScheduleRules
+import com.fearmikey.garage.data.schedule.TirePressureCheck
 import com.fearmikey.garage.ui.components.EmptyState
 import com.fearmikey.garage.ui.theme.GarageTheme
 import com.fearmikey.garage.ui.util.SampleData
@@ -382,6 +383,7 @@ private fun MaintenanceRecordRow(
                 if (record.shop.isNotBlank()) {
                     MaintenanceShopLine(record.shop)
                 }
+                TirePressureLine(record, unitSystem)
 
                 if (record.notes.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
@@ -426,6 +428,7 @@ internal fun AddEditMaintenanceRecordSheet(
     onSaveAndAddAnother: ((record: MaintenanceRecord, pickedFiles: List<Uri>, removedAttachments: List<MaintenanceAttachment>) -> Unit)? = null,
     customTasksViewModel: CustomTasksViewModel = hiltViewModel(),
     shopSuggestionsViewModel: ShopSuggestionsViewModel = hiltViewModel(),
+    tirePressureTargetsViewModel: TirePressureTargetsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val customTasks by customTasksViewModel.tasks.collectAsStateWithLifecycle()
@@ -467,6 +470,12 @@ internal fun AddEditMaintenanceRecordSheet(
     val inspectionLocked = initial?.let(InspectionRecords::isInspection) == true
     var date by remember { mutableLongStateOf(initial?.date ?: visit?.date ?: System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(value = false) }
+    // Pressures measured in a tire pressure check, in the user's unit (discussion #188).
+    val openedTirePressureFront = remember { UnitConverter.tirePressureForInput(initial?.tirePressureFront, unitSystem) }
+    val openedTirePressureRear = remember { UnitConverter.tirePressureForInput(initial?.tirePressureRear, unitSystem) }
+    var tirePressureFront by remember { mutableStateOf(openedTirePressureFront) }
+    var tirePressureRear by remember { mutableStateOf(openedTirePressureRear) }
+    val isTirePressureCheck = TirePressureCheck.isTask(taskName)
 
     // Out-of-order odometer check (issue #118): warn, but let the user save anyway.
     val storedRecord = initial?.takeIf { it.id != 0L }
@@ -493,7 +502,7 @@ internal fun AddEditMaintenanceRecordSheet(
     var removedAttachments by remember { mutableStateOf(emptyList<MaintenanceAttachment>()) }
     var pickedFiles by remember { mutableStateOf(emptyList<Uri>()) }
 
-    val formFields = listOf(description, notes, mileage, cost, category, taskName, date, isDeferred, deferredMiles, deferredMonths, shop)
+    val formFields = listOf(description, notes, mileage, cost, category, taskName, date, isDeferred, deferredMiles, deferredMonths, shop, tirePressureFront, tirePressureRear)
     val openedWith = remember { formFields }
     val isDirty = (formFields != openedWith) || pickedFiles.isNotEmpty() || removedAttachments.isNotEmpty()
 
@@ -590,6 +599,12 @@ internal fun AddEditMaintenanceRecordSheet(
                 notes = notes.trimEnd(),
                 // An unchanged shop keeps its stored text byte for byte (no re-spelling).
                 shop = if (shop == initial?.shop) shop else ShopNames.canonical(shop, knownShops),
+                tirePressureFront = tirePressureToStore(
+                    tirePressureFront, openedTirePressureFront, initial?.tirePressureFront.orEmpty(), isTirePressureCheck, unitSystem,
+                ),
+                tirePressureRear = tirePressureToStore(
+                    tirePressureRear, openedTirePressureRear, initial?.tirePressureRear.orEmpty(), isTirePressureCheck, unitSystem,
+                ),
                 attachments = keptAttachments,
                 isDeferred = isDeferred,
                 deferredMiles = deferredMiles.parseToIntOrNull()?.let { UnitConverter.canonicalMilesFromInput(it, unitSystem, stored?.deferredMiles) },
@@ -798,6 +813,17 @@ internal fun AddEditMaintenanceRecordSheet(
             ),
             modifier = Modifier.fillMaxWidth(),
         )
+        if (isTirePressureCheck) {
+            val parts by tirePressureTargetsViewModel.parts.collectAsStateWithLifecycle()
+            TirePressureFields(
+                front = tirePressureFront,
+                rear = tirePressureRear,
+                onFrontChange = { tirePressureFront = it },
+                onRearChange = { tirePressureRear = it },
+                parts = parts,
+                unitSystem = unitSystem,
+            )
+        }
 
         // Who did the work (discussion #131), with shops used before as suggestions.
         val shopSuggestions = remember(knownShops, shop) { ShopNames.suggestions(knownShops, shop) }

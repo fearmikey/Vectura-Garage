@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.fearmikey.garage.R
+import com.fearmikey.garage.data.schedule.TirePressureCheck
 
 /**
  * Translation for a built-in maintenance task name. Task names are stored in English (they key
@@ -17,6 +18,7 @@ fun taskNameRes(taskName: String?): Int? = when (taskName?.trim()) {
     "Power steering fluid" -> R.string.task_power_steering_fluid
     "Tire Replacement" -> R.string.task_tire_replacement
     "Rotation and Balance" -> R.string.task_rotation_and_balance
+    TirePressureCheck.TASK_NAME -> R.string.task_tire_pressure_check
     "Brake fluid flush" -> R.string.task_brake_fluid_flush
     "Cabin air filter replacement" -> R.string.task_cabin_air_filter
     "Engine air filter replacement" -> R.string.task_engine_air_filter

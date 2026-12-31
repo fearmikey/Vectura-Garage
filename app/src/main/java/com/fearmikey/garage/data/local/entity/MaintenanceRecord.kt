@@ -61,6 +61,15 @@ data class MaintenanceRecord(
     @ColumnInfo(defaultValue = "")
     val shop: String = "",
     /**
+     * Front and rear pressures measured in a tire pressure check (discussion #188, schema v53), as text
+     * with its unit like [VehiclePartsInfo.tirePsiFront] ("35 PSI", "2.4 bar"); blank when not measured.
+     * Kept when the record's task changes.
+     */
+    @ColumnInfo(defaultValue = "")
+    val tirePressureFront: String = "",
+    @ColumnInfo(defaultValue = "")
+    val tirePressureRear: String = "",
+    /**
      * Attached receipts, invoices and other files (images, PDFs, or any file type synced from
      * LubeLogger). Replaced the single `receiptUri` column in schema v39; the migration turned an
      * existing receipt into the first attachment (see Migrations.kt).

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tire pressure check and its measured pressures (discussion #188) -->
+<resources>
+    <string name="task_tire_pressure_check">Bandenspanning controleren</string>
+    <string name="tire_pressure_label">Bandenspanning</string>
+    <string name="tire_pressure_front_label">Voorbanden</string>
+    <string name="tire_pressure_rear_label">Achterbanden</string>
+    <string name="tire_pressure_target">Doel: %1$s</string>
+    <string name="tire_pressure_front_value">Voor %1$s</string>
+    <string name="tire_pressure_rear_value">Achter %1$s</string>
+</resources>

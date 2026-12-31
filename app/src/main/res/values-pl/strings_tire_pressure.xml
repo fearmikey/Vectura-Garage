@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tire pressure check and its measured pressures (discussion #188) -->
+<resources>
+    <string name="task_tire_pressure_check">Kontrola ciśnienia w oponach</string>
+    <string name="tire_pressure_label">Ciśnienie w oponach</string>
+    <string name="tire_pressure_front_label">Opony przednie</string>
+    <string name="tire_pressure_rear_label">Opony tylne</string>
+    <string name="tire_pressure_target">Cel: %1$s</string>
+    <string name="tire_pressure_front_value">Przód %1$s</string>
+    <string name="tire_pressure_rear_value">Tył %1$s</string>
+</resources>

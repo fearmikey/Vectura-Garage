@@ -102,7 +102,14 @@ private const val FIELD_PART_NUMBER = "Garage Part Number"
 /** LubeLogger service and repair records have no shop or vendor field (discussion #131). */
 private const val FIELD_SHOP = "Garage Shop"
 
-private val MAINTENANCE_FIELDS = listOf(FIELD_CATEGORY, FIELD_TASK, FIELD_DEFERRED, FIELD_DEFER_DISTANCE, FIELD_DEFER_MONTHS, FIELD_SHOP)
+/** Pressures measured in a tire pressure check, as text with their unit (discussion #188). */
+private const val FIELD_TIRE_PRESSURE_FRONT = "Garage Tire Pressure Front"
+private const val FIELD_TIRE_PRESSURE_REAR = "Garage Tire Pressure Rear"
+
+private val MAINTENANCE_FIELDS = listOf(
+    FIELD_CATEGORY, FIELD_TASK, FIELD_DEFERRED, FIELD_DEFER_DISTANCE, FIELD_DEFER_MONTHS, FIELD_SHOP,
+    FIELD_TIRE_PRESSURE_FRONT, FIELD_TIRE_PRESSURE_REAR,
+)
 /**
  * Issue #113 phase 2: set to [ODOMETER_SOURCE_GPS] on fill-ups whose odometer Garage estimated from
  * GPS trips (LubeLogger requires an odometer, so the estimate is sent as the reading). Absent = typed.
@@ -375,6 +382,8 @@ private fun MaintenanceRecord.garageExtraFields(isMetric: Boolean): List<LubeLog
     }
     // Sent only when set; a cleared shop drops the field (it is one of MAINTENANCE_FIELDS).
     shop.trim().takeIf { it.isNotEmpty() }?.let { add(garageField(FIELD_SHOP, it)) }
+    tirePressureFront.trim().takeIf { it.isNotEmpty() }?.let { add(garageField(FIELD_TIRE_PRESSURE_FRONT, it)) }
+    tirePressureRear.trim().takeIf { it.isNotEmpty() }?.let { add(garageField(FIELD_TIRE_PRESSURE_REAR, it)) }
 }
 
 fun MaintenanceRecord.toLubeLoggerDto(
@@ -517,6 +526,10 @@ private fun parseMaintenanceRecord(
         // A record that was never synced keeps its own shop when the server has none (like notes).
         shop = extraFields.fieldValue(FIELD_SHOP)
             ?: existing?.shop?.takeIf { existing.lubeLoggerId == null }.orEmpty(),
+        tirePressureFront = extraFields.fieldValue(FIELD_TIRE_PRESSURE_FRONT)
+            ?: existing?.tirePressureFront?.takeIf { existing.lubeLoggerId == null }.orEmpty(),
+        tirePressureRear = extraFields.fieldValue(FIELD_TIRE_PRESSURE_REAR)
+            ?: existing?.tirePressureRear?.takeIf { existing.lubeLoggerId == null }.orEmpty(),
         lubeLoggerId = id,
         lubeLoggerRecordType = recordType,
     )
@@ -540,6 +553,12 @@ fun MaintenanceRecord.withServerShopIfBlank(serverExtraFields: List<LubeLoggerEx
     val remote = serverExtraFields.fieldValue(FIELD_SHOP)
     return if (shop.isBlank() && remote != null) copy(shop = remote) else this
 }
+
+/** Like [withServerShopIfBlank] for the measured tire pressures, each on its own. */
+fun MaintenanceRecord.withServerTirePressureIfBlank(serverExtraFields: List<LubeLoggerExtraFieldDto>?): MaintenanceRecord = copy(
+    tirePressureFront = tirePressureFront.ifBlank { serverExtraFields.fieldValue(FIELD_TIRE_PRESSURE_FRONT).orEmpty() },
+    tirePressureRear = tirePressureRear.ifBlank { serverExtraFields.fieldValue(FIELD_TIRE_PRESSURE_REAR).orEmpty() },
+)
 
 /**
  * Older Garage versions sent maintenance records as "Description (Task name)". Splits such a
@@ -901,7 +920,11 @@ fun MaintenanceRecord.syncFingerprint(lubeLoggerUnitSystem: String = "imperial")
     val withNotes = if (note.isEmpty()) withDeferral else "$withDeferral|notes:$note"
     // Shops synced later (discussion #131): only appended when set, so older hashes stay valid.
     val shopName = shop.trim()
-    return if (shopName.isEmpty()) withNotes else "$withNotes|shop:$shopName"
+    val withShop = if (shopName.isEmpty()) withNotes else "$withNotes|shop:$shopName"
+    // Discussion #188: appended only when a pressure was measured, for the same reason.
+    val front = tirePressureFront.trim()
+    val rear = tirePressureRear.trim()
+    return if (front.isEmpty() && rear.isEmpty()) withShop else "$withShop|tires:$front/$rear"
 }
 
 fun ModificationRecord.syncFingerprint(): String {
