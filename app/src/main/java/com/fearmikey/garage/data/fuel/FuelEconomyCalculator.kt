@@ -17,6 +17,9 @@ data class FuelEconomyEntry(
     val start: FuelRecord? = null,
 ) {
     val mpg: Double get() = milesDriven / gallonsUsed
+
+    /** Fuel cost per mile over the segment; null when no cost was logged. */
+    val costPerMile: Double? get() = (costUsed / milesDriven).takeIf { (milesDriven > 0.0) && (costUsed > 0.0) }
 }
 
 /**
@@ -88,6 +91,23 @@ object FuelEconomyCalculator {
             .flatMap(::segmentsFor)
             .filterNot { e -> gaps.any { (from, to) -> (e.record.mileage > from) && ((e.start?.mileage ?: 0.0) < to) } }
             .sortedBy { it.record.mileage }
+    }
+
+    /**
+     * Odometer reading of the fill-up before each one, by record id, for the distance between refills
+     * (issue #193). Full, partial and either tank all count; fill-ups at the same reading are one stop.
+     * Left out: the first stop, a stop after a missed fill-up and one across an odometer gap
+     * ([isOdometerGap]), where the reading before isn't the refill before.
+     */
+    fun previousFillUpMileage(records: List<FuelRecord>): Map<Long, Double> {
+        val gaps = TankEconomy.odometerGaps(records).toSet()
+        return records.groupBy { it.mileage }.toSortedMap().toList()
+            .zipWithNext { (from, _), (to, fillUps) ->
+                if (((from to to) in gaps) || fillUps.any { it.missedFuelUp }) emptyList()
+                else fillUps.map { it.id to from }
+            }
+            .flatten()
+            .toMap()
     }
 
     private fun segmentsFor(records: List<FuelRecord>): List<FuelEconomyEntry> {

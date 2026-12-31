@@ -52,6 +52,10 @@ data class FuelUiState(
     val records: List<FuelRecord> = emptyList(),
     /** Segment MPG for the fill-up that *completed* it, keyed by [FuelRecord.id]. */
     val mpgByRecordId: Map<Long, Double> = emptyMap(),
+    /** Odometer of the fill-up before each one, for the distance on its card (issue #193). */
+    val previousMileageByRecordId: Map<Long, Double> = emptyMap(),
+    /** Fuel cost per mile of each full-tank segment; empty with a second tank, which counts both fuels' miles. */
+    val costPerMileByRecordId: Map<Long, Double> = emptyMap(),
     /** Fill-ups whose economy looks like a fill-up before them was never logged (a hint only). */
     val likelyMissedIds: Set<Long> = emptySet(),
     /** Full-tank economy segments, oldest first; drives the trend chart. */
@@ -157,6 +161,12 @@ class FuelViewModel @Inject constructor(
         FuelUiState(
             records = fuelRecords,
             mpgByRecordId = fuelEntries.associateBy({ it.record.id }) { it.mpg },
+            previousMileageByRecordId = FuelEconomyCalculator.previousFillUpMileage(fuelRecords),
+            costPerMileByRecordId = if (hasSecondTank) {
+                emptyMap()
+            } else {
+                fuelEntries.mapNotNull { e -> e.costPerMile?.let { e.record.id to it } }.toMap()
+            },
             // With two fuels a high figure usually means driving on the other one, not a missing fill-up.
             likelyMissedIds = if (hasSecondTank) emptySet() else FuelEconomyCalculator.likelyMissedRecordIds(fuelEntries),
             fuelEntries = fuelEntries,
