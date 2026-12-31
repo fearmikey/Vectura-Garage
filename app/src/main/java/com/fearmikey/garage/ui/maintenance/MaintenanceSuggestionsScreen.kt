@@ -493,14 +493,17 @@ private fun MaintenanceSuggestionRow(
                 status = {
                     if (suggestion.neverLogged) NoRecordChip() else StatusChip(status = suggestion.status)
                 },
-                actions = editOnly {
+                actions = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = onIgnore) {
-                            Text(stringResource(R.string.sugg_ignore), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                        }
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Button(onClick = onLogNow) {
-                            Text(stringResource(R.string.sugg_log_now), maxLines = 1)
+                        // The row itself stays: StatusAndActions measures one child here.
+                        EditOnly {
+                            TextButton(onClick = onIgnore) {
+                                Text(stringResource(R.string.sugg_ignore), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Button(onClick = onLogNow) {
+                                Text(stringResource(R.string.sugg_log_now), maxLines = 1)
+                            }
                         }
                     }
                 },
