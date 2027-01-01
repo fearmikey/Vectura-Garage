@@ -15,7 +15,7 @@ data class SpecSheetBlock(val subgroup: String?, val rows: List<Pair<String, Str
 /** The vehicle's filled-in specs as they are shown to the user: standard fields first, then the custom rows. */
 object SpecSheet {
 
-    /** Title resource of a fixed group (or [SpecLayout.MANUFACTURING]); anything else is "Other specs". */
+    /** Title resource of a fixed group; anything else is "Other specs". */
     @StringRes
     fun titleRes(group: String): Int = when (group) {
         CustomSpecGroup.ENGINE -> R.string.specs_group_engine
@@ -24,7 +24,7 @@ object SpecSheet {
         CustomSpecGroup.ELECTRICAL -> R.string.spec_group_electrical
         CustomSpecGroup.WEIGHTS -> R.string.specs_group_weights
         CustomSpecGroup.BODY -> R.string.specs_group_body
-        SpecLayout.MANUFACTURING -> R.string.specs_group_manufacturing
+        CustomSpecGroup.MANUFACTURING -> R.string.specs_group_manufacturing
         else -> R.string.specs_group_custom
     }
 
@@ -86,7 +86,7 @@ object SpecSheet {
                 series?.let { str(R.string.specs_series) to it },
                 if (!hasTowingOrWeightSpecs) gvwr?.let { str(R.string.specs_gvwr) to formatWeight(it) } else null,
             )
-            SpecLayout.MANUFACTURING -> listOfNotNull(
+            CustomSpecGroup.MANUFACTURING -> listOfNotNull(
                 manufacturer?.let { str(R.string.specs_manufacturer) to it },
                 listOfNotNull(plantCity, plantState, plantCountry).joinToString(", ").takeIf { it.isNotBlank() }
                     ?.let { str(R.string.specs_plant) to it },

@@ -32,13 +32,14 @@ object CustomSpecGroup {
     const val ELECTRICAL = "electrical"
     const val WEIGHTS = "weights"
     const val BODY = "body"
+    const val MANUFACTURING = "manufacturing"
     const val OTHER = "other"
 
     /** Prefix of a user-made group's key, so a group named "engine" is never the fixed [ENGINE]. */
     private const val CUSTOM_PREFIX = "custom:"
 
     /** Every fixed key, in the order the Specs tab and editor show them. */
-    val all: List<String> = listOf(ENGINE, WHEELS, BATTERY, ELECTRICAL, WEIGHTS, BODY, OTHER)
+    val all: List<String> = listOf(ENGINE, WHEELS, BATTERY, ELECTRICAL, WEIGHTS, BODY, MANUFACTURING, OTHER)
 
     /** The key of the user-made group called [name]. */
     fun custom(name: String): String = CUSTOM_PREFIX + name.trim()
