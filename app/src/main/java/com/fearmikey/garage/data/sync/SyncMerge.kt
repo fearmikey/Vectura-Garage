@@ -26,6 +26,9 @@ enum class MergeWinner {
     SERVER,
 }
 
+/** What a first sync does next, see [SyncMerge.firstSyncStep]. */
+enum class FirstSyncStep { PUSH, REPLACE, MERGE, ASK }
+
 /** A local row and the server record that is the same thing. */
 data class MergeMatch(val entity: String, val localUuid: String, val serverUuid: String, val winner: MergeWinner, val serverUpdatedAt: Long)
 
@@ -162,6 +165,19 @@ object SyncMerge {
                 else -> r
             }
         }
+    }
+
+    /**
+     * How a first sync goes on while the phone has data. [nothingThere]: the server's garage has no records, or
+     * only ones this phone pushed. [otherGarage]: the phone synced with another garage until now, so its data must
+     * not go to this one unasked, not even when this one is empty (Vectura-Garage-Server#105).
+     */
+    fun firstSyncStep(choice: FirstSyncChoice?, nothingThere: Boolean, allKnown: Boolean, otherGarage: Boolean): FirstSyncStep = when {
+        nothingThere && !otherGarage -> FirstSyncStep.PUSH
+        choice == FirstSyncChoice.REPLACE -> FirstSyncStep.REPLACE
+        choice == FirstSyncChoice.MERGE -> if (nothingThere) FirstSyncStep.PUSH else FirstSyncStep.MERGE
+        allKnown -> FirstSyncStep.MERGE
+        else -> FirstSyncStep.ASK
     }
 
     /** True when every local live record's uuid is known to the server (nothing to ask about). */

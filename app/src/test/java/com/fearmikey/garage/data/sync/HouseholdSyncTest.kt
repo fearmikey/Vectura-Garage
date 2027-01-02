@@ -203,12 +203,32 @@ class HouseholdSyncTest {
         engine.noteOwnGarage(1)
         engine.noteOwnGarage(1)
         assertEquals("the first time only notes it", 3L, engine.cursor())
+        assertFalse(engine.ownGarageChanged())
         engine.noteOwnGarage(2)
         assertNull(engine.cursor())
         assertEquals(9L, engine.cursor(H))
+        engine.noteOwnGarage(2)
+        assertTrue("remembered until the first sync is done, however often it is tried", engine.ownGarageChanged())
         engine.setCursor(5)
+        engine.forgetOwnGarageChange()
         engine.noteOwnGarage(2)
         assertEquals(5L, engine.cursor())
+        assertFalse(engine.ownGarageChanged())
+    }
+
+    @Test
+    fun `data from another garage never goes to an empty one without asking`() {
+        fun step(choice: FirstSyncChoice?, nothingThere: Boolean, allKnown: Boolean, otherGarage: Boolean) = SyncMerge.firstSyncStep(choice, nothingThere, allKnown, otherGarage)
+        assertEquals(FirstSyncStep.ASK, step(null, nothingThere = true, allKnown = false, otherGarage = true))
+        assertEquals(FirstSyncStep.PUSH, step(FirstSyncChoice.MERGE, nothingThere = true, allKnown = false, otherGarage = true))
+        assertEquals(FirstSyncStep.REPLACE, step(FirstSyncChoice.REPLACE, nothingThere = true, allKnown = false, otherGarage = true))
+        // The same garage as always, or the first one ever: as before.
+        assertEquals(FirstSyncStep.PUSH, step(null, nothingThere = true, allKnown = false, otherGarage = false))
+        assertEquals(FirstSyncStep.PUSH, step(FirstSyncChoice.REPLACE, nothingThere = true, allKnown = false, otherGarage = false))
+        assertEquals(FirstSyncStep.ASK, step(null, nothingThere = false, allKnown = false, otherGarage = false))
+        assertEquals(FirstSyncStep.MERGE, step(null, nothingThere = false, allKnown = true, otherGarage = false))
+        assertEquals(FirstSyncStep.MERGE, step(FirstSyncChoice.MERGE, nothingThere = false, allKnown = false, otherGarage = true))
+        assertEquals(FirstSyncStep.REPLACE, step(FirstSyncChoice.REPLACE, nothingThere = false, allKnown = true, otherGarage = false))
     }
 
     @Test
