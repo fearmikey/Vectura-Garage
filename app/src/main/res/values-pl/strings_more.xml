@@ -101,6 +101,8 @@
     <string name="trip_start_already_recording">Trasa jest już zapisywana</string>
     <string name="trip_start_no_vehicle">Najpierw dodaj pojazd, aby zapisywać trasy</string>
     <string name="trip_start_not_started">Nie rozpoczęto trasy: potrzebne jest uprawnienie do lokalizacji</string>
+    <string name="trip_stop_saved">Trasa zapisana</string>
+    <string name="trip_stop_not_recording">Żadna trasa nie jest zapisywana</string>
     <string name="trip_location_title">Zezwól na lokalizację dla tras</string>
     <string name="trip_location_text">Zapis trasy mierzy przejechany dystans przez GPS, tylko podczas zapisu. Android wymaga do tego dokładnej lokalizacji. Zapisywany jest tylko dystans, nie trasa.</string>
     <string name="trip_location_allow">Zezwól</string>

@@ -97,6 +97,8 @@
     <string name="trip_start_already_recording">Ya se está grabando un viaje</string>
     <string name="trip_start_no_vehicle">Añade primero un vehículo para grabar viajes</string>
     <string name="trip_start_not_started">Viaje no iniciado: se necesita el permiso de ubicación</string>
+    <string name="trip_stop_saved">Viaje guardado</string>
+    <string name="trip_stop_not_recording">No se está grabando ningún viaje</string>
     <string name="trip_location_title">Permitir la ubicación para viajes</string>
     <string name="trip_location_text">Grabar un viaje usa el GPS para medir la distancia que conduces, solo mientras se graba. Android necesita la ubicación precisa para ello. Solo se guarda la distancia, no la ruta.</string>
     <string name="trip_location_allow">Permitir</string>

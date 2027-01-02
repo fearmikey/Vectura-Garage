@@ -90,5 +90,7 @@
     <string name="widget_action_service_short">Manutenção</string>
     <string name="shortcut_start_trip_short">Iniciar viagem</string>
     <string name="shortcut_start_trip_long">Iniciar uma viagem com GPS</string>
+    <string name="shortcut_stop_trip_short">Parar viagem</string>
+    <string name="shortcut_stop_trip_long">Parar e salvar a viagem com GPS</string>
     <string name="widget_action_odometer_short">Hodômetro</string>
 </resources>

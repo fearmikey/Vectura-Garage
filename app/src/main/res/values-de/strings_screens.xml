@@ -86,5 +86,7 @@
     <string name="widget_action_service_short">Wartung</string>
     <string name="shortcut_start_trip_short">Fahrt starten</string>
     <string name="shortcut_start_trip_long">GPS-Fahrt starten</string>
+    <string name="shortcut_stop_trip_short">Fahrt beenden</string>
+    <string name="shortcut_stop_trip_long">GPS-Fahrt beenden und speichern</string>
     <string name="widget_action_odometer_short">Km-Stand</string>
 </resources>

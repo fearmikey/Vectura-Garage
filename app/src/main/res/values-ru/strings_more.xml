@@ -101,6 +101,8 @@
     <string name="trip_start_already_recording">Поездка уже записывается</string>
     <string name="trip_start_no_vehicle">Сначала добавьте автомобиль, чтобы записывать поездки</string>
     <string name="trip_start_not_started">Поездка не начата: нужно разрешение на геолокацию</string>
+    <string name="trip_stop_saved">Поездка сохранена</string>
+    <string name="trip_stop_not_recording">Поездка не записывается</string>
     <string name="trip_location_title">Разрешить геолокацию для поездок</string>
     <string name="trip_location_text">Запись поездки измеряет пройденное расстояние по GPS, только пока идёт запись. Для этого Android нужна точная геолокация. Сохраняется только расстояние, а не маршрут.</string>
     <string name="trip_location_allow">Разрешить</string>

@@ -93,5 +93,7 @@
     <string name="widget_action_service_short">Service</string>
     <string name="shortcut_start_trip_short">Start trip</string>
     <string name="shortcut_start_trip_long">Start a GPS trip</string>
+    <string name="shortcut_stop_trip_short">Stop trip</string>
+    <string name="shortcut_stop_trip_long">Stop and save the GPS trip</string>
     <string name="widget_action_odometer_short">Odometer</string>
 </resources>

@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import android.text.format.DateFormat
@@ -50,6 +51,10 @@ import kotlinx.coroutines.sync.withLock
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.max
+
+/** Distance for the status bar chip, which has room for about 7 characters: "5.2 mi", "123 km". */
+internal fun tripChipText(distance: Double, unit: String, locale: Locale = Locale.getDefault()): String =
+    String.format(locale, if (distance < 99.95) "%.1f %s" else "%.0f %s", distance, unit)
 
 @AndroidEntryPoint
 class TripTrackingService : Service() {
@@ -121,6 +126,8 @@ class TripTrackingService : Service() {
         const val ACTION_KEEP_RECORDING = "ACTION_KEEP_RECORDING"
         /** Another car connected during the grace period: save this trip, record the next one. */
         const val ACTION_SWITCH_VEHICLE = "ACTION_SWITCH_VEHICLE"
+        /** Notifications were just allowed: post the running trip's notification again. */
+        const val ACTION_SHOW_NOTIFICATION = "ACTION_SHOW_NOTIFICATION"
         private const val ACTION_GRACE_CHECK = "ACTION_GRACE_CHECK"
         const val EXTRA_AUTO_ADDRESS = "EXTRA_AUTO_ADDRESS"
         const val EXTRA_AUTO_DEVICE_NAME = "EXTRA_AUTO_DEVICE_NAME"
@@ -250,6 +257,7 @@ class TripTrackingService : Service() {
             } else {
                 stopIfIdle()
             }
+            ACTION_SHOW_NOTIFICATION -> if (isTracking) updateNotification() else stopIfIdle()
             ACTION_KEEP_RECORDING -> if (isTracking) {
                 endGrace()
                 autoTripCoordinator.post(AutoTripEvent.Detach)
@@ -675,6 +683,12 @@ class TripTrackingService : Service() {
             .setContentIntent(pendingMainIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+        // Live update on Android 16+: a chip with the distance in the status bar, and the top spot on
+        // the lock screen. Android shows a regular notification when Live updates are off for the app.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            builder.setRequestPromotedOngoing(true)
+                .setShortCriticalText(tripChipText(distanceMeters / perUnit, unitSystem.distanceUnit))
+        }
         if (autoLine != null) {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(autoLine + "\n" + content))
         }

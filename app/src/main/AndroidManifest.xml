@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lets the trip notification be a live update on Android 16+ (granted at install, no prompt). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -229,13 +231,28 @@
             android:taskAffinity=""
             android:theme="@style/Theme.Garage.Translucent" />
 
-        <!-- Trip widget's Start: invisible, so the trip starts as if the app were opened (location
+        <!-- Start from the Trip widget and the "Start trip" shortcut: invisible, so the trip starts as if the app were opened (location
              FGS allowed); without permission or a vehicle it hands over to the app's explanation. -->
         <activity
             android:name=".widget.TripStartActivity"
             android:excludeFromRecents="true"
             android:exported="false"
-            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Garage.Translucent" />
+
+        <!-- "Stop trip" shortcut: saves the running trip without asking (docs/DECISIONS.md D27). -->
+        <activity
+            android:name=".widget.TripStopActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Garage.Translucent" />
+
+        <!-- Asks for notifications after a trip started without them. -->
+        <activity
+            android:name=".notification.TripNotificationPermissionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
             android:taskAffinity=""
             android:theme="@style/Theme.Garage.Translucent" />
     </application>

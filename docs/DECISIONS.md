@@ -82,7 +82,7 @@ recording) and says the trip was started automatically.
   excluded from phone-to-phone transfer (`data_extraction_rules.xml`). No schema change.
 * The trip notification's **Stop & Save** now opens a "Stop and save this trip?" confirmation for
   every GPS trip, not only automatic ones (owner's rule: destructive actions outside the main
-  screen ask first). Stop on the Trips tab itself still stops at once.
+  screen ask first). Stop on the Trips tab itself still stops at once. Exception: the "Stop trip" shortcut (D27).
 
 ## D7. Trip distances are stored in canonical miles; older rows are read once in the unit active at upgrade
 
@@ -668,3 +668,25 @@ app the button isn't shown. The photo waits in `cache/captured` until the form i
 in `rememberSaveable`, and `VehicleDetailScreen` composes its tabs from one place for both orientations.
 
 Not included: charging sessions, reading amounts from a photo, and fuel receipts in the Service history report.
+
+## D27. Starting and stopping trips from a routine (#178)
+
+Owner-approved (Jan 1, 2027, option B). Route history, maps and movement detection stay out.
+
+**Start works behind the lock screen.** The "Start trip" shortcut opens `TripStartActivity` (D16) instead of `MainActivity`: a Compose screen
+isn't composed until the phone is unlocked, so nothing recorded until then. The invisible activity starts the service from `onCreate`. Unlocked,
+the shortcut still shows the vehicle's Trips tab afterwards.
+
+**Which vehicle when it can't ask.** Unlocked, several vehicles still means a question. Locked, the trip goes to the default vehicle from
+Settings, else to the vehicle of the latest trip. With neither, the app asks after unlocking and records nothing until then, rather than
+putting the trip on a vehicle it guessed.
+
+**"Stop trip" saves without asking.** An exception to the rule in D6 that stopping outside the main screen asks first, because a routine can't
+answer. Nothing is deleted: the trip is saved. The notification and the widget keep asking. With no trip running it only says so.
+Both activities stay unexported: launchers and routines run shortcuts through Android's shortcut API, and other apps can't start or stop trips.
+
+**Notifications are asked for after the start**, in `TripNotificationPermissionActivity`, so the answer never decides whether the trip records.
+It is an activity of its own because a question waiting behind the lock screen would otherwise keep the next start from running.
+
+**Live update (Android 16+).** The trip notification asks to be promoted and gives the distance as the status bar chip's text. This needs
+`POST_PROMOTED_NOTIFICATIONS`, granted at install. Older versions get the same notification as before.

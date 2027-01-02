@@ -94,5 +94,7 @@
     <string name="widget_action_service_short">Serwis</string>
     <string name="shortcut_start_trip_short">Nowa trasa</string>
     <string name="shortcut_start_trip_long">Rozpocznij trasę GPS</string>
+    <string name="shortcut_stop_trip_short">Zakończ trasę</string>
+    <string name="shortcut_stop_trip_long">Zakończ i zapisz trasę GPS</string>
     <string name="widget_action_odometer_short">Licznik</string>
 </resources>

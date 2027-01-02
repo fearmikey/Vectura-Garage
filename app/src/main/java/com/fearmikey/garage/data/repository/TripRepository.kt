@@ -16,6 +16,8 @@ class TripRepository @Inject constructor(
     
     suspend fun getLatestTripForVehicle(vehicleId: Long): TripRecord? = dao.getLatestTripForVehicle(vehicleId)
 
+    suspend fun getLatestTrip(): TripRecord? = dao.getLatestTrip()
+
     suspend fun insertTrip(trip: TripRecord) = dao.insertTrip(trip)
     
     suspend fun updateTrip(trip: TripRecord) = dao.updateTrip(trip)

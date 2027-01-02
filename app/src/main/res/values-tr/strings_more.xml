@@ -93,6 +93,8 @@
     <string name="trip_start_already_recording">Zaten bir yolculuk kaydediliyor</string>
     <string name="trip_start_no_vehicle">Yolculuk kaydetmek için önce bir araç ekleyin</string>
     <string name="trip_start_not_started">Yolculuk başlatılmadı: konum izni gerekli</string>
+    <string name="trip_stop_saved">Yolculuk kaydedildi</string>
+    <string name="trip_stop_not_recording">Kaydedilen bir yolculuk yok</string>
     <string name="trip_location_title">Yolculuklar için konuma izin verin</string>
     <string name="trip_location_text">Yolculuk kaydı, sürdüğünüz mesafeyi yalnızca kayıt sırasında GPS ile ölçer. Android bunun için hassas konum ister. Rota değil, yalnızca mesafe kaydedilir.</string>
     <string name="trip_location_allow">İzin ver</string>

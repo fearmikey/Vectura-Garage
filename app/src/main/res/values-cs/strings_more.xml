@@ -106,6 +106,8 @@
     <string name="trip_start_already_recording">Jízda se už zaznamenává</string>
     <string name="trip_start_no_vehicle">Pro záznam jízd nejdřív přidejte vozidlo</string>
     <string name="trip_start_not_started">Jízda nezahájena: je potřeba oprávnění k poloze</string>
+    <string name="trip_stop_saved">Jízda uložena</string>
+    <string name="trip_stop_not_recording">Žádná jízda se nezaznamenává</string>
     <string name="trip_location_title">Povolit polohu pro jízdy</string>
     <string name="trip_location_text">Záznam jízdy měří ujetou vzdálenost pomocí GPS, jen dokud se jízda zaznamenává. Android k tomu potřebuje přesnou polohu. Ukládá se jen vzdálenost, ne trasa.</string>
     <string name="trip_location_allow">Povolit</string>
