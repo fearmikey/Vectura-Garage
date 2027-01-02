@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.style.TextOverflow
@@ -329,7 +330,8 @@ private fun StatChip(
             color = containerColor,
             contentColor = contentColor,
             shape = MaterialTheme.shapes.extraSmall,
-            modifier = modifier,
+            // The height of a chip that can be tapped, so both kinds line up in one row.
+            modifier = modifier.minimumInteractiveComponentSize(),
         ) {
             StatChipContent(text = text, icon = icon, contentColor = contentColor)
         }
