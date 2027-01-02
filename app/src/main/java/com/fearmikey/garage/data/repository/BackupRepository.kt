@@ -12,7 +12,10 @@ import com.fearmikey.garage.data.local.CloudBackupPreferencesManager
 import com.fearmikey.garage.data.local.GARAGE_DATABASE_NAME
 import com.fearmikey.garage.data.local.GARAGE_DATABASE_VERSION
 import com.fearmikey.garage.data.local.GarageDatabase
+import com.fearmikey.garage.data.local.SyncSchema
+import com.fearmikey.garage.data.sync.SyncWire
 import com.fearmikey.garage.ui.theme.AppearanceExport
+import com.google.gson.JsonObject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -162,6 +165,7 @@ class BackupRepository @Inject constructor(
         try {
             snapshot.delete() // VACUUM INTO requires that the target doesn't exist.
             database.openHelper.writableDatabase.execSQL("VACUUM INTO ?", arrayOf<Any?>(snapshot.path))
+            val householdFiles = leaveOutHouseholds(snapshot)
 
             ZipOutputStream(outputStream.buffered()).use { zip ->
                 addFileToZip(zip, snapshot, GARAGE_DATABASE_NAME)
@@ -170,10 +174,48 @@ class BackupRepository @Inject constructor(
                     zip.write(appearance.toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
                 }
-                addDirectoryToZip(zip, imageStorageManager.imagesDir, IMAGES_ZIP_PREFIX)
+                addDirectoryToZip(zip, imageStorageManager.imagesDir, IMAGES_ZIP_PREFIX, skip = householdFiles)
             }
         } finally {
             snapshot.delete()
+        }
+    }
+
+    /**
+     * Takes household garages (Vectura-Garage-Server#105) out of the copy in [snapshot]: they aren't this phone's
+     * own data, and restoring them elsewhere would give them to someone who may not see them. Returns the
+     * photos and files only they use, which stay out of the zip too.
+     */
+    private fun leaveOutHouseholds(snapshot: File): Set<String> =
+        SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            val any = db.rawQuery("SELECT 1 FROM vehicles WHERE garageId <> 0 UNION SELECT 1 FROM sync_household_deletes", null).use { it.moveToFirst() }
+            if (!any) {
+                db.execSQL("UPDATE sync_garages SET `cursor` = NULL, lastError = NULL")
+                return emptySet()
+            }
+            db.beginTransaction()
+            val household = try {
+                val before = referencedFiles(db)
+                SyncSchema.STRIP_HOUSEHOLDS.forEach(db::execSQL)
+                db.setTransactionSuccessful()
+                before - referencedFiles(db)
+            } finally {
+                db.endTransaction()
+            }
+            // Without this the deleted rows could still be read from the file's free pages.
+            db.execSQL("VACUUM")
+            household
+        }
+
+    /** Every photo and file name the synced tables of [db] point to. */
+    private fun referencedFiles(db: SQLiteDatabase): Set<String> = buildSet {
+        for (t in SyncSchema.TABLES) db.rawQuery("SELECT * FROM `${t.name}`", null).use { c ->
+            val columns = c.columnNames.indices.filter { SyncWire.isFileColumn(c.getColumnName(it)) || c.getColumnName(it) == SyncWire.ATTACHMENTS }
+            while (c.moveToNext()) {
+                val fields = JsonObject()
+                for (i in columns) if (!c.isNull(i)) fields.addProperty(c.getColumnName(i), c.getString(i))
+                addAll(SyncWire.referencedFiles(fields))
+            }
         }
     }
 
@@ -327,12 +369,14 @@ class BackupRepository @Inject constructor(
     /** Wipes all database records and stored images. */
     suspend fun clearAllData(): BackupResult = withContext(Dispatchers.IO) {
         try {
+            database.openHelper.writableDatabase.execSQL(SyncSchema.BEFORE_CLEARING_ALL)
             database.clearAllTables()
             // "Delete all data" is local: the delete triggers queued a tombstone for every row,
             // which must not wipe a Garage Server on the next sync. Start sync state over instead.
             database.openHelper.writableDatabase.apply {
                 execSQL("DELETE FROM sync_outbox WHERE 1")
                 execSQL("DELETE FROM sync_tombstones WHERE 1")
+                execSQL("DELETE FROM sync_household_deletes WHERE 1")
                 execSQL("DELETE FROM sync_state WHERE 1")
                 // Tells Garage Server sync to switch itself off instead of pulling everything back.
                 execSQL("INSERT INTO sync_state (k, v) VALUES ('cleared', '1')")
@@ -346,12 +390,12 @@ class BackupRepository @Inject constructor(
         }
     }
 
-    private fun addDirectoryToZip(zip: ZipOutputStream, directory: File, entryPrefix: String) {
+    private fun addDirectoryToZip(zip: ZipOutputStream, directory: File, entryPrefix: String, skip: Set<String> = emptySet()) {
         val files = directory.listFiles() ?: return
         for (file in files) {
             if (file.isDirectory) {
                 addDirectoryToZip(zip, file, "$entryPrefix${file.name}/")
-            } else {
+            } else if (file.name !in skip) {
                 addFileToZip(zip, file, "$entryPrefix${file.name}")
             }
         }

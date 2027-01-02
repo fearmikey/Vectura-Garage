@@ -43,7 +43,14 @@ data class ServerInfo(
     val empty: Boolean,
     /** Optional capabilities added within v1 (e.g. "appearance"); older servers send none. */
     val features: Set<String> = emptySet(),
+    /** The app password also reaches this person's household garages (feature "garages"). */
+    val allGarages: Boolean = false,
+    /** The garage this answer is about (feature "garages"); null from an older server. */
+    val garageId: Long? = null,
 )
+
+/** One of the garages an app password for all garages can sync; [main] is the one it is bound to. */
+data class RemoteGarage(val id: Long, val name: String, val role: String, val main: Boolean, val currency: String)
 
 data class PushResult(val entity: String, val uuid: String, val accepted: Boolean, val record: RemoteRecord)
 
@@ -70,13 +77,15 @@ data class ConflictEntry(
 
 /** Client for Garage Server's `/api/sync/v1` (raw OkHttp + Gson, like WebDavBackupRepository). */
 class GarageSyncApi(
-    baseClient: OkHttpClient,
-    serverUrl: String,
+    private val baseClient: OkHttpClient,
+    private val serverUrl: String,
     private val username: String,
     private val password: String,
     private val deviceId: String,
     private val schemaVersion: Int,
     private val appVersion: String,
+    /** Names a household garage in every request; null = the garage the app password is bound to. */
+    private val garageId: Long? = null,
 ) {
     private val base = serverUrl.trim().trimEnd('/') + "/api/sync/v1"
     private val client = baseClient.newBuilder()
@@ -84,12 +93,16 @@ class GarageSyncApi(
         .writeTimeout(java.time.Duration.ofSeconds(120))
         .build()
 
+    /** The same server and sign-in for a household, so a sync that is running never mixes two servers. */
+    fun forGarage(id: Long) = GarageSyncApi(baseClient, serverUrl, username, password, deviceId, schemaVersion, appVersion, id)
+
     private fun request(path: String) = Request.Builder()
         .url(base + path)
         .header("Authorization", Credentials.basic(username, password, Charsets.UTF_8))
         .header("X-Garage-Device", deviceId)
         .header("X-Garage-Schema", schemaVersion.toString())
         .header("X-Garage-App", appVersion)
+        .apply { garageId?.let { header("X-Garage-Id", it.toString()) } }
 
     private fun call(req: Request): String = call(req) { _, body -> body }
 
@@ -115,7 +128,15 @@ class GarageSyncApi(
             o.get("apiVersion").asInt, o.get("minApiVersion").asInt, o.get("serverVersion")?.asString.orEmpty(),
             o.get("serverTime").asLong, o.get("empty")?.asBoolean ?: false,
             o.get("features")?.takeIf { it.isJsonArray }?.asJsonArray?.mapNotNull { f -> f.takeIf { it.isJsonPrimitive }?.asString }?.toSet().orEmpty(),
+            allGarages = o.get("scope")?.takeIf { it.isJsonPrimitive }?.asString == "all",
+            garageId = o.get("garageId")?.takeIf { it.isJsonPrimitive }?.asLong,
         )
+    }
+
+    /** The garages this app password can sync; needs the "garages" feature and [ServerInfo.allGarages]. */
+    fun garages(): List<RemoteGarage> = json(request("/garages").get().build()).getAsJsonArray("garages").map { el ->
+        val g = el.asJsonObject
+        RemoteGarage(g.get("id").asLong, g.get("name").asString, g.get("role").asString, g.get("main").asBoolean, g.get("currency")?.asString.orEmpty())
     }
 
     fun push(
@@ -147,8 +168,10 @@ class GarageSyncApi(
         }
     }
 
-    fun changes(since: Long, limit: Int = 500): ChangesPage {
-        val o = json(request("/changes?since=$since&limit=$limit").get().build())
+    /** [deviceName] names this phone in a garage it may only read (it never pushes there). */
+    fun changes(since: Long, limit: Int = 500, deviceName: String? = null): ChangesPage {
+        val name = deviceName?.let { "&deviceName=" + java.net.URLEncoder.encode(it, "UTF-8") }.orEmpty()
+        val o = json(request("/changes?since=$since&limit=$limit$name").get().build())
         return ChangesPage(o.getAsJsonArray("records").map { remote(it.asJsonObject) }, o.get("next").asLong, o.get("more").asBoolean)
     }
 

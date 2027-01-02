@@ -16,6 +16,7 @@ import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.remote.VinDecoderApi
 import com.fearmikey.garage.data.remote.dto.VinDecodeResult
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -56,6 +57,9 @@ class VehicleRepository @Inject constructor(
     private val vinDecoderApi: VinDecoderApi,
 ) {
     fun getAllVehicles(): Flow<List<Vehicle>> = vehicleDao.getAllVehicles()
+
+    /** Without the vehicles of household garages: LubeLogger sync is only for this phone's own garage. */
+    fun getOwnVehicles(): Flow<List<Vehicle>> = vehicleDao.getAllVehicles().map { list -> list.filter { !it.isHousehold } }
 
     fun getVehicleById(vehicleId: Long): Flow<Vehicle?> = vehicleDao.getVehicleById(vehicleId)
 

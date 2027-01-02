@@ -274,6 +274,35 @@ class AddEditVehicleViewModelTest {
     }
 
     @Test
+    fun `a household vehicle that left the phone while its form was open isn't saved as an own one`() = runTest {
+        val fakeDao = FakeVehicleDao()
+        fakeDao.vehicleFlow.value = fakeDao.vehicleFlow.value.map { it.copy(garageId = 4) }
+        val viewModel = AddEditVehicleViewModel(
+            savedStateHandle = SavedStateHandle(mapOf(Destinations.VEHICLE_ID_ARG to 1L)),
+            vehicleRepository = VehicleRepository(
+                vehicleDao = fakeDao,
+                vehicleSpecsDao = FakeVehicleSpecsDao(),
+                vehiclePartsDao = FakeVehiclePartsDao(),
+                vehicleRegistrationDao = FakeVehicleRegistrationDao(),
+                vinDecoderApi = FakeVinDecoderApi(),
+            ),
+            preferencesRepository = FakePreferencesRepository(),
+            imageStorageManager = FakeImageStorageManager(),
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.onSave()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals("an edit keeps its garage", 4L, fakeDao.savedVehicle?.garageId)
+
+        fakeDao.savedVehicle = null
+        fakeDao.vehicleFlow.value = emptyList()
+        viewModel.onSave()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertNull(fakeDao.savedVehicle)
+        assertNotNull(viewModel.uiState.value.vinDecodeError)
+    }
+
+    @Test
     fun `fuel type changes are saved to vehicle specs`() = runTest {
         val fakeDao = FakeVehicleDao()
         val fakeSpecsDao = FakeVehicleSpecsDao()

@@ -202,6 +202,7 @@ class DashboardViewModelTest {
             override fun supplyDao(): com.fearmikey.garage.data.local.dao.SupplyDao = throw NotImplementedError()
             override fun customTaskDao(): com.fearmikey.garage.data.local.dao.CustomTaskDao = throw NotImplementedError()
             override fun recurringCostDao(): com.fearmikey.garage.data.local.dao.RecurringCostDao = throw NotImplementedError()
+            override fun syncGarageDao(): com.fearmikey.garage.data.local.dao.SyncGarageDao = throw UnsupportedOperationException()
                 override fun clearAllTables() {}
                 override fun createInvalidationTracker(): androidx.room.InvalidationTracker =
                     androidx.room.InvalidationTracker(this, emptyMap(), emptyMap(), "vehicles")

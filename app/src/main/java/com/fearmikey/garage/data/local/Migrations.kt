@@ -82,7 +82,7 @@ internal val MIGRATION_41_42_STATEMENTS: List<String> = listOf(
         "`category` TEXT NOT NULL, `createdAt` INTEGER NOT NULL DEFAULT 0, `uuid` TEXT NOT NULL DEFAULT '', " +
         "`updatedAt` INTEGER NOT NULL DEFAULT 0)",
     "CREATE INDEX IF NOT EXISTS `index_custom_tasks_uuid` ON `custom_tasks` (`uuid`)",
-) + SyncSchema.triggers(SyncSchema.table(SyncSchema.CUSTOM_TASKS))
+) + SyncSchema.triggers(SyncSchema.table(SyncSchema.CUSTOM_TASKS), 42)
 
 /**
  * Custom task names (issue #75): a global list of task names per maintenance category, synced
@@ -106,7 +106,7 @@ internal val MIGRATION_42_43_STATEMENTS: List<String> = listOf(
         "FOREIGN KEY(`vehicleId`) REFERENCES `vehicles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
     "CREATE INDEX IF NOT EXISTS `index_recurring_costs_uuid` ON `recurring_costs` (`uuid`)",
     "CREATE INDEX IF NOT EXISTS `index_recurring_costs_vehicleId` ON `recurring_costs` (`vehicleId`)",
-) + SyncSchema.triggers(SyncSchema.table(SyncSchema.RECURRING_COSTS))
+) + SyncSchema.triggers(SyncSchema.table(SyncSchema.RECURRING_COSTS), 43)
 
 /**
  * Recurring costs (issue #79): per-vehicle insurance, tax, registration, loan/lease payments that
@@ -233,7 +233,7 @@ internal val MIGRATION_47_48_STATEMENTS: List<String> = listOf(
     "ALTER TABLE `_new_custom_documents` RENAME TO `custom_documents`",
     "CREATE INDEX IF NOT EXISTS `index_custom_documents_uuid` ON `custom_documents` (`uuid`)",
     "CREATE INDEX IF NOT EXISTS `index_custom_documents_vehicleId` ON `custom_documents` (`vehicleId`)",
-) + SyncSchema.triggers(SyncSchema.table("custom_documents")) + listOf(
+) + SyncSchema.triggers(SyncSchema.table("custom_documents"), 48) + listOf(
     "UPDATE `custom_documents` SET `attachments` = `attachments` WHERE `attachments` != '[]'",
 )
 
@@ -357,12 +357,31 @@ val MIGRATION_53_54: Migration = object : Migration(53, 54) {
     }
 }
 
+/** Statements of [MIGRATION_54_55], kept separate so JVM tests can run them on desktop SQLite. */
+internal val MIGRATION_54_55_STATEMENTS: List<String> = listOf(
+    "ALTER TABLE `vehicles` ADD COLUMN `garageId` INTEGER NOT NULL DEFAULT 0",
+    "CREATE TABLE IF NOT EXISTS `sync_garages` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `role` TEXT NOT NULL, " +
+        "`currency` TEXT NOT NULL DEFAULT '', `enabled` INTEGER NOT NULL DEFAULT 0, `cursor` INTEGER, `lastError` TEXT, PRIMARY KEY(`id`))",
+) + SyncSchema.setup(55)
+
+/**
+ * Household garages next to the phone's own (Vectura-Garage-Server#105): every vehicle there is stays in the
+ * phone's garage (`garageId` 0) and the sync cursor doesn't move, so nothing is read or sent again. The triggers
+ * are made again because they now note which garage a deleted row was in. The next migration that adds a synced
+ * column has to run [SyncSchema.REREAD_EVERYTHING], which resets the households' cursors too.
+ */
+val MIGRATION_54_55: Migration = object : Migration(54, 55) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_54_55_STATEMENTS.forEach(db::execSQL)
+    }
+}
+
 /** Register these on every [GarageDatabase] builder (app, tests). */
 val ALL_MANUAL_MIGRATIONS: Array<Migration> =
     arrayOf(
         MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44,
         MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50,
-        MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54,
+        MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55,
     )
 
 /**

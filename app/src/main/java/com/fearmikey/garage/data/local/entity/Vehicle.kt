@@ -71,7 +71,18 @@ data class Vehicle(
     /** Fuel of the second tank: a [TankFuel] name, or empty when not set. */
     @ColumnInfo(defaultValue = "")
     val tank2Fuel: String = "",
+    /**
+     * The garage on Vectura Garage Server this vehicle belongs to: 0 for this phone's own garage, else a
+     * household's id ([SyncGarage], schema v55). Set only by the sync; the triggers undo any other change
+     * (see SyncSchema). Never sent to the server.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val garageId: Long = 0,
 ) {
+    /** Belongs to a household on the server, not to this phone's own garage. */
+    val isHousehold: Boolean
+        get() = garageId != 0L
+
     val isMotorcycle: Boolean
         get() = vehicleType == VehicleType.MOTORCYCLE
 

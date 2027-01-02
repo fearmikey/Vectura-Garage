@@ -28,7 +28,7 @@ class MaintenanceCategoryRefileMigrationTest {
         db = DriverManager.getConnection("jdbc:sqlite:${File(dir, "garage.db").path}")
         exec("PRAGMA foreign_keys = ON")
         createStatements(schema(43)).forEach(::exec)
-        SyncSchema.setup().forEach(::exec)
+        SyncSchema.setup(43).forEach(::exec)
         exec("INSERT INTO vehicles (id, vin, make, model, trim) VALUES (1, '', 'Honda', 'Civic', '')")
         insert(10, "Oil change", "OTHER", null)
         insert(11, "Front struts", "OTHER", null)
