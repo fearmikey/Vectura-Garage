@@ -43,6 +43,7 @@ import com.fearmikey.garage.R
 import com.fearmikey.garage.autotrip.AutoTripPermissions
 import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.notification.POST_NOTIFICATIONS_PERMISSION
+import com.fearmikey.garage.notification.TripNotificationPermissionActivity
 import com.fearmikey.garage.service.TripLaunch
 import com.fearmikey.garage.service.TripLaunchDecision
 import com.fearmikey.garage.service.TripTrackingService
@@ -50,7 +51,7 @@ import com.fearmikey.garage.service.TripTrackingService
 private enum class StartTripStep { CHECK, CHOOSE, EXPLAIN, DENIED }
 
 /**
- * "Start trip" from the launcher shortcut or the Trip widget: picks the vehicle (asks when there
+ * "Start trip" from the launcher shortcut or the Trip widget when TripStartActivity can't start it alone: picks the vehicle (asks when there
  * are several and none was chosen), explains and asks for precise location when it's missing
  * (or points to App info once Android stops asking), then starts recording and shows the
  * vehicle's Trips tab. A trip that is already recording is shown instead of starting another.
@@ -73,7 +74,7 @@ fun StartTripFlow(
     var step by rememberSaveable { mutableStateOf(StartTripStep.CHECK) }
     var vehicleConfirmed by rememberSaveable { mutableStateOf(!chooseVehicle) }
 
-    fun proceed() {
+    fun proceed(notificationsAsked: Boolean = false) {
         val active = tripState as? TripTrackingService.TripState.Active
         // The view model found no vehicle at all when nothing was preselected.
         val vehicleCount = if (preselectedVehicleId == MainActivity.NO_VEHICLE_ID_EXTRA) 0 else maxOf(1, vehicles.size)
@@ -89,6 +90,7 @@ fun StartTripFlow(
                 TripLaunch.startRecording(context, id)
                 Toast.makeText(context, resources.getString(R.string.trip_start_started), Toast.LENGTH_SHORT).show()
                 onShowTrips(id)
+                if (!notificationsAsked) TripNotificationPermissionActivity.askIfNeeded(context)
                 onDone()
             }
             TripLaunchDecision.ALREADY_RECORDING -> {
@@ -107,7 +109,7 @@ fun StartTripFlow(
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         when {
-            result[Manifest.permission.ACCESS_FINE_LOCATION] == true -> proceed()
+            result[Manifest.permission.ACCESS_FINE_LOCATION] == true -> proceed(notificationsAsked = true)
             result[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
                 // Approximate only: GPS trips need precise location.
                 Toast.makeText(context, resources.getString(R.string.trip_precise_location_required), Toast.LENGTH_LONG).show()

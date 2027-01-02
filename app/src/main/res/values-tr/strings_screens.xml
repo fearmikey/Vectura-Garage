@@ -86,5 +86,7 @@
     <string name="widget_action_service_short">Bakım</string>
     <string name="shortcut_start_trip_short">Yolculuk başlat</string>
     <string name="shortcut_start_trip_long">GPS yolculuğu başlat</string>
+    <string name="shortcut_stop_trip_short">Yolculuğu durdur</string>
+    <string name="shortcut_stop_trip_long">GPS yolculuğunu durdur ve kaydet</string>
     <string name="widget_action_odometer_short">km</string>
 </resources>

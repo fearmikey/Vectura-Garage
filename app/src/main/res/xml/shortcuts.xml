@@ -31,6 +31,17 @@
         <intent
             android:action="com.fearmikey.garage.action.START_TRIP"
             android:targetPackage="com.fearmikey.garage"
-            android:targetClass="com.fearmikey.garage.MainActivity" />
+            android:targetClass="com.fearmikey.garage.widget.TripStartActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="stop_trip"
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_stop"
+        android:shortcutShortLabel="@string/shortcut_stop_trip_short"
+        android:shortcutLongLabel="@string/shortcut_stop_trip_long">
+        <intent
+            android:action="com.fearmikey.garage.action.STOP_TRIP"
+            android:targetPackage="com.fearmikey.garage"
+            android:targetClass="com.fearmikey.garage.widget.TripStopActivity" />
     </shortcut>
 </shortcuts>

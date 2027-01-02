@@ -375,6 +375,13 @@ private fun PickerField(
 internal fun tripTimeText(millis: Long, context: android.content.Context): String =
     DateFormat.getTimeFormat(context).format(java.util.Date(millis))
 
+/** "3:12 PM – 3:45 PM"; the end has its date too when the trip ran past midnight. */
+internal fun tripTimeRangeText(startMillis: Long, endMillis: Long, context: android.content.Context): String {
+    val sameDay = TripDates.localDate(startMillis) == TripDates.localDate(endMillis)
+    val end = if (sameDay) tripTimeText(endMillis, context) else tripWhenText(endMillis, context)
+    return "${tripTimeText(startMillis, context)} – $end"
+}
+
 /** "Dec 23, 2026" or "Dec 23, 2026 · 3:12 PM" for a trip with a time. */
 internal fun tripWhenText(startMillis: Long, context: android.content.Context): String {
     val day = startMillis.toDisplayDate()

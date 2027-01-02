@@ -89,5 +89,7 @@
     <string name="widget_action_service_short">保养</string>
     <string name="shortcut_start_trip_short">开始行程</string>
     <string name="shortcut_start_trip_long">开始 GPS 行程</string>
+    <string name="shortcut_stop_trip_short">停止行程</string>
+    <string name="shortcut_stop_trip_long">停止并保存 GPS 行程</string>
     <string name="widget_action_odometer_short">里程</string>
 </resources>

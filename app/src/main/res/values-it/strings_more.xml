@@ -97,6 +97,8 @@
     <string name="trip_start_already_recording">È già in registrazione un viaggio</string>
     <string name="trip_start_no_vehicle">Aggiungi prima un veicolo per registrare i viaggi</string>
     <string name="trip_start_not_started">Viaggio non avviato: serve l\'autorizzazione alla posizione</string>
+    <string name="trip_stop_saved">Viaggio salvato</string>
+    <string name="trip_stop_not_recording">Nessun viaggio in registrazione</string>
     <string name="trip_location_title">Consenti la posizione per i viaggi</string>
     <string name="trip_location_text">La registrazione di un viaggio usa il GPS per misurare la distanza percorsa, solo durante la registrazione. Android richiede la posizione precisa. Viene salvata solo la distanza, non il percorso.</string>
     <string name="trip_location_allow">Consenti</string>

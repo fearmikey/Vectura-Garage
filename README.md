@@ -126,7 +126,7 @@ Vectura Garage is strictly **Free and Open Source Software (FOSS)** built for di
 ### Home Screen Widgets, Tiles & Launcher Shortcuts
 * **Android Glance Widgets:** Five resizable widgets (Maintenance, Log Fuel, Odometer, Quick Actions, Trip) that follow the app's colors. Each can show a different vehicle; the Maintenance widget lists every overdue and upcoming task, and Trip starts and stops GPS trip recording with the live distance.
 * **Quick Settings Tiles:** Log a fill-up or update the odometer from the Quick Settings panel.
-* **Quick Launcher Shortcuts:** Fast action shortcuts on the app icon for quick access to fuel logging and odometer updates.
+* **Quick Launcher Shortcuts:** Fast action shortcuts on the app icon for quick access to fuel logging, odometer updates, and starting and stopping a GPS trip. The trip shortcuts also work from routine apps, with the phone locked.
 
 ### Languages
 * Available in English, Chinese (Simplified), Czech, Dutch, French, German, Italian, Polish, Portuguese, Russian, Spanish, Turkish, and Urdu (right-to-left), with an in-app language picker on every supported Android version.

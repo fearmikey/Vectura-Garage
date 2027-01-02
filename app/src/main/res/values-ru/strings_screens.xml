@@ -94,5 +94,7 @@
     <string name="widget_action_service_short">Сервис</string>
     <string name="shortcut_start_trip_short">Начать поездку</string>
     <string name="shortcut_start_trip_long">Начать поездку с GPS</string>
+    <string name="shortcut_stop_trip_short">Завершить поездку</string>
+    <string name="shortcut_stop_trip_long">Остановить и сохранить поездку с GPS</string>
     <string name="widget_action_odometer_short">Пробег</string>
 </resources>

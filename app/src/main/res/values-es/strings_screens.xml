@@ -90,5 +90,7 @@
     <string name="widget_action_service_short">Servicio</string>
     <string name="shortcut_start_trip_short">Iniciar viaje</string>
     <string name="shortcut_start_trip_long">Iniciar un viaje con GPS</string>
+    <string name="shortcut_stop_trip_short">Detener viaje</string>
+    <string name="shortcut_stop_trip_long">Detener y guardar el viaje con GPS</string>
     <string name="widget_action_odometer_short">km</string>
 </resources>
