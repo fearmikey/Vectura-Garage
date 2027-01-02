@@ -1,6 +1,7 @@
 package com.fearmikey.garage.data.remote.lubelogger
 
 import com.fearmikey.garage.data.local.entity.CustomDocument
+import com.fearmikey.garage.data.local.entity.FuelRecord
 import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.google.gson.JsonObject
@@ -191,6 +192,43 @@ fun CustomDocument.withUploadedAttachments(uploaded: Map<String, LubeLoggerServe
 
 /** Applies one pass's file bookkeeping ([before] -> [after]) to [current] (see the MaintenanceRecord version). */
 fun mergeAttachmentSyncResult(current: CustomDocument, before: CustomDocument, after: CustomDocument): CustomDocument {
+    val afterByFilename = after.attachments.associateBy { it.filename }
+    val beforeFilenames = before.attachments.map { it.filename }.toSet()
+    val currentFilenames = current.attachments.map { it.filename }.toSet()
+    return current.copy(
+        attachments = current.attachments.map { afterByFilename[it.filename] ?: it } +
+            after.attachments.filter { it.filename !in beforeFilenames && it.filename !in currentFilenames },
+        lubeLoggerFileLocations = (current.lubeLoggerFileLocations + after.lubeLoggerFileLocations).distinct(),
+    )
+}
+
+// ---------------------------------------------------------------------------------------------
+// The same bookkeeping for fill-ups <-> LubeLogger gas records (discussion #191)
+// ---------------------------------------------------------------------------------------------
+
+/** What to transfer for [record] given its gas record's [serverFiles]. */
+fun planAttachmentSync(record: FuelRecord, serverFiles: List<JsonObject>?): AttachmentSyncPlan =
+    planAttachmentSync(record.attachments, record.lubeLoggerFileLocations, serverFiles)
+
+/** [record] with a downloaded server file appended as an attachment stored as [filename]. */
+fun FuelRecord.withDownloadedAttachment(file: LubeLoggerServerFile, filename: String): FuelRecord = copy(
+    attachments = attachments + MaintenanceAttachment(filename = filename, name = file.name, lubeLoggerLocation = file.location),
+    lubeLoggerFileLocations = (lubeLoggerFileLocations + file.location).distinct(),
+)
+
+/** [record] after its attachments were uploaded (see the MaintenanceRecord version). */
+fun FuelRecord.withUploadedAttachments(uploaded: Map<String, LubeLoggerServerFile>): FuelRecord {
+    if (uploaded.isEmpty()) return this
+    return copy(
+        attachments = attachments.map { attachment ->
+            uploaded[attachment.filename]?.let { attachment.copy(lubeLoggerLocation = it.location) } ?: attachment
+        },
+        lubeLoggerFileLocations = (lubeLoggerFileLocations + uploaded.values.map { it.location }).distinct(),
+    )
+}
+
+/** Applies one pass's file bookkeeping ([before] -> [after]) to [current] (see the MaintenanceRecord version). */
+fun mergeAttachmentSyncResult(current: FuelRecord, before: FuelRecord, after: FuelRecord): FuelRecord {
     val afterByFilename = after.attachments.associateBy { it.filename }
     val beforeFilenames = before.attachments.map { it.filename }.toSet()
     val currentFilenames = current.attachments.map { it.filename }.toSet()

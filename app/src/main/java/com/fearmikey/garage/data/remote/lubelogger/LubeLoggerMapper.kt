@@ -273,6 +273,9 @@ fun LubeLoggerGasRecordDto.toFuelRecord(localVehicleId: Long, lubeLoggerUnitSyst
         // A record without the field keeps the tank picked here.
         tank = parseLubeLoggerInt(extraFields.fieldValue(FIELD_TANK))?.takeIf { it in FuelTank.ALL }
             ?: existing?.tank ?: FuelTank.UNSET,
+        // Files are mirrored separately (see LubeLoggerAttachmentSync); keep Garage's list.
+        attachments = existing?.attachments.orEmpty(),
+        lubeLoggerFileLocations = existing?.lubeLoggerFileLocations.orEmpty(),
     )
 }
 

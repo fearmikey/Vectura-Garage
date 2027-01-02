@@ -1,9 +1,10 @@
 package com.fearmikey.garage.data.local.entity
 
 /**
- * One file (receipt, invoice, photo, PDF...) attached to a [MaintenanceRecord].
+ * One file (receipt, invoice, photo, PDF...) attached to a [MaintenanceRecord], [CustomDocument]
+ * or [FuelRecord].
  *
- * Stored as JSON in [MaintenanceRecord.attachments] (see Converters).
+ * Stored as JSON in the record's `attachments` column (see Converters).
  *
  * @property filename The file under
  *   [com.fearmikey.garage.data.repository.ImageStorageManager.imagesDir], e.g. "3f1c....pdf".

@@ -1,7 +1,9 @@
 package com.fearmikey.garage.ui.maintenance
 
+import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.AlertDialog
@@ -51,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
+import com.fearmikey.garage.ui.components.TakePhotoState
 import java.io.File
 
 /** MIME types offered by the attachment picker. */
@@ -135,8 +139,10 @@ internal fun MaintenanceAttachmentChips(
 
 /**
  * The attachment list in the add/edit sheet: saved attachments ([kept]) and files picked in this
- * session ([picked]), each removable, plus a button that picks more (several at once).
+ * session ([picked]), each removable, plus a button that picks more (several at once) and, with
+ * [takePhoto], one that opens the camera app.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MaintenanceAttachmentsEditor(
     kept: List<MaintenanceAttachment>,
@@ -147,6 +153,7 @@ internal fun MaintenanceAttachmentsEditor(
     onRemovePicked: (Uri) -> Unit,
     /** Custom documents (Documents tab): "Attachments" heading and photo/PDF wording. */
     forDocuments: Boolean = false,
+    takePhoto: TakePhotoState? = null,
 ) {
     val context = LocalContext.current
     // Nothing attached yet: the button says it all, so no heading.
@@ -155,6 +162,14 @@ internal fun MaintenanceAttachmentsEditor(
             Icon(Icons.AutoMirrored.Filled.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(if (forDocuments) R.string.custom_doc_attach else R.string.maint_attach_receipt))
+        }
+        if (takePhoto != null) {
+            OutlinedButton(onClick = takePhoto.launch, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.photo_take))
+            }
+            if (takePhoto.isPermissionDenied) CameraDeniedNote()
         }
         return
     }
@@ -201,10 +216,43 @@ internal fun MaintenanceAttachmentsEditor(
                 onRemove = { onRemovePicked(uri) },
             )
         }
-        TextButton(onClick = onPickFiles) {
-            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(stringResource(R.string.maint_add_attachment))
+        // FlowRow: long translations move the second button to its own line.
+        FlowRow {
+            TextButton(onClick = onPickFiles) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(R.string.maint_add_attachment))
+            }
+            if (takePhoto != null) {
+                TextButton(onClick = takePhoto.launch) {
+                    Icon(Icons.Filled.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.photo_take))
+                }
+            }
+        }
+        if (takePhoto?.isPermissionDenied == true) CameraDeniedNote()
+    }
+}
+
+/** Why "Take photo" opened nothing, and where to change it once Android no longer asks. */
+@Composable
+private fun CameraDeniedNote() {
+    val context = LocalContext.current
+    Column {
+        Text(
+            stringResource(R.string.photo_camera_denied),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(
+            onClick = {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(intent) }
+            },
+        ) {
+            Text(stringResource(R.string.local_network_open_settings))
         }
     }
 }

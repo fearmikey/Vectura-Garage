@@ -198,6 +198,7 @@ private fun specGroupTitle(group: String): String =
  * The Specs editor. It shows the Specs tab's groups in the tab's order, each with its standard fields and custom
  * rows, which can be reordered, moved between groups and put in groups and subgroups of the user's own (issue #168).
  * Every group starts closed and opens with a tap on its header (issue #176); which ones are open isn't stored.
+ * What was typed survives a rotation and Android closing the app in the background ([vehicleSpecsSaver], [specRowsSaver]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -210,12 +211,14 @@ internal fun EditSpecsSheet(
     onSave: (VehicleSpecs) -> Unit,
 ) {
     val translations = rememberPresetTranslations()
-    val openedFields = remember {
-        initial.copy(displacementL = SpecUnits.displacementForInput(initial.displacementL, isMotorcycle).ifEmpty { null })
+    // Saved with the edits: when Android restores the editor, [initial] can still be empty because the specs aren't loaded yet.
+    val opened = rememberSaveable(saver = vehicleSpecsSaver) { initial }
+    val openedFields = remember(opened, isMotorcycle) {
+        opened.copy(displacementL = SpecUnits.displacementForInput(opened.displacementL, isMotorcycle).ifEmpty { null })
     }
-    val openedRows = remember { SpecRows.open(initial.customSpecs, SpecPresets.groupByLabel(translations)) }
-    var fields by remember { mutableStateOf(openedFields) }
-    var rows by remember { mutableStateOf(openedRows) }
+    val openedRows = remember(opened, translations) { SpecRows.open(opened.customSpecs, SpecPresets.groupByLabel(translations)) }
+    var fields by rememberSaveable(stateSaver = vehicleSpecsSaver) { mutableStateOf(openedFields) }
+    var rows by rememberSaveable(stateSaver = specRowsSaver) { mutableStateOf(openedRows) }
     var dialog by remember { mutableStateOf<EditorDialog?>(null) }
     var scrollToKey by remember { mutableStateOf<String?>(null) }
     var showSuggestions by rememberSaveable { mutableStateOf(SpecPresets.expandedByDefault(isMotorcycle, isElectric)) }
@@ -242,7 +245,7 @@ internal fun EditSpecsSheet(
             onSave(
                 fields.copy(
                     displacementL = fields.displacementL?.let { SpecUnits.displacementFromInput(it, isMotorcycle) },
-                    customSpecs = SpecRows.save(rows, openedRows, initial.customSpecs),
+                    customSpecs = SpecRows.save(rows, openedRows, opened.customSpecs),
                 ),
             )
         },

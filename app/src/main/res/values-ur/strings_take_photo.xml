@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taking a photo with the phone's camera app (discussion #191) -->
+<resources>
+    <string name="photo_take">تصویر لیں</string>
+    <string name="photo_camera_denied">کیمرے کی رسائی بند ہے، اس لیے کیمرا نہیں کھل سکتا۔ آپ اب بھی اپنے پاس موجود تصویر یا PDF منسلک کر سکتے ہیں۔</string>
+    <string name="photo_camera_failed">کیمرا ایپ نہیں کھل سکی۔</string>
+</resources>

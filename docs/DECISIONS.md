@@ -648,3 +648,23 @@ Replacement. A custom rule about tire pressure under another name (the presets h
 keeps its stored text, so saving in other units never rounds it.
 
 Not included: a reading per wheel, charts, low-pressure alerts, TPMS or OBD, and writing readings back to the Parts tab.
+
+## D25. Receipts on fill-ups (discussion #191)
+
+**What.** Photos and PDFs on a fill-up, with the list format, editor and chips of service records. The fuel form also has "Take photo".
+
+**Contract** (the same text is in Vectura Garage Server's docs/SYNC-DESIGN.md, "Receipts on fill-ups"). MIGRATION_53_54 adds
+`fuel_records.attachments` and `fuel_records.lubeLoggerFileLocations` (`TEXT NOT NULL DEFAULT '[]'`), with the meaning they have in
+`maintenance_records`. Ordinary synced fields, as in D22, with the same cursor reset; the files travel like every other attachment.
+
+**LubeLogger.** Files go both ways with the gas record's `files`, by the rules of service records: nothing is deleted or overwritten on
+either side, and a receipt removed in the app isn't downloaded again. Receipts are left out of the sync fingerprint.
+
+**Camera.** The phone's own camera app takes the photo (ACTION_IMAGE_CAPTURE), so there is no camera screen to maintain. Android refuses that intent to
+an app that declares CAMERA, as this one does for scanning, without holding it, so the permission is asked for on the first use. Without a camera
+app the button isn't shown. The photo waits in `cache/captured` until the form is saved or closed.
+
+**Form state.** Coming back from the camera can recreate the screen (landscape, low memory). The fuel form therefore keeps everything typed
+in `rememberSaveable`, and `VehicleDetailScreen` composes its tabs from one place for both orientations.
+
+Not included: charging sessions, reading amounts from a photo, and fuel receipts in the Service history report.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taking a photo with the phone's camera app (discussion #191) -->
+<resources>
+    <string name="photo_take">Zrób zdjęcie</string>
+    <string name="photo_camera_denied">Dostęp do aparatu jest wyłączony, więc nie można go otworzyć. Nadal możesz załączyć zdjęcie lub PDF, które już masz.</string>
+    <string name="photo_camera_failed">Nie udało się otworzyć aplikacji aparatu.</string>
+</resources>
