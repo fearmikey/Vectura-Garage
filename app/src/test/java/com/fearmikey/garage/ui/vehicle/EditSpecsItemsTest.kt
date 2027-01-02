@@ -29,7 +29,7 @@ class EditSpecsItemsTest {
         val items = editorItems(rows, emptySet())
         assertTrue(items.all { it is EditorItem.GroupHeader })
         assertEquals(allGroups, items.groups())
-        assertTrue(SpecLayout.MANUFACTURING in items.groups() && panel in items.groups())
+        assertTrue("manufacturing" in items.groups() && panel in items.groups())
     }
 
     @Test
@@ -49,15 +49,15 @@ class EditSpecsItemsTest {
         val items = editorItems(rows, allGroups.toSet())
         assertEquals(rows.map { it.id }, items.filterIsInstance<EditorItem.Spec>().map { it.row.id })
         assertEquals(items.size, items.map { it.key }.toSet().size)
-        // Manufacturing has standard fields only.
-        assertTrue(items.none { it is EditorItem.AddSpec && it.group == SpecLayout.MANUFACTURING })
+        // Every group takes specs of the user's own, Manufacturing included (issue #198).
+        assertEquals(allGroups, items.filterIsInstance<EditorItem.AddSpec>().filter { it.subgroup == null }.map { it.group })
     }
 
     @Test
     fun filledSpecCount_countsFieldsAndSpecsWithAValue() {
         val fields = VehicleSpecs(vehicleId = 1, engineHp = "2", fuelType = "Electric", transmissionStyle = " ", plantCity = "Shenzhen")
         assertEquals(4, filledSpecCount("engine", fields, rows)) // hp, fuel type, Power, Gear 1
-        assertEquals(1, filledSpecCount(SpecLayout.MANUFACTURING, fields, rows))
+        assertEquals(1, filledSpecCount("manufacturing", fields, rows))
         assertEquals(1, filledSpecCount(panel, fields, rows))
         assertEquals(0, filledSpecCount(CustomSpecGroup.OTHER, fields, rows))
     }

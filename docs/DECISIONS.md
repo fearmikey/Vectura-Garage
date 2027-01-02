@@ -536,12 +536,12 @@ time; renumber at merge if taken.
 **Contract** (the same text is in Vectura Garage Server's docs/SYNC-DESIGN.md, "Spec groups"). Everything stays in the
 `customSpecs` JSON, a list of `{"label", "value", "group"?, "subgroup"?}`: no Room schema change.
 
-* `group` is a fixed, untranslated key (`engine`, `wheels`, `battery`, `electrical`, `weights`, `body`, `other`) or
+* `group` is a fixed, untranslated key (`engine`, `wheels`, `battery`, `electrical`, `weights`, `body`, `manufacturing`, `other`) or
   `custom:<name>` for a group the user made, so a group named "engine" is `custom:engine` and never the fixed one. Missing or
   unknown: the group of the preset with that label, else "Other specs". An unknown key is kept, not rewritten.
 * `subgroup` is the user's text, left out when empty. The same label may appear in several subgroups.
-* The list order is the row order. Fixed groups come in the order above (Manufacturing, which has standard fields only, after
-  Body), then user-made groups by first appearance, then Other. In a group, rows without a subgroup come first, then subgroups
+* The list order is the row order. Fixed groups come in the order above, then user-made groups by first
+  appearance, then Other. In a group, rows without a subgroup come first, then subgroups
   by first appearance.
 
 **A group exists only through its rows.** An empty group isn't stored, so "Add group" starts it with an empty spec, and the
@@ -562,6 +562,9 @@ groups on the read-only Specs tab too.
 **Older versions** don't fail on the new values and show such rows under Other. An older app (up to 1.8.0) keeps `group` but drops
 `subgroup` from all of a vehicle's rows when its specs are saved there. An older server (up to 1.4.2) keeps both on the rows it
 doesn't touch and drops `subgroup` from a row whose value is changed there.
+
+**Manufacturing takes custom specs too (#198).** It first had standard fields only, which made it the one group without "Add spec". Its key
+`manufacturing` is newer than the others: app 1.9.0 and server 1.7.0 and older show its custom specs under Other and keep the key.
 
 **In the Service history report** a "Specifications" switch prints the Specs tab as it is (`SpecSheet`, the same groups and order), on by
 default like the other vehicle data sections and disabled without specs. `SpecReportRow` measures each line once for both the page

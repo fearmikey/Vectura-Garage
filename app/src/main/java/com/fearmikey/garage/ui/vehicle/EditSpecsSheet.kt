@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -115,7 +114,7 @@ private val editableSpecFields: Map<String, List<EditableSpecField>> = mapOf(
         EditableSpecField(R.string.specs_doors, { it.doors }, { s, v -> s.copy(doors = v) }, KeyboardType.Number),
         EditableSpecField(R.string.specs_series, { it.series }, { s, v -> s.copy(series = v) }),
     ),
-    SpecLayout.MANUFACTURING to listOf(
+    CustomSpecGroup.MANUFACTURING to listOf(
         EditableSpecField(R.string.specs_manufacturer, { it.manufacturer }, { s, v -> s.copy(manufacturer = v) }),
         EditableSpecField(R.string.specs_plant_city, { it.plantCity }, { s, v -> s.copy(plantCity = v) }),
         EditableSpecField(R.string.specs_plant_state, { it.plantState }, { s, v -> s.copy(plantState = v) }),
@@ -162,7 +161,6 @@ internal fun editorItems(rows: List<SpecRow>, openGroups: Set<String>): List<Edi
             add(EditorItem.GroupHeader(group))
             if (group !in openGroups) return@buildList
             editableSpecFields[group].orEmpty().forEach { add(EditorItem.Field(it)) }
-            if (group == SpecLayout.MANUFACTURING) return@buildList
             blocks.filter { it.subgroup == null }.flatMap { it.rows }.forEach { add(EditorItem.Spec(it)) }
             add(EditorItem.AddSpec(group, null))
             for (block in blocks) {
@@ -413,17 +411,12 @@ private fun GroupHeader(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (group != SpecLayout.MANUFACTURING) {
-            OverflowMenu(title) { close ->
-                MenuItem(R.string.spec_subgroup_add) { close(); onDialog(EditorDialog.AddSubgroup(group)) }
-                if (CustomSpecGroup.customName(group) != null) {
-                    MenuItem(R.string.spec_group_rename) { close(); onDialog(EditorDialog.RenameGroup(group)) }
-                    MenuItem(R.string.spec_group_delete) { close(); onDialog(EditorDialog.DeleteGroup(group)) }
-                }
+        OverflowMenu(title) { close ->
+            MenuItem(R.string.spec_subgroup_add) { close(); onDialog(EditorDialog.AddSubgroup(group)) }
+            if (CustomSpecGroup.customName(group) != null) {
+                MenuItem(R.string.spec_group_rename) { close(); onDialog(EditorDialog.RenameGroup(group)) }
+                MenuItem(R.string.spec_group_delete) { close(); onDialog(EditorDialog.DeleteGroup(group)) }
             }
-        } else {
-            // Keeps the arrows of all groups in one column.
-            Spacer(modifier = Modifier.size(48.dp))
         }
     }
 }
@@ -697,7 +690,7 @@ private fun MoveDialog(
     onNewGroup: () -> Unit,
     onMove: (group: String, subgroup: String?) -> Unit,
 ) {
-    val targets = (SpecLayout.groupOrder(rows.map { it.group }) - SpecLayout.MANUFACTURING)
+    val targets = SpecLayout.groupOrder(rows.map { it.group })
         .flatMap { group -> listOf<Pair<String, String?>>(group to null) + SpecRows.subgroupNames(rows, group).map { group to it } }
     AlertDialog(
         onDismissRequest = onDismiss,

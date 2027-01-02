@@ -14,15 +14,12 @@ data class SpecBlock<T>(val subgroup: String?, val rows: List<T>)
  */
 object SpecLayout {
 
-    /** Section of the standard manufacturing fields. Not a [CustomSpecGroup]: no custom row can be in it. */
-    const val MANUFACTURING = "manufacturing"
-
     /**
      * Every group in display order: the fixed ones, then the user's own among [present] in the order they
      * first appear, then "Other specs".
      */
     fun groupOrder(present: List<String>): List<String> =
-        CustomSpecGroup.all - CustomSpecGroup.OTHER + MANUFACTURING +
+        CustomSpecGroup.all - CustomSpecGroup.OTHER +
             present.filter { CustomSpecGroup.customName(it) != null }.distinct() + CustomSpecGroup.OTHER
 
     /** [rows] by group and subgroup, in display order; rows keep their list order. Empty groups are left out. */
