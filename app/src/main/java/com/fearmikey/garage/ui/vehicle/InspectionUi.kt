@@ -56,6 +56,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fearmikey.garage.ui.components.EditOnly
+import com.fearmikey.garage.ui.components.editOnTap
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.inspection.InspectionDraft
 import com.fearmikey.garage.data.inspection.InspectionInterval
@@ -138,23 +140,27 @@ internal fun InspectionRecordsSection(
                     modifier = Modifier.weight(1f),
                 )
                 // Attach to the current record, or back-fill one for the saved inspection date.
-                TextButton(onClick = { if (current != null) onOpenRecord(current) else onInspectionDone(InspectionSheetRequest(pastOnly = true)) }) {
-                    Icon(Icons.Default.AttachFile, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.insp_attach_certificate))
+                EditOnly {
+                    TextButton(onClick = { if (current != null) onOpenRecord(current) else onInspectionDone(InspectionSheetRequest(pastOnly = true)) }) {
+                        Icon(Icons.Default.AttachFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(stringResource(R.string.insp_attach_certificate))
+                    }
                 }
             }
         }
     }
 
     Spacer(modifier = Modifier.height(12.dp))
-    FilledTonalButton(
-        onClick = { onInspectionDone(InspectionSheetRequest(pastOnly = false)) },
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Icon(Icons.AutoMirrored.Filled.FactCheck, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(stringResource(R.string.insp_done_button))
+    EditOnly {
+        FilledTonalButton(
+            onClick = { onInspectionDone(InspectionSheetRequest(pastOnly = false)) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.FactCheck, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.insp_done_button))
+        }
     }
 
     Spacer(modifier = Modifier.height(12.dp))
@@ -166,10 +172,12 @@ internal fun InspectionRecordsSection(
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = { onInspectionDone(InspectionSheetRequest(pastOnly = true)) }) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(R.string.insp_add_past))
+        EditOnly {
+            TextButton(onClick = { onInspectionDone(InspectionSheetRequest(pastOnly = true)) }) {
+                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(R.string.insp_add_past))
+            }
         }
     }
     if (history.isEmpty()) {
@@ -186,7 +194,7 @@ internal fun InspectionRecordsSection(
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onOpenRecord(item) },
+                        .clickable(onClick = editOnTap { onOpenRecord(item) }),
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                         Text(

@@ -18,6 +18,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.text.format.DateFormat
 import android.util.Log
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.fearmikey.garage.R
@@ -110,6 +111,11 @@ class TripTrackingService : Service() {
         fun consumeLastSavedTrip() {
             _lastSavedTrip.value = null
         }
+
+        /** False when the trip that stopped last couldn't be saved, e.g. its household became view-only meanwhile. */
+        @Volatile
+        var lastTripSaved = true
+            private set
         
         const val ACTION_START = "ACTION_START"
         const val ACTION_PAUSE = "ACTION_PAUSE"
@@ -609,7 +615,15 @@ class TripTrackingService : Service() {
         endTime: Long,
         meters: Double,
     ) {
-        tripRecovery.saveRecordedTrip(tripVehicleId, startTime, endTime, meters)?.let { _lastSavedTrip.value = it }
+        val saved = tripRecovery.saveRecordedTrip(tripVehicleId, startTime, endTime, meters)
+        lastTripSaved = saved != null
+        if (saved != null) {
+            _lastSavedTrip.value = saved
+        } else {
+            withContext(Dispatchers.Main) {
+                Toast.makeText(this@TripTrackingService, R.string.trip_stop_not_saved, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     /** Wakes the Trip widget; distance-only changes ([widgetForce] false) are throttled there. */

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">Garages</string>
+    <string name="garages_summary">Household garages you are in on the server. Turn one on to see its vehicles on this phone.</string>
+    <string name="garages_empty">You aren\'t in a household garage on this server yet.</string>
+    <string name="garages_role_editor">Can edit</string>
+    <string name="garages_role_owner">Owner</string>
+    <string name="garages_view_only_role">View only</string>
+    <string name="garages_currency">Amounts are in %1$s and aren\'t converted.</string>
+    <string name="garages_off_title">Take %1$s off this phone?</string>
+    <string name="garages_off_body">Its vehicles leave this phone. Nothing is deleted on the server, and you can turn it on again.</string>
+    <string name="garages_off_unsent">Changes not synced yet that will be lost: %1$d</string>
+    <string name="garages_off_confirm">Take off</string>
+    <string name="garages_backup_note">Household vehicles aren\'t in this phone\'s backups or LubeLogger sync. The server keeps them.</string>
+    <string name="garages_filter_all">All</string>
+    <string name="garages_filter_own">My garage</string>
+    <string name="garages_view_only">%1$s · view only</string>
+    <string name="garages_view_only_tap">You can only view this vehicle.</string>
+    <string name="garages_removed_title">Household no longer on this phone</string>
+    <string name="garages_removed_body">The vehicles of these households were removed from this phone because it can\'t sync them any more: %1$s. Nothing was deleted on the server.</string>
+    <string name="trip_stop_not_saved">The trip couldn\'t be saved</string>
+</resources>

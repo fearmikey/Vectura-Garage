@@ -40,6 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.entity.VehicleSpecs
 import com.fearmikey.garage.ui.components.EmptyState
@@ -105,7 +106,7 @@ private fun VehicleSpecsContent(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             FloatingActionButton(onClick = onEditClicked) {
                 Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.specs_edit))
             }

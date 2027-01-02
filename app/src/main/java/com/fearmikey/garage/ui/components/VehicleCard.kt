@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.TwoWheeler
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocalGasStation
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Speed
@@ -33,8 +34,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -88,6 +91,8 @@ fun VehicleCard(
     onFuelGraphClick: (() -> Unit)? = null,
     onUpdateMileage: (() -> Unit)? = null,
     onOpenFuel: (() -> Unit)? = null,
+    /** The household the vehicle belongs to, null for this phone's own garage. */
+    garageName: String? = null,
 ) {
     val effectiveImageFiles: List<Pair<File, Float>> = remember(imageFile, imageFiles, vehicle) {
         if (imageFiles.isNotEmpty()) imageFiles
@@ -203,6 +208,23 @@ fun VehicleCard(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        if (garageName != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Home,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = garageName,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -308,7 +330,8 @@ private fun StatChip(
             color = containerColor,
             contentColor = contentColor,
             shape = MaterialTheme.shapes.extraSmall,
-            modifier = modifier,
+            // The height of a chip that can be tapped, so both kinds line up in one row.
+            modifier = modifier.minimumInteractiveComponentSize(),
         ) {
             StatChipContent(text = text, icon = icon, contentColor = contentColor)
         }

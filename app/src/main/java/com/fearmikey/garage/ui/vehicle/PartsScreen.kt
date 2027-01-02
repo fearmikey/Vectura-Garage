@@ -43,6 +43,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fearmikey.garage.ui.components.EditIconButton
+import com.fearmikey.garage.ui.components.editOnTap
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.entity.SupplyRecord
 import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
@@ -206,7 +209,7 @@ private fun PartsContent(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             FloatingActionButton(onClick = { editingSupply = SupplyRecord(vehicleId = 0, description = "") }) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.supplies_cd_add))
             }
@@ -223,7 +226,7 @@ private fun PartsContent(
         ) {
             item(key = "reference_header") {
                 SectionHeader(title = stringResource(R.string.parts_reference_title)) {
-                    IconButton(onClick = onEditClicked) {
+                    EditIconButton(onClick = onEditClicked) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.parts_edit_title))
                     }
                 }
@@ -231,7 +234,7 @@ private fun PartsContent(
 
             if (groups.isEmpty()) {
                 item(key = "reference_empty") {
-                    Card(modifier = Modifier.fillMaxWidth(), onClick = onEditClicked) {
+                    Card(modifier = Modifier.fillMaxWidth(), onClick = editOnTap(onEditClicked)) {
                         Text(
                             text = stringResource(R.string.parts_empty_message),
                             style = MaterialTheme.typography.bodyMedium,
@@ -280,7 +283,7 @@ private fun PartsContent(
                     SupplyCard(
                         supply = supply,
                         currencySymbol = currencySymbol,
-                        onClick = { editingSupply = supply },
+                        onClick = editOnTap { editingSupply = supply },
                     )
                 }
             }
@@ -450,7 +453,7 @@ private fun PartsGroupCard(
                         textAlign = TextAlign.End,
                     )
                     if (row.supplyDescription != null) {
-                        IconButton(onClick = { onAddAsSupply(row) }) {
+                        EditIconButton(onClick = { onAddAsSupply(row) }) {
                             Icon(
                                 Icons.Outlined.AddShoppingCart,
                                 contentDescription = "$addAsSupplyLabel: ${row.label}",

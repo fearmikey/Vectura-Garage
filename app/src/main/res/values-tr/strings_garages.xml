@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Household garages on Vectura Garage Server next to the phone's own -->
+    <string name="garages_title">Garajlar</string>
+    <string name="garages_summary">Sunucuda üyesi olduğunuz ortak garajlar. Araçlarını bu telefonda görmek için birini açın.</string>
+    <string name="garages_empty">Bu sunucuda henüz ortak bir garajda değilsiniz.</string>
+    <string name="garages_role_editor">Düzenleyebilir</string>
+    <string name="garages_role_owner">Sahip</string>
+    <string name="garages_view_only_role">Yalnızca görüntüleme</string>
+    <string name="garages_currency">Tutarlar %1$s cinsindendir ve dönüştürülmez.</string>
+    <string name="garages_off_title">%1$s bu telefondan kaldırılsın mı?</string>
+    <string name="garages_off_body">Araçları bu telefondan kaldırılır. Sunucuda hiçbir şey silinmez ve garajı yeniden açabilirsiniz.</string>
+    <string name="garages_off_unsent">Eşitlenmemiş ve kaybolacak değişiklikler: %1$d</string>
+    <string name="garages_off_confirm">Kaldır</string>
+    <string name="garages_backup_note">Ortak garaj araçları bu telefonun yedeklerinde ve LubeLogger eşitlemesinde yer almaz. Onları sunucu saklar.</string>
+    <string name="garages_filter_all">Tümü</string>
+    <string name="garages_filter_own">Garajım</string>
+    <string name="garages_view_only">%1$s · yalnızca görüntüleme</string>
+    <string name="garages_view_only_tap">Bu aracı yalnızca görüntüleyebilirsiniz.</string>
+    <string name="garages_removed_title">Ortak garaj artık bu telefonda değil</string>
+    <string name="garages_removed_body">Bu ortak garajların araçları, telefon artık onları eşitleyemediği için kaldırıldı: %1$s. Sunucuda hiçbir şey silinmedi.</string>
+    <string name="trip_stop_not_saved">Yolculuk kaydedilemedi</string>
+</resources>

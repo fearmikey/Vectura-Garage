@@ -52,7 +52,7 @@ class AutoTripCoordinator @Inject constructor(
     suspend fun handle(event: AutoTripEvent) = mutex.withLock { process(event) }
 
     private suspend fun process(event: AutoTripEvent) {
-        val vehicles = vehicleRepository.getAllVehicles().first()
+        val vehicles = vehicleRepository.getEditableVehicles().first()
         val devices = store.devicesNow()
         val idByUuid = vehicles.filter { it.uuid.isNotBlank() }.associate { it.uuid to it.id }
         val context = AutoTripContext(

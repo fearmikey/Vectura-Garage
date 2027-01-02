@@ -76,6 +76,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.res.stringResource
 import com.fearmikey.garage.R
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -87,6 +88,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import androidx.compose.material.icons.filled.CarRepair
+import com.fearmikey.garage.ui.components.EditIconButton
+import com.fearmikey.garage.ui.components.LocalViewOnly
 import com.fearmikey.garage.ui.cost.CostOfOwnershipScreen
 import com.fearmikey.garage.ui.fuel.FuelScreen
 import com.fearmikey.garage.ui.knowledge.VehicleKnowledgeScreen
@@ -120,6 +123,8 @@ fun VehicleDetailScreen(
     val tabAlerts by viewModel.tabAlerts.collectAsStateWithLifecycle()
     val tabOrder by viewModel.tabOrder.collectAsStateWithLifecycle()
     val isPureEv by viewModel.isPureEv.collectAsStateWithLifecycle()
+    val household by viewModel.household.collectAsStateWithLifecycle()
+    val viewOnly = household?.canEdit == false
     var selectedTab by rememberSaveable { mutableStateOf(VehicleTab.fromOrdinal(viewModel.startTab)) }
     var showCustomizeTabs by rememberSaveable { mutableStateOf(false) }
     val headerState = remember { CollapsingHeaderState() }
@@ -270,6 +275,19 @@ fun VehicleDetailScreen(
 
     val vehicleTabsAndContent = @Composable {
         Column(modifier = Modifier.fillMaxSize()) {
+            household?.let { g ->
+                Text(
+                    text = if (viewOnly) stringResource(R.string.garages_view_only, g.name) else g.name,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                )
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -329,7 +347,7 @@ fun VehicleDetailScreen(
                         )
                     }
                 }
-                IconButton(onClick = { showCustomizeTabs = true }) {
+                EditIconButton(onClick = { showCustomizeTabs = true }) {
                     Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.customize_tabs))
                 }
             }
@@ -381,13 +399,13 @@ fun VehicleDetailScreen(
                 },
                 actions = {
                     vehicle?.let {
-                        IconButton(onClick = { onOpenObd(it.id) }) {
+                        EditIconButton(onClick = { onOpenObd(it.id) }) {
                             Icon(Icons.Filled.CarRepair, contentDescription = stringResource(R.string.vehicle_cd_obd))
                         }
                         IconButton(onClick = { onExportMaintenance(it.id) }) {
                             Icon(Icons.Filled.PictureAsPdf, contentDescription = stringResource(R.string.vehicle_cd_export))
                         }
-                        IconButton(onClick = { onEditVehicle(it.id) }) {
+                        EditIconButton(onClick = { onEditVehicle(it.id) }) {
                             Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.vehicle_edit_title))
                         }
                     }
@@ -405,13 +423,15 @@ fun VehicleDetailScreen(
     }
     }
 
-    if (vehicleColorScheme != null) {
-        MaterialTheme(
-            colorScheme = vehicleColorScheme,
-            content = content,
-        )
-    } else {
-        content()
+    CompositionLocalProvider(LocalViewOnly provides viewOnly) {
+        if (vehicleColorScheme != null) {
+            MaterialTheme(
+                colorScheme = vehicleColorScheme,
+                content = content,
+            )
+        } else {
+            content()
+        }
     }
 }
 

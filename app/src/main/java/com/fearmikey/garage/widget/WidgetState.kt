@@ -52,7 +52,7 @@ class SwitchVehicleAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val kind = parameters[WidgetKind.PARAM]?.let { runCatching { WidgetKind.valueOf(it) }.getOrNull() } ?: return
         val entryPoint = EntryPointAccessors.fromApplication<GarageWidgetEntryPoint>(context.applicationContext)
-        val ids = entryPoint.vehicleRepository().getAllVehicles().first().map { it.id }
+        val ids = entryPoint.vehicleRepository().let { if (kind.allowAllVehicles) it.getAllVehicles() else it.getEditableVehicles() }.first().map { it.id }
         val defaultId = entryPoint.preferencesRepository().defaultVehicleId.first()
 
         updateAppWidgetState(context, glanceId) { prefs ->

@@ -46,11 +46,12 @@ class TripStartActivity : ComponentActivity() {
         val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
         lifecycleScope.launch {
             val entryPoint = EntryPointAccessors.fromApplication<GarageWidgetEntryPoint>(applicationContext)
-            val ids = entryPoint.vehicleRepository().getAllVehicles().first().map { it.id }
+            // Never a vehicle of a household this person may only view: not as the default and not as the latest trip's.
+            val ids = entryPoint.vehicleRepository().getEditableVehicles().first().map { it.id }
             val vehicleId = TripLaunch.vehicleFor(requested, ids) ?: if (locked) {
                 TripLaunch.vehicleWithoutAsking(
                     defaultVehicle = entryPoint.preferencesRepository().defaultVehicleId.first(),
-                    latestTripVehicle = entryPoint.tripRepository().getLatestTrip()?.vehicleId,
+                    latestTripVehicle = entryPoint.tripRepository().getLatestTrip(ids)?.vehicleId,
                     vehicleIds = ids,
                 )
             } else {

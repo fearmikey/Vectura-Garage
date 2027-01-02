@@ -2,6 +2,7 @@
 
 package com.fearmikey.garage.ui.cost
 
+import com.fearmikey.garage.ui.components.LocalViewOnly
 import com.fearmikey.garage.ui.util.formatMoney
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -125,14 +126,16 @@ fun CostOfOwnershipScreen(
             onIncludePurchaseToggled = viewModel::toggleIncludePurchase,
             onExpenseClick = { expenseSheet = it.id },
         )
-        ExtendedFloatingActionButton(
-            onClick = { expenseSheet = NEW_EXPENSE },
-            icon = { Icon(Icons.Default.Add, contentDescription = null) },
-            text = { Text(stringResource(R.string.expense_add_button)) },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp),
-        )
+        if (!LocalViewOnly.current) {
+            ExtendedFloatingActionButton(
+                onClick = { expenseSheet = NEW_EXPENSE },
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.expense_add_button)) },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp),
+            )
+        }
     }
 
     val sheetFor = expenseSheet
@@ -614,7 +617,7 @@ private fun CategoryCostCard(
                             entry = entry,
                             unitSystem = unitSystem,
                             currencySymbol = currencySymbol,
-                            onClick = if (entry.expenseType != null) ({ onExpenseClick(entry) }) else null,
+                            onClick = if (entry.expenseType != null && !LocalViewOnly.current) ({ onExpenseClick(entry) }) else null,
                         )
                     }
                 }

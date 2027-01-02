@@ -1,5 +1,6 @@
 package com.fearmikey.garage.ui.recall
 
+import com.fearmikey.garage.ui.components.editOnTap
 import com.fearmikey.garage.ui.util.formatNhtsaDate
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -334,7 +335,7 @@ private fun RecallCard(
                     }
 
                     AssistChip(
-                        onClick = { expanded = true },
+                        onClick = editOnTap { expanded = true },
                         label = {
                             Text(
                                 text = labelText,

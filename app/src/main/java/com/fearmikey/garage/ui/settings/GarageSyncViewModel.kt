@@ -6,9 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fearmikey.garage.R
 import com.fearmikey.garage.data.local.CloudBackupPreferencesManager
+import com.fearmikey.garage.data.local.dao.SyncGarageDao
+import com.fearmikey.garage.data.local.entity.SyncGarage
 import com.fearmikey.garage.data.localnet.LocalNetworkAccess
 import com.fearmikey.garage.data.repository.BackupRepository
 import com.fearmikey.garage.data.repository.BackupResult
+import com.fearmikey.garage.data.repository.PreferencesRepository
 import com.fearmikey.garage.data.sync.ConflictEntry
 import com.fearmikey.garage.data.sync.ConnectLink
 import com.fearmikey.garage.data.sync.ConnectLinkInbox
@@ -50,7 +53,12 @@ data class GarageSyncUiState(
     val scannedFillsWebDav: Boolean = false,
     /** Scan to connect saved the settings and the connection test passed: offer to turn sync on. */
     val connectedAfterScan: Boolean = false,
+    /** A household the user switched off, waiting for the confirmation. */
+    val turningOff: HouseholdOff? = null,
 )
+
+/** Switching household [garage] off takes it off the phone, with [unsent] changes that never reached the server. */
+data class HouseholdOff(val garage: SyncGarage, val unsent: Int)
 
 @HiltViewModel
 class GarageSyncViewModel @Inject constructor(
@@ -59,10 +67,18 @@ class GarageSyncViewModel @Inject constructor(
     private val repository: GarageSyncRepository,
     private val backupRepository: BackupRepository,
     private val cloudPreferences: CloudBackupPreferencesManager,
+    syncGarageDao: SyncGarageDao,
+    preferencesRepository: PreferencesRepository,
 ) : ViewModel() {
 
     val settings: StateFlow<GarageSyncSettings?> = preferences.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val running: StateFlow<Boolean> = repository.running
+
+    /** Household garages this account is in (Vectura-Garage-Server#105). */
+    val households: StateFlow<List<SyncGarage>> = syncGarageDao.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The app's currency, to point out a household that uses another one. */
+    val currency: StateFlow<String> = preferencesRepository.currencyCode.stateIn(viewModelScope, SharingStarted.Eagerly, "")
 
     private val _ui = MutableStateFlow(GarageSyncUiState())
     val ui: StateFlow<GarageSyncUiState> = _ui.asStateFlow()
@@ -75,6 +91,30 @@ class GarageSyncViewModel @Inject constructor(
         // A tapped vecturagarage://connect link: shown in the same confirmation sheet as a scan.
         viewModelScope.launch {
             ConnectLinkInbox.pending.filterNotNull().collect { ConnectLinkInbox.take()?.let(::onScanResult) }
+        }
+    }
+
+    /** A household's switch. Off asks first, since its vehicles leave the phone. */
+    fun setHousehold(garage: SyncGarage, on: Boolean) {
+        viewModelScope.launch {
+            if (on) {
+                repository.setHouseholdEnabled(garage.id, true)
+                syncNow()
+            } else {
+                val unsent = withContext(Dispatchers.IO) { repository.pendingChanges(garage.id) }
+                _ui.update { it.copy(turningOff = HouseholdOff(garage, unsent)) }
+            }
+        }
+    }
+
+    fun dismissTurnOff() = _ui.update { it.copy(turningOff = null) }
+
+    fun confirmTurnOff() {
+        val off = _ui.value.turningOff ?: return
+        dismissTurnOff()
+        viewModelScope.launch {
+            repository.setHouseholdEnabled(off.garage.id, false)
+            refreshPending()
         }
     }
 

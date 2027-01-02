@@ -23,9 +23,9 @@ interface TripDao {
     @Query("SELECT * FROM trip_records WHERE vehicleId = :vehicleId ORDER BY startDate DESC LIMIT 1")
     suspend fun getLatestTripForVehicle(vehicleId: Long): TripRecord?
 
-    /** The most recent trip (by start) of any vehicle. */
-    @Query("SELECT * FROM trip_records ORDER BY startDate DESC LIMIT 1")
-    suspend fun getLatestTrip(): TripRecord?
+    /** The most recent trip (by start) of any of [vehicleIds]. */
+    @Query("SELECT * FROM trip_records WHERE vehicleId IN (:vehicleIds) ORDER BY startDate DESC LIMIT 1")
+    suspend fun getLatestTrip(vehicleIds: List<Long>): TripRecord?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTrip(trip: TripRecord): Long

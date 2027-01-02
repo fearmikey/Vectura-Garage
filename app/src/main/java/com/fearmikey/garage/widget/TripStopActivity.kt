@@ -31,7 +31,8 @@ class TripStopActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
-            val saved = if (TripTrackingService.tripState.value is TripTrackingService.TripState.Active) {
+            val wasRecording = TripTrackingService.tripState.value is TripTrackingService.TripState.Active
+            val saved = if (wasRecording) {
                 startService(
                     Intent(this@TripStopActivity, TripTrackingService::class.java)
                         .setAction(TripTrackingService.ACTION_STOP),
@@ -45,7 +46,9 @@ class TripStopActivity : ComponentActivity() {
                     .tripRecoveryManager().recoverOrphanedTrip() != null
             }
             val message = if (saved) R.string.trip_stop_saved else R.string.trip_stop_not_recording
-            if (saved || (TripTrackingService.tripState.value is TripTrackingService.TripState.Stopped)) {
+            // When the trip couldn't be saved, the service has said so itself.
+            val failed = wasRecording && !TripTrackingService.lastTripSaved
+            if (!failed && (saved || (TripTrackingService.tripState.value is TripTrackingService.TripState.Stopped))) {
                 Toast.makeText(this@TripStopActivity, message, Toast.LENGTH_SHORT).show()
             }
             finish()

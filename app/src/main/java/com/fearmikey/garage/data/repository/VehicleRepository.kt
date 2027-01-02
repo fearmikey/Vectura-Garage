@@ -2,11 +2,13 @@ package com.fearmikey.garage.data.repository
 
 import androidx.annotation.StringRes
 import com.fearmikey.garage.R
+import com.fearmikey.garage.data.local.dao.SyncGarageDao
 import com.fearmikey.garage.data.local.dao.VehicleDao
 import com.fearmikey.garage.data.local.dao.VehiclePartsDao
 import com.fearmikey.garage.data.local.dao.VehicleRegistrationDao
 import com.fearmikey.garage.data.local.dao.VehicleSpecsDao
 import com.fearmikey.garage.data.local.entity.Drivetrain
+import com.fearmikey.garage.data.local.entity.SyncGarage
 import com.fearmikey.garage.data.local.entity.Vehicle
 import com.fearmikey.garage.data.local.entity.VehiclePartsInfo
 import com.fearmikey.garage.data.local.entity.VehicleRegistrationInsurance
@@ -16,6 +18,8 @@ import com.fearmikey.garage.data.local.entity.VoltagePoint
 import com.fearmikey.garage.data.remote.VinDecoderApi
 import com.fearmikey.garage.data.remote.dto.VinDecodeResult
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -55,11 +59,19 @@ class VehicleRepository @Inject constructor(
     private val vehiclePartsDao: VehiclePartsDao,
     private val vehicleRegistrationDao: VehicleRegistrationDao,
     private val vinDecoderApi: VinDecoderApi,
+    /** Optional so tests can build the repository without it; null = no households. */
+    private val syncGarageDao: SyncGarageDao? = null,
 ) {
     fun getAllVehicles(): Flow<List<Vehicle>> = vehicleDao.getAllVehicles()
 
     /** Without the vehicles of household garages: LubeLogger sync is only for this phone's own garage. */
     fun getOwnVehicles(): Flow<List<Vehicle>> = vehicleDao.getAllVehicles().map { list -> list.filter { !it.isHousehold } }
+
+    /** The household garages this account is in (Vectura-Garage-Server#105). */
+    fun getHouseholds(): Flow<List<SyncGarage>> = syncGarageDao?.observeAll() ?: flowOf(emptyList())
+
+    /** The vehicles something can be added to, see [editable]. */
+    fun getEditableVehicles(): Flow<List<Vehicle>> = combine(vehicleDao.getAllVehicles(), getHouseholds(), ::editable)
 
     fun getVehicleById(vehicleId: Long): Flow<Vehicle?> = vehicleDao.getVehicleById(vehicleId)
 
@@ -183,6 +195,15 @@ class VehicleRepository @Inject constructor(
     }
 
     companion object {
+        /**
+         * Not the vehicles of a household this person may only view. The phone's own come first: widgets, shortcuts and
+         * the data import start with the first one, and turning a household on must not point them at its vehicles.
+         */
+        fun editable(vehicles: List<Vehicle>, households: List<SyncGarage>): List<Vehicle> {
+            val viewOnly = households.filter { !it.canEdit }.map { it.id }.toSet()
+            return vehicles.filter { it.garageId !in viewOnly }.sortedBy { it.isHousehold }
+        }
+
         private const val CODE_INCOMPLETE_VIN = 6
         private const val CODE_MANUFACTURER_NOT_REGISTERED = 7
         private const val CODE_INVALID_MODEL_YEAR = 11

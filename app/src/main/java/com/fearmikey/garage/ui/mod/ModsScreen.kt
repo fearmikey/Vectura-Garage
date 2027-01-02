@@ -1,5 +1,8 @@
 package com.fearmikey.garage.ui.mod
 
+import com.fearmikey.garage.ui.components.EditIconButton
+import com.fearmikey.garage.ui.components.LocalViewOnly
+import com.fearmikey.garage.ui.components.editOnly
 import com.fearmikey.garage.ui.components.moneyPrefix
 import com.fearmikey.garage.ui.components.moneySuffix
 import com.fearmikey.garage.ui.util.formatMoney
@@ -187,7 +190,7 @@ private fun ModsContent(
 ) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        floatingActionButton = {
+        floatingActionButton = editOnly {
             FloatingActionButton(
                 onClick = onAddModClicked,
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -1113,7 +1116,7 @@ private fun ViewModSheet(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { onEdit(mod) }) {
+                EditIconButton(onClick = { onEdit(mod) }) {
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = stringResource(R.string.mods_edit_title),
@@ -1317,27 +1320,29 @@ private fun ViewModSheet(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedButton(
-                    onClick = { showDeleteConfirmDialog = true },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.weight(1f),
+            if (!LocalViewOnly.current) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.common_delete))
-                }
+                    OutlinedButton(
+                        onClick = { showDeleteConfirmDialog = true },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.common_delete))
+                    }
 
-                Button(
-                    onClick = { onEdit(mod) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.common_edit))
+                    Button(
+                        onClick = { onEdit(mod) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.common_edit))
+                    }
                 }
             }
 

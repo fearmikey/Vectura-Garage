@@ -102,7 +102,9 @@ internal class WidgetDataLoader(private val context: Context) {
 
     suspend fun load(storedVehicleId: Long?, reminderScope: ReminderScope, includeFuel: Boolean): WidgetSnapshot {
         val prefs = entryPoint.preferencesRepository()
-        val vehicles = entryPoint.vehicleRepository().getAllVehicles().first()
+        val vehicles = entryPoint.vehicleRepository()
+            // The widgets that add something leave out vehicles this person may only view.
+            .let { if (reminderScope == ReminderScope.ALL_OR_SELECTED) it.getAllVehicles() else it.getEditableVehicles() }.first()
         val ids = vehicles.map { it.id }
         val unitSystem = prefs.unitSystem.first()
 
