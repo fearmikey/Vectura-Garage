@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tire pressure check and its measured pressures (discussion #188) -->
+<resources>
+    <string name="task_tire_pressure_check">Kontrola tlaku v pneumatikách</string>
+    <string name="tire_pressure_label">Tlak v pneumatikách</string>
+    <string name="tire_pressure_front_label">Přední pneu</string>
+    <string name="tire_pressure_rear_label">Zadní pneu</string>
+    <string name="tire_pressure_target">Cíl: %1$s</string>
+    <string name="tire_pressure_front_value">Vpředu %1$s</string>
+    <string name="tire_pressure_rear_value">Vzadu %1$s</string>
+</resources>

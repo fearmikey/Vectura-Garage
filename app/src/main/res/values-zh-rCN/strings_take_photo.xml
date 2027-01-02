@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taking a photo with the phone's camera app (discussion #191) -->
+<resources>
+    <string name="photo_take">拍照</string>
+    <string name="photo_camera_denied">相机权限已关闭，无法打开相机。您仍可附加已有的照片或 PDF。</string>
+    <string name="photo_camera_failed">无法打开相机应用。</string>
+</resources>

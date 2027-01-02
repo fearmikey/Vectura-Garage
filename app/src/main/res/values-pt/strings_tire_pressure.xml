@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tire pressure check and its measured pressures (discussion #188) -->
+<resources>
+    <string name="task_tire_pressure_check">Verificação da pressão dos pneus</string>
+    <string name="tire_pressure_label">Pressão dos pneus</string>
+    <string name="tire_pressure_front_label">Dianteiros</string>
+    <string name="tire_pressure_rear_label">Traseiros</string>
+    <string name="tire_pressure_target">Alvo: %1$s</string>
+    <string name="tire_pressure_front_value">Dianteiros %1$s</string>
+    <string name="tire_pressure_rear_value">Traseiros %1$s</string>
+</resources>

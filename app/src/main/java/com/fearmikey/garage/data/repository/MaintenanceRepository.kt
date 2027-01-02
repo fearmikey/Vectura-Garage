@@ -11,7 +11,6 @@ import com.fearmikey.garage.data.local.entity.LubeLoggerPendingDelete
 import com.fearmikey.garage.data.local.entity.LubeLoggerRecordType
 import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import java.io.File
@@ -65,19 +64,7 @@ class MaintenanceRepository @Inject constructor(
         newPickedFiles: List<Uri> = emptyList(),
         removedAttachments: List<MaintenanceAttachment> = emptyList(),
     ): Long {
-        val storage = imageStorageManager
-        val added = if (storage == null) emptyList() else newPickedFiles.mapNotNull { uri ->
-            try {
-                MaintenanceAttachment(
-                    filename = storage.copyPickedFileToInternalStorage(uri),
-                    name = storage.displayNameOf(uri),
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null // Unreadable pick (revoked grant, undecodable image): skip just that file.
-            }
-        }
+        val added = imageStorageManager?.copyAsAttachments(newPickedFiles).orEmpty()
         val finalRecord = if (added.isEmpty()) record else record.copy(attachments = record.attachments + added)
         val id = maintenanceDao.upsert(finalRecord)
         val kept = finalRecord.attachments.map { it.filename }.toSet()

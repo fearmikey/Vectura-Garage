@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tire pressure check and its measured pressures (discussion #188) -->
+<resources>
+    <string name="task_tire_pressure_check">Controllo pressione pneumatici</string>
+    <string name="tire_pressure_label">Pressione pneumatici</string>
+    <string name="tire_pressure_front_label">Anteriori</string>
+    <string name="tire_pressure_rear_label">Posteriori</string>
+    <string name="tire_pressure_target">Obiettivo: %1$s</string>
+    <string name="tire_pressure_front_value">Anteriori %1$s</string>
+    <string name="tire_pressure_rear_value">Posteriori %1$s</string>
+</resources>

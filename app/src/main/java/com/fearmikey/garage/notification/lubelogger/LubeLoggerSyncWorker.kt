@@ -72,6 +72,7 @@ import com.fearmikey.garage.data.remote.lubelogger.toSupplyRecord
 import com.fearmikey.garage.data.remote.lubelogger.toOdometerCheckIn
 import com.fearmikey.garage.data.remote.lubelogger.withServerNotesIfBlank
 import com.fearmikey.garage.data.remote.lubelogger.withServerShopIfBlank
+import com.fearmikey.garage.data.remote.lubelogger.withServerTirePressureIfBlank
 import com.fearmikey.garage.data.remote.lubelogger.toUpdateDto
 import com.fearmikey.garage.data.remote.lubelogger.withSyncDetails
 import com.fearmikey.garage.data.repository.ChargingRepository
@@ -301,6 +302,7 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
                     syncChargingRecords(api, local.id, mappedId, unitSystem, pendingDeletes)
                 } else {
                     syncGasRecords(api, local.id, mappedId, unitSystem, pendingDeletes)
+                    syncGasAttachments(api, local.id, mappedId, unitSystem)
                 }
                 syncServiceRecords(api, local.id, mappedId, unitSystem, pendingDeletes)
                 syncRepairRecords(api, local.id, mappedId, unitSystem, pendingDeletes)
@@ -406,7 +408,7 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
                 local.copy(lubeLoggerId = remoteId, lubeLoggerSyncHash = hash, lubeLoggerRecordType = LubeLoggerRecordType.SERVICE)
             },
             onDeletesSkipped = ::logSkippedDeletes,
-            mergeBeforeOverwrite = { local, remote -> local.withServerNotesIfBlank(remote.notes).withServerShopIfBlank(remote.extraFields) },
+            mergeBeforeOverwrite = { local, remote -> local.withServerNotesIfBlank(remote.notes).withServerShopIfBlank(remote.extraFields).withServerTirePressureIfBlank(remote.extraFields) },
             // Attachments are mirrored afterwards by syncServiceAttachments.
         )
     }
@@ -447,7 +449,7 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
                 local.copy(lubeLoggerId = remoteId, lubeLoggerSyncHash = hash, lubeLoggerRecordType = LubeLoggerRecordType.REPAIR)
             },
             onDeletesSkipped = ::logSkippedDeletes,
-            mergeBeforeOverwrite = { local, remote -> local.withServerNotesIfBlank(remote.notes).withServerShopIfBlank(remote.extraFields) },
+            mergeBeforeOverwrite = { local, remote -> local.withServerNotesIfBlank(remote.notes).withServerShopIfBlank(remote.extraFields).withServerTirePressureIfBlank(remote.extraFields) },
             // Attachments are mirrored afterwards by syncRepairAttachments.
         )
     }
@@ -595,6 +597,48 @@ class LubeLoggerSyncWorker @AssistedInject constructor(
                 }
                 val merged = mergeAttachmentSyncResult(current = current, before = local, after = updated)
                 maintenanceRepository.saveRecord(merged)
+            }
+        }
+    }
+
+    /**
+     * Mirrors files between fill-ups and LubeLogger's gas records (after the record sync), with the
+     * rules of [syncMaintenanceAttachments].
+     */
+    private suspend fun syncGasAttachments(api: LubeLoggerApiService, localVehicleId: Long, mappedId: Int, unitSystem: String) {
+        val remoteRecords = api.getGasRecords(mappedId).bodyIfSuccessful()?.filter { (it.id ?: 0) > 0 }?.associateBy { it.id } ?: return
+        val localRecords = fuelRepository.getRecordsForVehicle(localVehicleId).first().filter { it.lubeLoggerId != null }
+        for (local in localRecords) {
+            val remote = remoteRecords[local.lubeLoggerId] ?: continue
+            val plan = planAttachmentSync(local, remote.files)
+            if (plan.isEmpty) continue
+
+            var updated = local
+            for (file in plan.toDownload) {
+                downloadAttachment(api, file)?.let { filename -> updated = updated.withDownloadedAttachment(file, filename) }
+            }
+            val uploaded = linkedMapOf<String, LubeLoggerServerFile>()
+            for (attachment in plan.toUpload) {
+                uploadAttachment(api, attachment)?.let { uploaded[attachment.filename] = it }
+            }
+            if (uploaded.isNotEmpty()) {
+                val dto = updated.toLubeLoggerDto(mappedId, unitSystem, remote.copy(files = filesWithUploads(remote.files, uploaded.values.toList())))
+                if (api.updateGasRecord(dto).isOperationSuccess) {
+                    updated = updated.withUploadedAttachments(uploaded)
+                } else {
+                    Log.w(TAG, "Could not attach ${uploaded.size} uploaded file(s) to LubeLogger gas record ${local.lubeLoggerId}")
+                }
+            }
+
+            if (updated != local) {
+                // Re-read so an edit made while files transferred isn't lost.
+                val current = fuelRepository.getRecordsForVehicle(localVehicleId).first().firstOrNull { it.id == local.id }
+                if (current == null) {
+                    val before = local.attachments.map { it.filename }.toSet()
+                    updated.attachments.filter { it.filename !in before }.forEach { imageStorageManager.deleteImage(it.filename) }
+                    continue
+                }
+                fuelRepository.saveRecord(mergeAttachmentSyncResult(current = current, before = local, after = updated))
             }
         }
     }

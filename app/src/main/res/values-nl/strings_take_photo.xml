@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taking a photo with the phone's camera app (discussion #191) -->
+<resources>
+    <string name="photo_take">Foto maken</string>
+    <string name="photo_camera_denied">Cameratoegang staat uit, dus de camera kan niet openen. Je kunt nog steeds een foto of pdf bijvoegen die je al hebt.</string>
+    <string name="photo_camera_failed">De camera-app kon niet worden geopend.</string>
+</resources>

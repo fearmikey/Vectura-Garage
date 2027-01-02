@@ -1,6 +1,7 @@
 package com.fearmikey.garage.ui.fuel
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +18,7 @@ import com.fearmikey.garage.data.fuel.TankStats
 import com.fearmikey.garage.data.fuel.TripSpan
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.FuelRecord
+import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.local.entity.TripRecord
 import com.fearmikey.garage.data.local.entity.Vehicle
@@ -29,6 +31,7 @@ import com.fearmikey.garage.data.repository.PreferencesRepository
 import com.fearmikey.garage.data.repository.TripRepository
 import com.fearmikey.garage.data.repository.VehicleRepository
 import com.fearmikey.garage.notification.WorkScheduler
+import com.fearmikey.garage.ui.components.CapturedPhotos
 import com.fearmikey.garage.ui.navigation.Destinations
 import com.fearmikey.garage.ui.util.AppCurrency
 import com.fearmikey.garage.ui.util.FuelEconomyUnit
@@ -45,6 +48,7 @@ import kotlinx.coroutines.flow.stateIn
 import com.fearmikey.garage.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -52,6 +56,10 @@ data class FuelUiState(
     val records: List<FuelRecord> = emptyList(),
     /** Segment MPG for the fill-up that *completed* it, keyed by [FuelRecord.id]. */
     val mpgByRecordId: Map<Long, Double> = emptyMap(),
+    /** Odometer of the fill-up before each one, for the distance on its card (issue #193). */
+    val previousMileageByRecordId: Map<Long, Double> = emptyMap(),
+    /** Fuel cost per mile of each full-tank segment; empty with a second tank, which counts both fuels' miles. */
+    val costPerMileByRecordId: Map<Long, Double> = emptyMap(),
     /** Fill-ups whose economy looks like a fill-up before them was never logged (a hint only). */
     val likelyMissedIds: Set<Long> = emptySet(),
     /** Full-tank economy segments, oldest first; drives the trend chart. */
@@ -111,7 +119,10 @@ class FuelViewModel @Inject constructor(
     tripRepository: TripRepository,
     private val preferencesRepository: PreferencesRepository,
     @ApplicationContext private val context: Context,
-    /** Deletes run after an Undo window and may land as the screen closes, so they outlive the ViewModel. */
+    /**
+     * Deletes run after an Undo window and may land as the screen closes, and copying a receipt takes a
+     * moment after Save, so both outlive the ViewModel.
+     */
     @ApplicationScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -157,6 +168,12 @@ class FuelViewModel @Inject constructor(
         FuelUiState(
             records = fuelRecords,
             mpgByRecordId = fuelEntries.associateBy({ it.record.id }) { it.mpg },
+            previousMileageByRecordId = FuelEconomyCalculator.previousFillUpMileage(fuelRecords),
+            costPerMileByRecordId = if (hasSecondTank) {
+                emptyMap()
+            } else {
+                fuelEntries.mapNotNull { e -> e.costPerMile?.let { e.record.id to it } }.toMap()
+            },
             // With two fuels a high figure usually means driving on the other one, not a missing fill-up.
             likelyMissedIds = if (hasSecondTank) emptySet() else FuelEconomyCalculator.likelyMissedRecordIds(fuelEntries),
             fuelEntries = fuelEntries,
@@ -215,9 +232,16 @@ class FuelViewModel @Inject constructor(
         )
     }
 
-    fun saveRecord(record: FuelRecord) {
-        viewModelScope.launch {
-            fuelRepository.saveRecord(record.copy(vehicleId = vehicleId))
+    fun receiptFileFor(filename: String): File? = fuelRepository.imageFileFor(filename)
+
+    fun saveRecord(
+        record: FuelRecord,
+        newPickedFiles: List<Uri> = emptyList(),
+        removedAttachments: List<MaintenanceAttachment> = emptyList(),
+    ) {
+        appScope.launch {
+            fuelRepository.saveRecord(record.copy(vehicleId = vehicleId), newPickedFiles, removedAttachments)
+            CapturedPhotos.discard(context, newPickedFiles)
             WidgetRefresher.refresh(context)
             WorkScheduler.triggerImmediateReminderCheck(context)
             WorkScheduler.triggerImmediateLubeLoggerSync(context)
