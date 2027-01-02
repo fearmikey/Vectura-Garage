@@ -44,6 +44,7 @@ data class AppCurrency(
         val IDR = AppCurrency("IDR", "Rp", "Indonesian Rupiah")
         val CZK = AppCurrency("CZK", "Kč", "Czech Koruna")
         val HUF = AppCurrency("HUF", "Ft", "Hungarian Forint")
+        val RON = AppCurrency("RON", "lei", "Romanian Leu")
         val ILS = AppCurrency("ILS", "₪", "Israeli Shekel")
         val THB = AppCurrency("THB", "฿", "Thai Baht")
         val AED = AppCurrency("AED", "AED", "UAE Dirham")
@@ -52,18 +53,18 @@ data class AppCurrency(
         val SUPPORTED_CURRENCIES = listOf(
             USD, EUR, GBP, CAD, AUD, JPY, CNY, INR, PKR, CHF, BRL, MXN,
             SEK, NOK, DKK, PLN, NZD, SGD, HKD, ZAR, KRW, TRY,
-            PHP, IDR, CZK, HUF, ILS, THB, AED, SAR
+            PHP, IDR, CZK, HUF, RON, ILS, THB, AED, SAR
         )
 
         /**
          * Currencies written after the amount in every app language: "138.00 zł", never "zł138.00"
          * (issue #150). All others keep the placement of the app language.
          */
-        private val SYMBOL_AFTER_AMOUNT = listOf(PLN, CZK, HUF, SEK, NOK, DKK)
+        private val SYMBOL_AFTER_AMOUNT = listOf(PLN, CZK, HUF, RON, SEK, NOK, DKK)
 
         /**
          * Whether [symbol] belongs to a [SYMBOL_AFTER_AMOUNT] currency. The symbol is enough: no other
-         * supported currency uses zł, Kč or Ft, and "kr" is shared only by SEK, NOK and DKK, which all
+         * supported currency uses zł, Kč, Ft or lei, and "kr" is shared only by SEK, NOK and DKK, which all
          * follow the rule. Currencies outside the list show their ISO code or own symbol.
          */
         fun isSymbolAfterAmount(symbol: String): Boolean = SYMBOL_AFTER_AMOUNT.any { it.symbol == symbol.trim() }

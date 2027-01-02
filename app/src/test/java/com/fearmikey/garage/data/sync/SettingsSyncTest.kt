@@ -125,6 +125,7 @@ class SettingsSyncTest {
     fun `decodes valid server values to DataStore types`() {
         assertEquals(SettingsSync.Raw("metric"), SettingsSync.decode(SettingsSync.UNITS, "Metric", idOf))
         assertEquals(SettingsSync.Raw("GBP"), SettingsSync.decode(SettingsSync.CURRENCY, "gbp", idOf))
+        assertEquals(SettingsSync.Raw("RON"), SettingsSync.decode(SettingsSync.CURRENCY, "RON", idOf))
         assertEquals(SettingsSync.Raw("light"), SettingsSync.decode(SettingsSync.THEME, "light", idOf))
         assertEquals(SettingsSync.Raw(true), SettingsSync.decode(SettingsSync.INCLUDE_PURCHASE, "true", idOf))
         assertEquals(SettingsSync.Raw(false), SettingsSync.decode(SettingsSync.FUEL_TREND, "FALSE", idOf))

@@ -9,6 +9,7 @@
 * **Distance and Cost per km on Fill-Ups:** Each fill-up on the Fuel tab shows the distance since the fill-up before it, for example "+400 km", and next to the fuel economy what each km or mile cost in fuel since the last full tank. The distance is left out after a missed fill-up. Cost per distance needs two full tanks and a price, and isn't shown per tank on a vehicle with a second tank (#193).
 * **"Stop Trip" Shortcut:** Long-press the app icon for "Stop trip", or use it in a routine, for example when driving mode ends. It saves the trip at once without asking. The trip notification and the widget still ask first (#178).
 * **Trip Distance in the Status Bar:** On Android 16 and later the trip notification can be a live update, with the distance in the status bar while you record (#178).
+* **Romanian Leu:** RON (lei) is now in the currency picker. Amounts read "138.00 lei", with the symbol after the number in every app language (#201).
 
 ### Changed
 

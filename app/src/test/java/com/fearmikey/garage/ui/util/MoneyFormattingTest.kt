@@ -45,8 +45,8 @@ class MoneyFormattingTest {
     }
 
     @Test
-    fun `koruna, zloty, forint and krone go after the amount in every language`() {
-        for (code in listOf("PLN", "CZK", "HUF", "SEK", "NOK", "DKK")) {
+    fun `koruna, zloty, forint, leu and krone go after the amount in every language`() {
+        for (code in listOf("PLN", "CZK", "HUF", "RON", "SEK", "NOK", "DKK")) {
             val symbol = AppCurrency.fromCode(code).symbol
             // English UI (issue #150): was "zł138.00".
             assertEquals("138.00\u00A0$symbol", formatMoney(138.0, symbol, locale = Locale.US))
@@ -60,6 +60,7 @@ class MoneyFormattingTest {
         }
         assertEquals("138,00 zł", formatMoney(138.0, "zł", locale = Locale.forLanguageTag("pl")).plain())
         assertEquals("2 299,00 Kč", formatMoney(2299.0, "Kč", locale = Locale.forLanguageTag("cs")).plain())
+        assertEquals("2.299,00 lei", formatMoney(2299.0, "lei", locale = Locale.forLanguageTag("ro")).plain())
         assertEquals("2.299,00 kr", formatMoney(2299.0, "kr", locale = Locale.GERMANY).plain())
     }
 
@@ -72,10 +73,10 @@ class MoneyFormattingTest {
     }
 
     @Test
-    fun `only those six currencies have the symbol after the amount`() {
+    fun `only those seven currencies have the symbol after the amount`() {
         // formatMoney only gets the symbol, so no other currency may share one of theirs.
         val after = AppCurrency.SUPPORTED_CURRENCIES.filter { AppCurrency.isSymbolAfterAmount(it.symbol) }.map { it.code }
-        assertEquals(setOf("PLN", "CZK", "HUF", "SEK", "NOK", "DKK"), after.toSet())
+        assertEquals(setOf("PLN", "CZK", "HUF", "RON", "SEK", "NOK", "DKK"), after.toSet())
         for (currency in AppCurrency.SUPPORTED_CURRENCIES.filterNot { it.code in after }) {
             val text = formatMoney(138.0, currency.symbol, locale = Locale.US)
             assertEquals("${currency.code}: $text", true, text.startsWith(currency.symbol))
