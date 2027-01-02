@@ -19,4 +19,5 @@
     <string name="garages_view_only_tap">Só pode ver este veículo.</string>
     <string name="garages_removed_title">Garagem partilhada já não está neste telemóvel</string>
     <string name="garages_removed_body">Os veículos destas garagens partilhadas foram retirados deste telemóvel porque já não os pode sincronizar: %1$s. Nada foi apagado no servidor.</string>
+    <string name="trip_stop_not_saved">Não foi possível salvar a viagem</string>
 </resources>

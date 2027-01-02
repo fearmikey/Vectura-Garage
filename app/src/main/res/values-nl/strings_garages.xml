@@ -19,4 +19,5 @@
     <string name="garages_view_only_tap">Je kunt dit voertuig alleen bekijken.</string>
     <string name="garages_removed_title">Gedeelde garage niet meer op deze telefoon</string>
     <string name="garages_removed_body">De voertuigen van deze gedeelde garages zijn van deze telefoon gehaald, omdat die ze niet meer kan synchroniseren: %1$s. Op de server is niets verwijderd.</string>
+    <string name="trip_stop_not_saved">De rit kon niet worden opgeslagen</string>
 </resources>

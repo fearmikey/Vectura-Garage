@@ -19,4 +19,5 @@
     <string name="garages_view_only_tap">Этот автомобиль можно только просматривать.</string>
     <string name="garages_removed_title">Общего гаража больше нет на этом телефоне</string>
     <string name="garages_removed_body">Автомобили этих общих гаражей убраны с телефона, потому что он больше не может их синхронизировать: %1$s. На сервере ничего не удалено.</string>
+    <string name="trip_stop_not_saved">Не удалось сохранить поездку</string>
 </resources>

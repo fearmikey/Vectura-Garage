@@ -19,4 +19,5 @@
     <string name="garages_view_only_tap">您只能查看此车辆。</string>
     <string name="garages_removed_title">共享车库已不在此手机上</string>
     <string name="garages_removed_body">以下共享车库的车辆已从此手机移除，因为手机无法再同步它们：%1$s。服务器上没有删除任何内容。</string>
+    <string name="trip_stop_not_saved">无法保存行程</string>
 </resources>

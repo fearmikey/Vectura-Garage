@@ -19,4 +19,5 @@
     <string name="garages_view_only_tap">Solo puedes ver este vehículo.</string>
     <string name="garages_removed_title">Garaje compartido fuera de este teléfono</string>
     <string name="garages_removed_body">Los vehículos de estos garajes compartidos se quitaron de este teléfono porque ya no puede sincronizarlos: %1$s. No se borró nada en el servidor.</string>
+    <string name="trip_stop_not_saved">No se pudo guardar el viaje</string>
 </resources>

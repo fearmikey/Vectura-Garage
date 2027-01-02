@@ -19,4 +19,5 @@
     <string name="garages_view_only_tap">Toto vozidlo můžete jen prohlížet.</string>
     <string name="garages_removed_title">Společná garáž už není v tomto telefonu</string>
     <string name="garages_removed_body">Vozidla těchto společných garáží byla z telefonu odebrána, protože je už nemůže synchronizovat: %1$s. Na serveru se nic nesmazalo.</string>
+    <string name="trip_stop_not_saved">Jízdu se nepodařilo uložit</string>
 </resources>

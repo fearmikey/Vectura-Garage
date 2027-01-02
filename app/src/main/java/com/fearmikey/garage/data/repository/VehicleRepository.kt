@@ -70,11 +70,8 @@ class VehicleRepository @Inject constructor(
     /** The household garages this account is in (Vectura-Garage-Server#105). */
     fun getHouseholds(): Flow<List<SyncGarage>> = syncGarageDao?.observeAll() ?: flowOf(emptyList())
 
-    /** The vehicles something can be added to: not those of a household this person may only view. */
-    fun getEditableVehicles(): Flow<List<Vehicle>> = combine(vehicleDao.getAllVehicles(), getHouseholds()) { vehicles, households ->
-        val viewOnly = households.filter { !it.canEdit }.map { it.id }.toSet()
-        vehicles.filter { it.garageId !in viewOnly }
-    }
+    /** The vehicles something can be added to, see [editable]. */
+    fun getEditableVehicles(): Flow<List<Vehicle>> = combine(vehicleDao.getAllVehicles(), getHouseholds(), ::editable)
 
     fun getVehicleById(vehicleId: Long): Flow<Vehicle?> = vehicleDao.getVehicleById(vehicleId)
 
@@ -198,6 +195,15 @@ class VehicleRepository @Inject constructor(
     }
 
     companion object {
+        /**
+         * Not the vehicles of a household this person may only view. The phone's own come first: widgets, shortcuts and
+         * the data import start with the first one, and turning a household on must not point them at its vehicles.
+         */
+        fun editable(vehicles: List<Vehicle>, households: List<SyncGarage>): List<Vehicle> {
+            val viewOnly = households.filter { !it.canEdit }.map { it.id }.toSet()
+            return vehicles.filter { it.garageId !in viewOnly }.sortedBy { it.isHousehold }
+        }
+
         private const val CODE_INCOMPLETE_VIN = 6
         private const val CODE_MANUFACTURER_NOT_REGISTERED = 7
         private const val CODE_INVALID_MODEL_YEAR = 11

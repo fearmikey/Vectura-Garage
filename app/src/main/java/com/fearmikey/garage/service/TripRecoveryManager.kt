@@ -81,7 +81,11 @@ class TripRecoveryManager @Inject constructor(
                 ratePerMile = ratePerMile,
                 category = TripDates.defaultCategory(listOfNotNull(previous)),
             )
-            trip.copy(id = tripRepository.insertTrip(trip))
+            val id = tripRepository.insertTrip(trip)
+            if (id > 0) return trip.copy(id = id)
+            // Its household became view-only while the trip recorded: the database refuses the row (SyncSchema).
+            Log.w(TAG, "Vehicle $vid can't be changed on this phone; trip not saved")
+            null
         } catch (e: Exception) {
             Log.e(TAG, "Failed to save recorded trip", e)
             null
