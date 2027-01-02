@@ -154,6 +154,12 @@ object SyncSchema {
     }
 
     /**
+     * Run before "Delete all data" empties the tables: the view-only triggers would otherwise keep the
+     * vehicles of a household this person may only view, without a garage that could ever sync them.
+     */
+    const val BEFORE_CLEARING_ALL = "DELETE FROM sync_garages"
+
+    /**
      * Which rows of [t] belong to garage [garageId], as a WHERE condition. Tables without a vehicle (custom
      * task names) are only ever this phone's own.
      */

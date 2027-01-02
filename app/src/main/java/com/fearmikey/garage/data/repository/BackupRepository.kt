@@ -369,6 +369,7 @@ class BackupRepository @Inject constructor(
     /** Wipes all database records and stored images. */
     suspend fun clearAllData(): BackupResult = withContext(Dispatchers.IO) {
         try {
+            database.openHelper.writableDatabase.execSQL(SyncSchema.BEFORE_CLEARING_ALL)
             database.clearAllTables()
             // "Delete all data" is local: the delete triggers queued a tombstone for every row,
             // which must not wipe a Garage Server on the next sync. Start sync state over instead.

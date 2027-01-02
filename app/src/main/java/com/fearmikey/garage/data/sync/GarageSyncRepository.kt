@@ -89,11 +89,10 @@ class GarageSyncRepository @Inject constructor(
 
     fun outboxSignature(): OutboxSignature = engine.outboxSignature()
 
-    /** @param garage a household to work on, or null for the garage the app password is bound to. */
-    suspend fun api(garage: Long? = null): GarageSyncApi? {
+    suspend fun api(): GarageSyncApi? {
         val s = preferences.current()
         if (!s.configured) return null
-        return GarageSyncApi(baseClient, s.serverUrl, s.username, preferences.password(), preferences.deviceId(), GARAGE_DATABASE_VERSION, BuildConfig.VERSION_NAME, garage)
+        return GarageSyncApi(baseClient, s.serverUrl, s.username, preferences.password(), preferences.deviceId(), GARAGE_DATABASE_VERSION, BuildConfig.VERSION_NAME)
     }
 
     /** "Test connection": checks the URL, the app password and API compatibility without syncing. */
@@ -301,7 +300,7 @@ class GarageSyncRepository @Inject constructor(
         }
         for (g in engine.households().filter { it.enabled }) {
             val error = try {
-                syncHousehold(s, g, excluded, totals)
+                syncHousehold(s, g, api.forGarage(g.id), excluded, totals)
                 null
             } catch (e: MassDeleteRefusedException) {
                 totals.deletesWaiting += e.deletes
@@ -317,8 +316,7 @@ class GarageSyncRepository @Inject constructor(
         return totals
     }
 
-    private suspend fun syncHousehold(s: GarageSyncSettings, g: SyncGarage, excluded: Set<String>, totals: HouseholdTotals) {
-        val api = api(g.id) ?: return
+    private suspend fun syncHousehold(s: GarageSyncSettings, g: SyncGarage, api: GarageSyncApi, excluded: Set<String>, totals: HouseholdTotals) {
         val pending = engine.pendingCount(g.id)
         if (pending > 0 && !g.canEdit) {
             // Changed here while this person could edit, and refused since: back to the server's version.

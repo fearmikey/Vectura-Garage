@@ -106,6 +106,9 @@ class AddEditVehicleViewModel @Inject constructor(
     // Per-vehicle tab visibility isn't edited on this screen, so it must be carried over on save.
     private var originalHiddenTabs: String = ""
 
+    /** Opened from a household garage (Vectura-Garage-Server#105), which can leave the phone meanwhile. */
+    private var openedFromHousehold = false
+
     // The stored VIN when editing (blank for a new vehicle): decoded specs/trim are tied to it.
     private var originalVin: String = ""
 
@@ -143,6 +146,7 @@ class AddEditVehicleViewModel @Inject constructor(
                     }
                     originalImageFilenames = vehicle.photos.map { it.uri }
                     originalHiddenTabs = vehicle.hiddenTabs
+                    openedFromHousehold = vehicle.isHousehold
                     originalVin = vehicle.vin
                     val displayInitial = vehicle.initialMileage?.let { UnitConverter.displayDistanceValue(it, system) }?.toString().orEmpty()
                     val purchasePriceString = reg?.purchasePrice?.let {
@@ -409,6 +413,8 @@ class AddEditVehicleViewModel @Inject constructor(
 
                 // Edited from the charging form (voltage table) or set by the sync (garage), not here: carry over what is stored now.
                 val stored = if (isEditing) vehicleRepository.getVehicleByIdOnce(vehicleId) else null
+                // Its household left the phone while the form was open: saving would put the vehicle in the phone's own garage.
+                check(stored != null || !openedFromHousehold) { "The vehicle's household is no longer on this phone" }
                 val batteryVoltageTable = stored?.batteryVoltageTable.orEmpty()
 
                 val newOrUpdatedId = vehicleRepository.saveVehicle(

@@ -18,6 +18,7 @@ class GarageSyncApiSettingsTest {
     private var requestBody = ""
     private var device: String? = null
     private var auth: String? = null
+    private var garage: String? = null
     private var responseCode = 200
     private var responseBody = ""
 
@@ -29,6 +30,7 @@ class GarageSyncApiSettingsTest {
             path = ex.requestURI.path
             device = ex.requestHeaders.getFirst("X-Garage-Device")
             auth = ex.requestHeaders.getFirst("Authorization")
+            garage = ex.requestHeaders.getFirst("X-Garage-Id")
             requestBody = ex.requestBody.readBytes().toString(Charsets.UTF_8)
             val bytes = responseBody.toByteArray()
             ex.sendResponseHeaders(responseCode, bytes.size.toLong())
@@ -44,6 +46,17 @@ class GarageSyncApiSettingsTest {
         OkHttpClient(), "http://127.0.0.1:${server.address.port}/", "mike", "app-pw",
         "00000000-0000-0000-0000-000000000001", 41, "test",
     )
+
+    @Test
+    fun `a household is asked for on the same server with the same sign-in`() {
+        responseBody = """{"records": [], "next": 0, "more": false}"""
+        api().changes(0)
+        val own = auth
+        assertEquals(null, garage)
+        api().forGarage(5).changes(0)
+        assertEquals("5", garage)
+        assertEquals(own, auth)
+    }
 
     @Test
     fun `puts the settings and parses the merged answer`() {
