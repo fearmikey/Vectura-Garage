@@ -112,6 +112,24 @@ class SpecRowsTest {
     }
 
     @Test
+    fun manufacturing_takesSpecsAndSubgroups() {
+        val opened = open()
+        val moved = SpecRows.moveTo(SpecRows.add(opened, "manufacturing", label = "Year"), opened.idOf("x"), "manufacturing", "Importer")
+        val saved = SpecRows.save(moved, opened, specs)
+        assertEquals(listOf(CustomSpec("Year", "", "manufacturing"), CustomSpec("Note", "x", "manufacturing", "Importer")), saved.slice(6..7))
+        // After opening again they are still there, between Battery and the user's group, and not in Other.
+        val again = open(saved)
+        assertEquals(listOf("battery", "manufacturing", "manufacturing", panel), again.drop(5).map { it.group })
+        assertEquals(listOf("Importer"), SpecRows.subgroupNames(again, "manufacturing"))
+        val tab = SpecSheet.groups(
+            VehicleSpecs(vehicleId = 1, manufacturer = "Acme", customSpecs = saved), UnitSystem.METRIC, false, byLabel,
+        ) { it.toString() }.single { it.key == "manufacturing" }
+        assertEquals(R.string.specs_group_manufacturing.toString(), tab.title)
+        assertEquals(listOf(R.string.specs_manufacturer.toString() to "Acme", "Year" to ""), tab.blocks.first().rows)
+        assertEquals(listOf("Note" to "x"), tab.blocks.last().rows)
+    }
+
+    @Test
     fun renameGroup_keepsRowsSubgroupsAndPlace() {
         val two = open(listOf(CustomSpec("A", "1", panel, "S"), CustomSpec("B", "2", "custom:Second")))
         val renamed = SpecRows.renameGroup(two, panel, " Dash ")

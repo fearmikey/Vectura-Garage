@@ -97,6 +97,8 @@
     <string name="trip_start_already_recording">Un trajet est déjà en cours d\'enregistrement</string>
     <string name="trip_start_no_vehicle">Ajoutez d\'abord un véhicule pour enregistrer des trajets</string>
     <string name="trip_start_not_started">Trajet non démarré : l\'autorisation de localisation est requise</string>
+    <string name="trip_stop_saved">Trajet enregistré</string>
+    <string name="trip_stop_not_recording">Aucun trajet en cours d\'enregistrement</string>
     <string name="trip_location_title">Autoriser la localisation pour les trajets</string>
     <string name="trip_location_text">L\'enregistrement d\'un trajet utilise le GPS pour mesurer la distance parcourue, uniquement pendant l\'enregistrement. Android a besoin de la position précise pour cela. Seule la distance est enregistrée, pas l\'itinéraire.</string>
     <string name="trip_location_allow">Autoriser</string>

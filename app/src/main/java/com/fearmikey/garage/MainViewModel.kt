@@ -270,6 +270,7 @@ class MainViewModel @Inject constructor(
             MainActivity.ACTION_LOG_FUEL -> VehicleTab.FUEL.ordinal to true
             MainActivity.ACTION_OPEN_REMINDERS -> VehicleTab.SCHEDULE.ordinal to false
             MainActivity.ACTION_OPEN_DOCUMENTS -> VehicleTab.DOCUMENTS.ordinal to false
+            MainActivity.ACTION_OPEN_TRIPS -> VehicleTab.TRIPS.ordinal to false
             else -> return
         }
         viewModelScope.launch {

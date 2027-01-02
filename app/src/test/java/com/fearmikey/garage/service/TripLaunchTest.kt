@@ -3,6 +3,7 @@ package com.fearmikey.garage.service
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.util.Locale
 
 class TripLaunchTest {
 
@@ -17,6 +18,25 @@ class TripLaunchTest {
         assertNull(TripLaunch.vehicleFor(9L, listOf(1L, 2L)))
         assertNull(TripLaunch.vehicleFor(null, listOf(1L, 2L)))
         assertNull(TripLaunch.vehicleFor(null, emptyList()))
+    }
+
+    @Test
+    fun `a locked start uses the default vehicle, then the latest trip's, and never guesses`() {
+        val ids = listOf(1L, 2L, 3L)
+        assertEquals(2L, TripLaunch.vehicleWithoutAsking(defaultVehicle = 2L, latestTripVehicle = 3L, vehicleIds = ids))
+        assertEquals(3L, TripLaunch.vehicleWithoutAsking(defaultVehicle = null, latestTripVehicle = 3L, vehicleIds = ids))
+        assertEquals(3L, TripLaunch.vehicleWithoutAsking(defaultVehicle = 9L, latestTripVehicle = 3L, vehicleIds = ids))
+        assertNull(TripLaunch.vehicleWithoutAsking(defaultVehicle = null, latestTripVehicle = 9L, vehicleIds = ids))
+        assertNull(TripLaunch.vehicleWithoutAsking(defaultVehicle = null, latestTripVehicle = null, vehicleIds = ids))
+    }
+
+    @Test
+    fun `the status bar chip text stays within its 7 characters`() {
+        assertEquals("0.0 mi", tripChipText(0.0, "mi", Locale.US))
+        assertEquals("99.9 km", tripChipText(99.94, "km", Locale.US))
+        assertEquals("100 km", tripChipText(99.96, "km", Locale.US))
+        assertEquals("1234 km", tripChipText(1234.4, "km", Locale.US))
+        assertEquals("5,2 km", tripChipText(5.2, "km", Locale.GERMANY))
     }
 
     @Test

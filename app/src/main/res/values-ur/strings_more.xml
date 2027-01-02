@@ -98,6 +98,8 @@
     <string name="trip_start_already_recording">ایک سفر پہلے ہی ریکارڈ ہو رہا ہے</string>
     <string name="trip_start_no_vehicle">سفر ریکارڈ کرنے کے لیے پہلے گاڑی شامل کریں</string>
     <string name="trip_start_not_started">سفر شروع نہیں ہوا: مقام کی اجازت درکار ہے</string>
+    <string name="trip_stop_saved">سفر محفوظ ہو گیا</string>
+    <string name="trip_stop_not_recording">کوئی سفر ریکارڈ نہیں ہو رہا</string>
     <string name="trip_location_title">سفر کے لیے مقام کی اجازت دیں</string>
     <string name="trip_location_text">سفر کی ریکارڈنگ صرف ریکارڈنگ کے دوران GPS سے طے شدہ فاصلہ ناپتی ہے۔ اس کے لیے Android کو درست مقام درکار ہے۔ صرف فاصلہ محفوظ ہوتا ہے، راستہ نہیں۔</string>
     <string name="trip_location_allow">اجازت دیں</string>

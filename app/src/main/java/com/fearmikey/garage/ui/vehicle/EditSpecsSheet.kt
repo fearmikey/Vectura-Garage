@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -115,7 +114,7 @@ private val editableSpecFields: Map<String, List<EditableSpecField>> = mapOf(
         EditableSpecField(R.string.specs_doors, { it.doors }, { s, v -> s.copy(doors = v) }, KeyboardType.Number),
         EditableSpecField(R.string.specs_series, { it.series }, { s, v -> s.copy(series = v) }),
     ),
-    SpecLayout.MANUFACTURING to listOf(
+    CustomSpecGroup.MANUFACTURING to listOf(
         EditableSpecField(R.string.specs_manufacturer, { it.manufacturer }, { s, v -> s.copy(manufacturer = v) }),
         EditableSpecField(R.string.specs_plant_city, { it.plantCity }, { s, v -> s.copy(plantCity = v) }),
         EditableSpecField(R.string.specs_plant_state, { it.plantState }, { s, v -> s.copy(plantState = v) }),
@@ -162,7 +161,6 @@ internal fun editorItems(rows: List<SpecRow>, openGroups: Set<String>): List<Edi
             add(EditorItem.GroupHeader(group))
             if (group !in openGroups) return@buildList
             editableSpecFields[group].orEmpty().forEach { add(EditorItem.Field(it)) }
-            if (group == SpecLayout.MANUFACTURING) return@buildList
             blocks.filter { it.subgroup == null }.flatMap { it.rows }.forEach { add(EditorItem.Spec(it)) }
             add(EditorItem.AddSpec(group, null))
             for (block in blocks) {
@@ -200,6 +198,7 @@ private fun specGroupTitle(group: String): String =
  * The Specs editor. It shows the Specs tab's groups in the tab's order, each with its standard fields and custom
  * rows, which can be reordered, moved between groups and put in groups and subgroups of the user's own (issue #168).
  * Every group starts closed and opens with a tap on its header (issue #176); which ones are open isn't stored.
+ * What was typed survives a rotation and Android closing the app in the background ([vehicleSpecsSaver], [specRowsSaver]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -212,12 +211,14 @@ internal fun EditSpecsSheet(
     onSave: (VehicleSpecs) -> Unit,
 ) {
     val translations = rememberPresetTranslations()
-    val openedFields = remember {
-        initial.copy(displacementL = SpecUnits.displacementForInput(initial.displacementL, isMotorcycle).ifEmpty { null })
+    // Saved with the edits: when Android restores the editor, [initial] can still be empty because the specs aren't loaded yet.
+    val opened = rememberSaveable(saver = vehicleSpecsSaver) { initial }
+    val openedFields = remember(opened, isMotorcycle) {
+        opened.copy(displacementL = SpecUnits.displacementForInput(opened.displacementL, isMotorcycle).ifEmpty { null })
     }
-    val openedRows = remember { SpecRows.open(initial.customSpecs, SpecPresets.groupByLabel(translations)) }
-    var fields by remember { mutableStateOf(openedFields) }
-    var rows by remember { mutableStateOf(openedRows) }
+    val openedRows = remember(opened, translations) { SpecRows.open(opened.customSpecs, SpecPresets.groupByLabel(translations)) }
+    var fields by rememberSaveable(stateSaver = vehicleSpecsSaver) { mutableStateOf(openedFields) }
+    var rows by rememberSaveable(stateSaver = specRowsSaver) { mutableStateOf(openedRows) }
     var dialog by remember { mutableStateOf<EditorDialog?>(null) }
     var scrollToKey by remember { mutableStateOf<String?>(null) }
     var showSuggestions by rememberSaveable { mutableStateOf(SpecPresets.expandedByDefault(isMotorcycle, isElectric)) }
@@ -244,7 +245,7 @@ internal fun EditSpecsSheet(
             onSave(
                 fields.copy(
                     displacementL = fields.displacementL?.let { SpecUnits.displacementFromInput(it, isMotorcycle) },
-                    customSpecs = SpecRows.save(rows, openedRows, initial.customSpecs),
+                    customSpecs = SpecRows.save(rows, openedRows, opened.customSpecs),
                 ),
             )
         },
@@ -410,17 +411,12 @@ private fun GroupHeader(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (group != SpecLayout.MANUFACTURING) {
-            OverflowMenu(title) { close ->
-                MenuItem(R.string.spec_subgroup_add) { close(); onDialog(EditorDialog.AddSubgroup(group)) }
-                if (CustomSpecGroup.customName(group) != null) {
-                    MenuItem(R.string.spec_group_rename) { close(); onDialog(EditorDialog.RenameGroup(group)) }
-                    MenuItem(R.string.spec_group_delete) { close(); onDialog(EditorDialog.DeleteGroup(group)) }
-                }
+        OverflowMenu(title) { close ->
+            MenuItem(R.string.spec_subgroup_add) { close(); onDialog(EditorDialog.AddSubgroup(group)) }
+            if (CustomSpecGroup.customName(group) != null) {
+                MenuItem(R.string.spec_group_rename) { close(); onDialog(EditorDialog.RenameGroup(group)) }
+                MenuItem(R.string.spec_group_delete) { close(); onDialog(EditorDialog.DeleteGroup(group)) }
             }
-        } else {
-            // Keeps the arrows of all groups in one column.
-            Spacer(modifier = Modifier.size(48.dp))
         }
     }
 }
@@ -694,7 +690,7 @@ private fun MoveDialog(
     onNewGroup: () -> Unit,
     onMove: (group: String, subgroup: String?) -> Unit,
 ) {
-    val targets = (SpecLayout.groupOrder(rows.map { it.group }) - SpecLayout.MANUFACTURING)
+    val targets = SpecLayout.groupOrder(rows.map { it.group })
         .flatMap { group -> listOf<Pair<String, String?>>(group to null) + SpecRows.subgroupNames(rows, group).map { group to it } }
     AlertDialog(
         onDismissRequest = onDismiss,

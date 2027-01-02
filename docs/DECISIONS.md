@@ -82,7 +82,7 @@ recording) and says the trip was started automatically.
   excluded from phone-to-phone transfer (`data_extraction_rules.xml`). No schema change.
 * The trip notification's **Stop & Save** now opens a "Stop and save this trip?" confirmation for
   every GPS trip, not only automatic ones (owner's rule: destructive actions outside the main
-  screen ask first). Stop on the Trips tab itself still stops at once.
+  screen ask first). Stop on the Trips tab itself still stops at once. Exception: the "Stop trip" shortcut (D27).
 
 ## D7. Trip distances are stored in canonical miles; older rows are read once in the unit active at upgrade
 
@@ -536,12 +536,12 @@ time; renumber at merge if taken.
 **Contract** (the same text is in Vectura Garage Server's docs/SYNC-DESIGN.md, "Spec groups"). Everything stays in the
 `customSpecs` JSON, a list of `{"label", "value", "group"?, "subgroup"?}`: no Room schema change.
 
-* `group` is a fixed, untranslated key (`engine`, `wheels`, `battery`, `electrical`, `weights`, `body`, `other`) or
+* `group` is a fixed, untranslated key (`engine`, `wheels`, `battery`, `electrical`, `weights`, `body`, `manufacturing`, `other`) or
   `custom:<name>` for a group the user made, so a group named "engine" is `custom:engine` and never the fixed one. Missing or
   unknown: the group of the preset with that label, else "Other specs". An unknown key is kept, not rewritten.
 * `subgroup` is the user's text, left out when empty. The same label may appear in several subgroups.
-* The list order is the row order. Fixed groups come in the order above (Manufacturing, which has standard fields only, after
-  Body), then user-made groups by first appearance, then Other. In a group, rows without a subgroup come first, then subgroups
+* The list order is the row order. Fixed groups come in the order above, then user-made groups by first
+  appearance, then Other. In a group, rows without a subgroup come first, then subgroups
   by first appearance.
 
 **A group exists only through its rows.** An empty group isn't stored, so "Add group" starts it with an empty spec, and the
@@ -562,6 +562,9 @@ groups on the read-only Specs tab too.
 **Older versions** don't fail on the new values and show such rows under Other. An older app (up to 1.8.0) keeps `group` but drops
 `subgroup` from all of a vehicle's rows when its specs are saved there. An older server (up to 1.4.2) keeps both on the rows it
 doesn't touch and drops `subgroup` from a row whose value is changed there.
+
+**Manufacturing takes custom specs too (#198).** It first had standard fields only, which made it the one group without "Add spec". Its key
+`manufacturing` is newer than the others: app 1.9.0 and server 1.7.0 and older show its custom specs under Other and keep the key.
 
 **In the Service history report** a "Specifications" switch prints the Specs tab as it is (`SpecSheet`, the same groups and order), on by
 default like the other vehicle data sections and disabled without specs. `SpecReportRow` measures each line once for both the page
@@ -694,3 +697,25 @@ The list counts only when the phone's own garage is in it. An older server witho
 
 Not included: a household's custom task names and settings, currency conversion, adding a vehicle to a household on the phone, and moving a
 vehicle between garages (all on the server's web pages).
+
+## D27. Starting and stopping trips from a routine (#178)
+
+Owner-approved (Jan 1, 2027, option B). Route history, maps and movement detection stay out.
+
+**Start works behind the lock screen.** The "Start trip" shortcut opens `TripStartActivity` (D16) instead of `MainActivity`: a Compose screen
+isn't composed until the phone is unlocked, so nothing recorded until then. The invisible activity starts the service from `onCreate`. Unlocked,
+the shortcut still shows the vehicle's Trips tab afterwards.
+
+**Which vehicle when it can't ask.** Unlocked, several vehicles still means a question. Locked, the trip goes to the default vehicle from
+Settings, else to the vehicle of the latest trip. With neither, the app asks after unlocking and records nothing until then, rather than
+putting the trip on a vehicle it guessed.
+
+**"Stop trip" saves without asking.** An exception to the rule in D6 that stopping outside the main screen asks first, because a routine can't
+answer. Nothing is deleted: the trip is saved. The notification and the widget keep asking. With no trip running it only says so.
+Both activities stay unexported: launchers and routines run shortcuts through Android's shortcut API, and other apps can't start or stop trips.
+
+**Notifications are asked for after the start**, in `TripNotificationPermissionActivity`, so the answer never decides whether the trip records.
+It is an activity of its own because a question waiting behind the lock screen would otherwise keep the next start from running.
+
+**Live update (Android 16+).** The trip notification asks to be promoted and gives the distance as the status bar chip's text. This needs
+`POST_PROMOTED_NOTIFICATIONS`, granted at install. Older versions get the same notification as before.
