@@ -86,5 +86,7 @@
     <string name="widget_action_service_short">Onderhoud</string>
     <string name="shortcut_start_trip_short">Rit starten</string>
     <string name="shortcut_start_trip_long">Een GPS-rit starten</string>
+    <string name="shortcut_stop_trip_short">Rit stoppen</string>
+    <string name="shortcut_stop_trip_long">GPS-rit stoppen en opslaan</string>
     <string name="widget_action_odometer_short">Km-stand</string>
 </resources>

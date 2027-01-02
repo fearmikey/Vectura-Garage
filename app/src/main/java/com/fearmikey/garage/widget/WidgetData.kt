@@ -12,7 +12,9 @@ import com.fearmikey.garage.data.repository.FuelRepository
 import com.fearmikey.garage.data.repository.MaintenanceRepository
 import com.fearmikey.garage.data.repository.PreferencesRepository
 import com.fearmikey.garage.data.repository.ReminderStatus
+import com.fearmikey.garage.data.repository.TripRepository
 import com.fearmikey.garage.data.repository.VehicleRepository
+import com.fearmikey.garage.service.TripRecoveryManager
 import com.fearmikey.garage.data.schedule.MaintenanceScheduleEngine
 import com.fearmikey.garage.data.schedule.toMaintenanceRule
 import com.fearmikey.garage.ui.util.AppCurrency
@@ -41,6 +43,8 @@ interface GarageWidgetEntryPoint {
     fun preferencesRepository(): PreferencesRepository
     fun fuelRepository(): FuelRepository
     fun chargingRepository(): ChargingRepository
+    fun tripRepository(): TripRepository
+    fun tripRecoveryManager(): TripRecoveryManager
 }
 
 internal data class WidgetVehicle(val id: Long, val label: String)

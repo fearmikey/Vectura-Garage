@@ -93,6 +93,8 @@
     <string name="trip_start_already_recording">Es wird bereits eine Fahrt aufgezeichnet</string>
     <string name="trip_start_no_vehicle">Fügen Sie zuerst ein Fahrzeug hinzu, um Fahrten aufzuzeichnen</string>
     <string name="trip_start_not_started">Fahrt nicht gestartet: Standortberechtigung erforderlich</string>
+    <string name="trip_stop_saved">Fahrt gespeichert</string>
+    <string name="trip_stop_not_recording">Es wird keine Fahrt aufgezeichnet</string>
     <string name="trip_location_title">Standort für Fahrten erlauben</string>
     <string name="trip_location_text">Die Fahrtaufzeichnung misst die gefahrene Strecke per GPS, nur solange die Fahrt aufgezeichnet wird. Android benötigt dafür den genauen Standort. Gespeichert wird nur die Strecke, nicht die Route.</string>
     <string name="trip_location_allow">Erlauben</string>

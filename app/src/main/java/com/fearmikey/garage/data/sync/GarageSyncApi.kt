@@ -77,8 +77,8 @@ data class ConflictEntry(
 
 /** Client for Garage Server's `/api/sync/v1` (raw OkHttp + Gson, like WebDavBackupRepository). */
 class GarageSyncApi(
-    baseClient: OkHttpClient,
-    serverUrl: String,
+    private val baseClient: OkHttpClient,
+    private val serverUrl: String,
     private val username: String,
     private val password: String,
     private val deviceId: String,
@@ -92,6 +92,9 @@ class GarageSyncApi(
         .readTimeout(java.time.Duration.ofSeconds(60))
         .writeTimeout(java.time.Duration.ofSeconds(120))
         .build()
+
+    /** The same server and sign-in for a household, so a sync that is running never mixes two servers. */
+    fun forGarage(id: Long) = GarageSyncApi(baseClient, serverUrl, username, password, deviceId, schemaVersion, appVersion, id)
 
     private fun request(path: String) = Request.Builder()
         .url(base + path)

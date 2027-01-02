@@ -50,6 +50,13 @@ object TripDates {
     }
 
     /**
+     * Whether the trip has a start and end time to show: recorded trips do, a typed one starts and
+     * ends at the same moment, and a day-only one has no time at all.
+     */
+    fun hasTimeRange(trip: TripRecord, zone: ZoneId = ZoneId.systemDefault()): Boolean =
+        (trip.endDate > trip.startDate) && (localTime(trip.startDate, zone) != null)
+
+    /**
      * Ids of the trips the list shows with a time: those sharing their local day with another
      * trip, except day-only ones (they have no time to show).
      */

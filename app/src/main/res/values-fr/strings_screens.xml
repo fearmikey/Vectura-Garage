@@ -90,5 +90,7 @@
     <string name="widget_action_service_short">Entretien</string>
     <string name="shortcut_start_trip_short">Démarrer trajet</string>
     <string name="shortcut_start_trip_long">Démarrer un trajet GPS</string>
+    <string name="shortcut_stop_trip_short">Arrêter trajet</string>
+    <string name="shortcut_stop_trip_long">Arrêter et enregistrer le trajet GPS</string>
     <string name="widget_action_odometer_short">Compteur</string>
 </resources>

@@ -94,6 +94,8 @@
     <string name="trip_start_already_recording">已有行程正在记录</string>
     <string name="trip_start_no_vehicle">请先添加车辆再记录行程</string>
     <string name="trip_start_not_started">行程未开始：需要位置权限</string>
+    <string name="trip_stop_saved">行程已保存</string>
+    <string name="trip_stop_not_recording">当前没有正在记录的行程</string>
     <string name="trip_location_title">允许行程使用位置信息</string>
     <string name="trip_location_text">记录行程时会使用 GPS 测量行驶距离，仅在记录期间使用。Android 需要精确位置才能做到这一点。只保存距离，不保存路线。</string>
     <string name="trip_location_allow">允许</string>

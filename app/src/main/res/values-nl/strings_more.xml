@@ -93,6 +93,8 @@
     <string name="trip_start_already_recording">Er wordt al een rit opgenomen</string>
     <string name="trip_start_no_vehicle">Voeg eerst een voertuig toe om ritten op te nemen</string>
     <string name="trip_start_not_started">Rit niet gestart: locatietoestemming is nodig</string>
+    <string name="trip_stop_saved">Rit opgeslagen</string>
+    <string name="trip_stop_not_recording">Er wordt geen rit opgenomen</string>
     <string name="trip_location_title">Locatie toestaan voor ritten</string>
     <string name="trip_location_text">Een rit opnemen meet met gps de gereden afstand, alleen tijdens de opname. Android heeft daarvoor je precieze locatie nodig. Alleen de afstand wordt bewaard, niet de route.</string>
     <string name="trip_location_allow">Toestaan</string>

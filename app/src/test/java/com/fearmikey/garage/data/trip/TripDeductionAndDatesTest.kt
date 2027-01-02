@@ -124,6 +124,16 @@ class TripDeductionAndDatesTest {
         assertEquals(setOf(1L, 2L), TripDates.idsNeedingTime(trips, zone))
     }
 
+    @Test
+    fun `recorded trips have a time range, typed and day-only ones don't`() {
+        val start = day.atTime(15, 12).atZone(zone).toInstant().toEpochMilli()
+        val midnight = TripDates.startMillis(day, null, zone)
+        fun range(from: Long, to: Long) = TripDates.hasTimeRange(trip(1.0, 0.0, TripCategory.BUSINESS, id = 1, start = from, end = to), zone)
+        assertTrue(range(start, start + 25 * 60_000L))
+        assertFalse(range(start, start))
+        assertFalse(range(midnight, midnight + 25 * 60_000L))
+    }
+
     // --- Default category (E15) ---
 
     @Test

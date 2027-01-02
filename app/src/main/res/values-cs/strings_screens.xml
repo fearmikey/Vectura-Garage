@@ -101,5 +101,7 @@
     <string name="widget_action_service_short">Servis</string>
     <string name="shortcut_start_trip_short">Zahájit jízdu</string>
     <string name="shortcut_start_trip_long">Zahájit jízdu s GPS</string>
+    <string name="shortcut_stop_trip_short">Ukončit jízdu</string>
+    <string name="shortcut_stop_trip_long">Ukončit a uložit jízdu s GPS</string>
     <string name="widget_action_odometer_short">Tachometr</string>
 </resources>

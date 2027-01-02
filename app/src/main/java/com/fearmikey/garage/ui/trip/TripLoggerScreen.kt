@@ -57,6 +57,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.Manifest
 import com.fearmikey.garage.notification.POST_NOTIFICATIONS_PERMISSION
+import com.fearmikey.garage.notification.TripNotificationPermissionActivity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
@@ -147,7 +148,8 @@ fun TripLoggerScreen(
 
     val viewOnly = LocalViewOnly.current
 
-    // Trips sharing a day show their time, so they can be told apart (E14).
+    // Recorded trips always show start and end; typed ones show their time when they share a day,
+    // so they can be told apart (E14).
     val tripsNeedingTime = remember(trips) { TripDates.idsNeedingTime(trips) }
 
     Scaffold(
@@ -332,6 +334,7 @@ private fun TripRecordCard(
 ) {
     var expanded by remember { mutableStateOf(value = false) }
     val context = LocalContext.current
+    val recorded = TripDates.hasTimeRange(trip)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -342,7 +345,7 @@ private fun TripRecordCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = trip.category.label(),
                         style = MaterialTheme.typography.labelMedium,
@@ -352,11 +355,17 @@ private fun TripRecordCard(
                         // Stored in miles (DECISIONS.md D7), shown in the current unit.
                         text = listOfNotNull(
                             trip.startDate.toDisplayDate(),
-                            if (showTime) tripTimeText(trip.startDate, context) else null,
+                            if (showTime && !recorded) tripTimeText(trip.startDate, context) else null,
                             TripUnits.formatDistance(TripUnits.miles(trip, unitSystem), unitSystem),
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.titleMedium
                     )
+                    if (recorded) {
+                        Text(
+                            text = tripTimeRangeText(trip.startDate, trip.endDate, context),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
                 Column {
                     EditIconButton(onClick = { expanded = true }) {
@@ -463,6 +472,7 @@ private fun ActiveTripCard(
 
                     if (hasFine) {
                         startTripOrExplain(fineGranted = true, coarseGranted = hasCoarse)
+                        TripNotificationPermissionActivity.askIfNeeded(context)
                     } else {
                         // Also covers approximate-only: the system dialog offers the upgrade to precise.
                         locationPermissionLauncher.launch(permissionsToRequest)

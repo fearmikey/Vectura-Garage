@@ -34,6 +34,14 @@ object TripLaunch {
     fun vehicleFor(requested: Long?, vehicleIds: List<Long>): Long? =
         requested?.takeIf { it in vehicleIds } ?: vehicleIds.singleOrNull()
 
+    /**
+     * The vehicle for a start that can't ask because the phone is locked, when [vehicleFor] finds
+     * none: the default vehicle from Settings, else the vehicle of the latest trip. Null when
+     * neither exists: the app asks once the phone is unlocked, rather than record for a guess.
+     */
+    fun vehicleWithoutAsking(defaultVehicle: Long?, latestTripVehicle: Long?, vehicleIds: List<Long>): Long? =
+        listOf(defaultVehicle, latestTripVehicle).firstOrNull { (it != null) && (it in vehicleIds) }
+
     fun decide(
         recording: Boolean,
         hasPreciseLocation: Boolean,

@@ -188,6 +188,16 @@ class HouseholdSyncTest {
     }
 
     @Test
+    fun `deleting all data also removes a household this person may only view`() {
+        engine.saveHousehold(RemoteGarage(H, "Smith household", "viewer", main = false, currency = "EUR"))
+        db.execSQL(SyncSchema.BEFORE_CLEARING_ALL)
+        // Room's clearAllTables deletes parents first and sync_garages last.
+        for (t in SyncSchema.TABLES) db.execSQL("DELETE FROM `${t.name}`")
+        assertEquals(0L, count("vehicles"))
+        assertEquals(0L, count("fuel_records"))
+    }
+
+    @Test
     fun `connecting to another own garage starts over instead of mixing the two`() {
         engine.noteOwnGarage(null)
         engine.noteOwnGarage(1)
