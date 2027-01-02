@@ -683,7 +683,7 @@ A deleted row's household is kept in `sync_household_deletes`, because its vehic
 then syncs on its own, so one that fails never holds up the rest. "Replace this phone's data" and switching a household off touch only that garage.
 A record the phone already has in another garage is skipped, and read again once the other garage leaves the phone. An edit can't move a vehicle
 to another garage (trigger). `/info` names the phone's own garage: when it changes (another account, or an app password for another garage),
-the next sync is a first sync, which asks before combining anything.
+the next sync is a first sync, which asks before combining anything, also when the new garage is empty.
 
 **View only.** Triggers make every write to a household this person may only view do nothing, so no screen can leave a change behind that the
 server would refuse. Changes made before a demotion are dropped and the server's version is loaded again.

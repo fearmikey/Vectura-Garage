@@ -421,7 +421,7 @@ class GarageSyncEngine(
 
     /** Forgets the server cursor, so the next sync is a first sync again (e.g. a different server). */
     fun reset() {
-        db().execSQL("DELETE FROM sync_state WHERE k IN ('cursor', '$OWN_GARAGE_ID')")
+        db().execSQL("DELETE FROM sync_state WHERE k IN ('cursor', '$OWN_GARAGE_ID', '$OWN_GARAGE_CHANGED')")
     }
 
     /**
@@ -433,9 +433,17 @@ class GarageSyncEngine(
         if (serverId == null) return
         val before = state(OWN_GARAGE_ID)?.toLongOrNull()
         if (before == serverId) return
-        if (before != null) reset()
+        if (before != null) {
+            reset()
+            setState(OWN_GARAGE_CHANGED, "1")
+        }
         setState(OWN_GARAGE_ID, serverId.toString())
     }
+
+    /** True from the moment the phone's own garage changed until its first sync is done: its data belongs to the old one. */
+    fun ownGarageChanged(): Boolean = state(OWN_GARAGE_CHANGED) != null
+
+    fun forgetOwnGarageChange() = db().execSQL("DELETE FROM sync_state WHERE k = '$OWN_GARAGE_CHANGED'")
 
     // First sync with a server that already has data (SyncMerge)
 
@@ -546,6 +554,9 @@ class GarageSyncEngine(
 
         /** `sync_state` key of [noteOwnGarage]. */
         private const val OWN_GARAGE_ID = "own_garage_id"
+
+        /** `sync_state` key of [ownGarageChanged]. */
+        private const val OWN_GARAGE_CHANGED = "own_garage_changed"
 
         /** Tables without a vehicle: a household's custom task names aren't mixed into the phone's own. */
         private val OWN_ONLY = SyncSchema.TABLES.filter { it.name != "vehicles" && !it.hasVehicle }.map { it.name }.toSet()

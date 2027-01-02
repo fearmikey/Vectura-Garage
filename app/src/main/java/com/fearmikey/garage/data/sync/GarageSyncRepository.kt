@@ -221,24 +221,28 @@ class GarageSyncRepository @Inject constructor(
         val excluded = unsupportedTables(info.features)
         engine.noteOwnGarage(info.garageId)
         var firstSync = engine.cursor() == null
+        val otherGarage = engine.ownGarageChanged()
         var pushedCount = 0
 
-        // 0. First sync, and both sides have data: ask (docs/SYNC-DESIGN.md section 8).
-        if (firstSync && !info.empty && !engine.isEmpty(excluded)) {
+        // 0. First sync, and both sides have data, or the phone's data comes from another garage: ask
+        // (docs/SYNC-DESIGN.md section 8).
+        if (firstSync && (!info.empty || otherGarage) && !engine.isEmpty(excluded)) {
             val server = pullAll(api)
             val local = engine.collectAll(excluded).map { it.toMerge() }
             val serverMerge = server.records.map { it.toMerge() }
-            when {
-                // Only tombstones on the server, or only rows this phone pushed before (an
-                // interrupted first sync): nothing to combine, push as usual.
-                serverMerge.none { !it.deleted } || SyncMerge.serverKnown(local, serverMerge) -> Unit
-                choice == FirstSyncChoice.REPLACE -> engine.wipeForReplace()
-                // A phone restored from a synced phone's backup: same keys, merge without asking.
-                choice == FirstSyncChoice.MERGE || SyncMerge.allKnown(local, serverMerge) -> {
+            // Only tombstones on the server, or only rows this phone pushed before (an
+            // interrupted first sync): nothing to combine, push as usual.
+            val nothingThere = serverMerge.none { !it.deleted } || SyncMerge.serverKnown(local, serverMerge)
+            when (SyncMerge.firstSyncStep(choice, nothingThere, SyncMerge.allKnown(local, serverMerge), otherGarage)) {
+                // The answer stands from here on, also when this sync is interrupted and tried again.
+                FirstSyncStep.PUSH -> engine.forgetOwnGarageChange()
+                FirstSyncStep.REPLACE -> engine.wipeForReplace()
+                // Also a phone restored from a synced phone's backup: same keys, merge without asking.
+                FirstSyncStep.MERGE -> {
                     pushedCount = merge(s, api, server, excluded)
                     firstSync = false
                 }
-                else -> return GarageSyncResult.FirstSyncChoiceNeeded(serverMerge.count { !it.deleted })
+                FirstSyncStep.ASK -> return GarageSyncResult.FirstSyncChoiceNeeded(serverMerge.count { !it.deleted })
             }
         }
 
@@ -258,6 +262,7 @@ class GarageSyncRepository @Inject constructor(
 
         // 2. Pull (records that come before their vehicle wait for it, see GarageSyncEngine.pull).
         val pull = engine.pull { since -> api.changes(since) }
+        engine.forgetOwnGarageChange()
         val pulled = pull.applied
         if (pull.orphans > 0) Log.w(TAG, "${pull.orphans} records belong to a vehicle this phone doesn't have; skipped")
         // Plus every file a row points to that this phone still lacks: retries failed downloads.
