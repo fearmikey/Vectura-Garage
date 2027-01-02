@@ -1,6 +1,7 @@
 package com.fearmikey.garage.ui.fuel
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +18,7 @@ import com.fearmikey.garage.data.fuel.TankStats
 import com.fearmikey.garage.data.fuel.TripSpan
 import com.fearmikey.garage.data.local.entity.ChargingRecord
 import com.fearmikey.garage.data.local.entity.FuelRecord
+import com.fearmikey.garage.data.local.entity.MaintenanceAttachment
 import com.fearmikey.garage.data.local.entity.MaintenanceRecord
 import com.fearmikey.garage.data.local.entity.TripRecord
 import com.fearmikey.garage.data.local.entity.Vehicle
@@ -29,6 +31,7 @@ import com.fearmikey.garage.data.repository.PreferencesRepository
 import com.fearmikey.garage.data.repository.TripRepository
 import com.fearmikey.garage.data.repository.VehicleRepository
 import com.fearmikey.garage.notification.WorkScheduler
+import com.fearmikey.garage.ui.components.CapturedPhotos
 import com.fearmikey.garage.ui.navigation.Destinations
 import com.fearmikey.garage.ui.util.AppCurrency
 import com.fearmikey.garage.ui.util.FuelEconomyUnit
@@ -45,6 +48,7 @@ import kotlinx.coroutines.flow.stateIn
 import com.fearmikey.garage.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -115,7 +119,10 @@ class FuelViewModel @Inject constructor(
     tripRepository: TripRepository,
     private val preferencesRepository: PreferencesRepository,
     @ApplicationContext private val context: Context,
-    /** Deletes run after an Undo window and may land as the screen closes, so they outlive the ViewModel. */
+    /**
+     * Deletes run after an Undo window and may land as the screen closes, and copying a receipt takes a
+     * moment after Save, so both outlive the ViewModel.
+     */
     @ApplicationScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -225,9 +232,16 @@ class FuelViewModel @Inject constructor(
         )
     }
 
-    fun saveRecord(record: FuelRecord) {
-        viewModelScope.launch {
-            fuelRepository.saveRecord(record.copy(vehicleId = vehicleId))
+    fun receiptFileFor(filename: String): File? = fuelRepository.imageFileFor(filename)
+
+    fun saveRecord(
+        record: FuelRecord,
+        newPickedFiles: List<Uri> = emptyList(),
+        removedAttachments: List<MaintenanceAttachment> = emptyList(),
+    ) {
+        appScope.launch {
+            fuelRepository.saveRecord(record.copy(vehicleId = vehicleId), newPickedFiles, removedAttachments)
+            CapturedPhotos.discard(context, newPickedFiles)
             WidgetRefresher.refresh(context)
             WorkScheduler.triggerImmediateReminderCheck(context)
             WorkScheduler.triggerImmediateLubeLoggerSync(context)

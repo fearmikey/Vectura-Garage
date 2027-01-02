@@ -23,8 +23,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -393,28 +395,13 @@ fun VehicleDetailScreen(
             )
         },
     ) { innerPadding ->
-        if (isLandscape) {
-            Row(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-                Box(modifier = Modifier.weight(0.4f)) {
-                    vehicleImageHeader()
-                }
-                Box(modifier = Modifier.weight(0.6f)) {
-                    vehicleTabsAndContent()
-                }
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize()
-                    .nestedScroll(headerState.connection),
-            ) {
-                Box(modifier = Modifier.collapsingHeader(headerState)) {
-                    vehicleImageHeader()
-                }
-                vehicleTabsAndContent()
-            }
-        }
+        HeaderAndTabs(
+            sideBySide = isLandscape,
+            headerState = headerState,
+            header = vehicleImageHeader,
+            tabs = vehicleTabsAndContent,
+            modifier = Modifier.padding(innerPadding).fillMaxSize(),
+        )
     }
     }
 
@@ -427,6 +414,44 @@ fun VehicleDetailScreen(
         content()
     }
 }
+
+/**
+ * The photo header above the tabs, or to their left when [sideBySide] (landscape). Both arrangements call [tabs] from
+ * the same place: with a Row for one and a Column for the other, whatever a tab keeps in rememberSaveable (an open
+ * editor and what was typed in it) wasn't found again after rotating.
+ */
+@Composable
+private fun HeaderAndTabs(
+    sideBySide: Boolean,
+    headerState: CollapsingHeaderState,
+    header: @Composable () -> Unit,
+    tabs: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Layout(
+        content = {
+            Box(modifier = if (sideBySide) Modifier else Modifier.collapsingHeader(headerState)) { header() }
+            Box { tabs() }
+        },
+        modifier = if (sideBySide) modifier else modifier.nestedScroll(headerState.connection),
+    ) { (headerBox, tabsBox), constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val headerPlaceable = headerBox.measure(
+            if (sideBySide) Constraints.fixed((width * SIDE_HEADER_FRACTION).roundToInt(), height) else Constraints(maxWidth = width, maxHeight = height),
+        )
+        val tabsX = if (sideBySide) headerPlaceable.width else 0
+        val tabsY = if (sideBySide) 0 else headerPlaceable.height
+        val tabsPlaceable = tabsBox.measure(Constraints.fixed(width - tabsX, height - tabsY))
+        layout(width, height) {
+            headerPlaceable.placeRelative(0, 0)
+            tabsPlaceable.placeRelative(tabsX, tabsY)
+        }
+    }
+}
+
+/** The header's share of the width in landscape. */
+private const val SIDE_HEADER_FRACTION = 0.4f
 
 /** Height of the header band shown when the vehicle has no photo. */
 private val NO_PHOTO_HEADER_HEIGHT = 72.dp

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taking a photo with the phone's camera app (discussion #191) -->
+<resources>
+    <string name="photo_take">Vyfotit</string>
+    <string name="photo_camera_denied">Přístup k fotoaparátu je vypnutý, takže ho nelze otevřít. Stále můžete přiložit fotku nebo PDF, které už máte.</string>
+    <string name="photo_camera_failed">Aplikaci fotoaparátu se nepodařilo otevřít.</string>
+</resources>

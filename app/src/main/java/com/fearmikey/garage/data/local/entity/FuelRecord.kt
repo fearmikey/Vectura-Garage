@@ -87,6 +87,12 @@ data class FuelRecord(
      */
     @ColumnInfo(defaultValue = "0")
     val tank: Int = FuelTank.UNSET,
+    /** Receipt photos and PDFs (discussion #191, schema v54), like [MaintenanceRecord.attachments]. */
+    @ColumnInfo(defaultValue = "[]")
+    val attachments: List<MaintenanceAttachment> = emptyList(),
+    /** LubeLogger files already mirrored in either direction; see [MaintenanceRecord.lubeLoggerFileLocations]. */
+    @ColumnInfo(defaultValue = "[]")
+    val lubeLoggerFileLocations: List<String> = emptyList(),
 ) {
     val isOdometerEstimated: Boolean get() = odometerSource == OdometerSource.GPS_ESTIMATE
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taking a photo with the phone's camera app (discussion #191) -->
+<resources>
+    <string name="photo_take">Scatta foto</string>
+    <string name="photo_camera_denied">L\'accesso alla fotocamera è disattivato, quindi non può aprirsi. Puoi comunque allegare una foto o un PDF che hai già.</string>
+    <string name="photo_camera_failed">Impossibile aprire l\'app fotocamera.</string>
+</resources>
