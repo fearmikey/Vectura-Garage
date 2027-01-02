@@ -19,6 +19,14 @@ class AppCurrencyTest {
     }
 
     @Test
+    fun `RON is in the picker list with the lei symbol`() {
+        val ron = AppCurrency.SUPPORTED_CURRENCIES.single { it.code == "RON" }
+        assertEquals("lei", ron.symbol)
+        assertEquals("Romanian Leu", ron.name)
+        assertEquals(ron, AppCurrency.fromCode("ron"))
+    }
+
+    @Test
     fun `picker codes are unique`() {
         val codes = AppCurrency.SUPPORTED_CURRENCIES.map { it.code }
         assertTrue(codes.size == codes.toSet().size)

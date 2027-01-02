@@ -19,7 +19,7 @@ private val CURRENCY_PATTERN_NUMBER = Regex("[#0,.]+")
  * Money for display in the app's language, with the user's chosen currency symbol placed and
  * separated the way that language does it: "$1,560.00" (English), "1.560,00 €" (German),
  * "1 560,00 €" (French). Display only: stored values, CSV/PDF data exports and sync keep plain
- * numbers. Currencies written after the amount in their own countries (PLN, CZK, HUF, SEK, NOK, DKK;
+ * numbers. Currencies written after the amount in their own countries (PLN, CZK, HUF, RON, SEK, NOK, DKK;
  * see [AppCurrency.isSymbolAfterAmount]) are always shown that way, with the language's separators:
  * "138.00 zł" (English), "138,00 zł" (Polish). [locale] defaults to the current app language (read on every call).
  */
